@@ -9,6 +9,7 @@ import encounters from "../data/encounters.json";
 import equipment from "../data/equipment.json";
 import classes from "../data/classes.json";
 import { existsSync } from "node:fs";
+import { ITEM_ICONS } from "../src/items.js";
 
 const locs = Object.entries(world.locations);
 
@@ -44,6 +45,7 @@ describe("game data integrity", () => {
     }
     const produced = new Set([
       ...Object.values(skills.activities).flatMap((a) => Object.keys(a.yields)),
+      ...Object.values(skills.activities).flatMap((a) => (a.rare ? [a.rare.item] : [])),
       ...Object.values(recipes.recipes).flatMap((r) => Object.keys(r.outputs)),
       ...Object.values(encounters).flatMap((e) => Object.keys(e.drops ?? {})),
     ]);
@@ -111,5 +113,10 @@ describe("game data integrity", () => {
       for (const k of Object.keys(p.bonus ?? {})) expect(["hp", "atk", "def", "spd", "move"]).toContain(k);
       for (const k of Object.keys(p.perk ?? {})) expect(["regen", "counter", "jp"]).toContain(k);
     }
+  });
+
+  it("every endgame tier item has an icon file", () => {
+    for (const k of Object.keys(equipment).filter((k) => /^(mithril|dragon|starforged|star_)/.test(k))) expect(ITEM_ICONS.has(k), k).toBe(true);
+    for (const k of ITEM_ICONS) expect(existsSync(`public/items/${k}.png`), k).toBe(true);
   });
 });

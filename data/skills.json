@@ -155,6 +155,15 @@
         "silver_ore": 1
       }
     },
+    "mine_mithril": {
+      "name": "Mine mithril",
+      "skill": "mining",
+      "levelReq": 9,
+      "durationMs": 30000,
+      "xp": 110,
+      "yields": { "mithril_ore": 1 },
+      "rare": { "item": "star_shard", "chance": 0.05 }
+    },
     "fish_eel": {
       "name": "Fish eels",
       "skill": "fishing",

@@ -1,13 +1,14 @@
 import skillData from "../../data/skills.json";
 import classData from "../../data/classes.json";
 import { skillLevel } from "../gather.js";
-import { itemName } from "../items.js";
+import { itemName, ITEM_ICONS } from "../items.js";
 import { ctx } from "./ctx.js";
 
 const BASE = import.meta.env.BASE_URL;
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export const sprite = (id, cls = "") => `<img class="${cls}" alt="" src="${BASE}sprites/${id}_front.png" />`;
+export const itemIcon = (k) => (ITEM_ICONS.has(k) ? `<img class="item-icon" alt="" src="${BASE}items/${k}.png" />` : "");
 export const clsOf = (id) => classData.find((c) => c.id === id);
 export const owned = (k) => ctx.state.inventory?.[k] ?? 0;
 export const nameOf = (m) => m.name ?? clsOf(m.id).name;
