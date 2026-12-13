@@ -1,0 +1,115 @@
+import world from "../../data/locations.json";
+import skillData from "../../data/skills.json";
+import recipeData from "../../data/recipes.json";
+import encounterData from "../../data/encounters.json";
+import eco from "../../data/economy.json";
+import { canDo, skillLevel } from "../gather.js";
+import { squadOf, memberLevel } from "../party.js";
+import { canCraft } from "../craft.js";
+import { formatDuration } from "../time.js";
+import { canBuy, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "../economy.js";
+import { itemName, statText, gearKind } from "../items.js";
+import { ctx } from "./ctx.js";
+import { esc, owned, nameOf, gold, costChips, plain, reqChip, bar } from "./util.js";
+import { bossBadge, enemyCounts } from "./world.js";
+
+export function locationSubs() {
+  const { state } = ctx;
+  const loc = world.locations[state.location];
+  return [
+    (loc.activities ?? []).length && ["gather", "⛏ Gather"],
+    (loc.crafting ?? []).length && ["craft", "🔨 Craft"],
+    isShopHere(state) && ["market", "🛒 Market"],
+    (loc.encounters ?? []).length && ["battle", "⚔ Battle"],
+  ].filter(Boolean);
+}
+
+export function renderGather() {
+  const { state } = ctx;
+  const loc = world.locations[state.location];
+  const bySkill = {};
+  for (const id of loc.activities) (bySkill[skillData.activities[id].skill] ??= []).push(id);
+  return Object.entries(bySkill).map(([skill, ids]) => {
+    const xp = state.skills?.[skill] ?? 0;
+    const lv = skillLevel(xp);
+    const tool = toolMultiplier(state, skill) < 1 ? ` <span class="chip ok">tool: ${Math.round((1 - toolMultiplier(state, skill)) * 100)}% faster</span>` : "";
+    const rows = ids.map((id) => {
+      const a = skillData.activities[id];
+      const running = state.activity?.id === id;
+      const ok = canDo(state, id);
+      return `<div class="row ${running ? "active" : ""}"><div class="info"><b>${esc(a.name)}</b>
+        <small>Yields ${esc(plain(a.yields))}${a.rare ? ` · ${Math.round(a.rare.chance * 100)}% ${esc(itemName(a.rare.item))}` : ""} · ${a.xp} XP · ${formatDuration(a.durationMs * toolMultiplier(state, skill))}</small></div>
+        ${ok ? "" : reqChip(skill, a.levelReq)}
+        <button data-act="gather" data-id="${id}" ${ok ? "" : "disabled"} class="${running ? "stop" : ""}">${running ? "Stop" : "Start"}</button></div>`;
+    }).join("");
+    return `<div class="group"><h3>${esc(skillData.skills[skill])} <small>Lv ${lv}</small>${tool}</h3>${bar((xp - 50 * (lv - 1) ** 2) / (50 * lv * lv - 50 * (lv - 1) ** 2))}${rows}</div>`;
+  }).join("");
+}
+
+export function renderCraft() {
+  const { state } = ctx;
+  const loc = world.locations[state.location];
+  const bySkill = {};
+  for (const id of loc.crafting) (bySkill[recipeData.recipes[id].skill] ??= []).push(id);
+  return Object.entries(bySkill).map(([skill, ids]) => {
+    const xp = state.skills?.[skill] ?? 0;
+    const lv = skillLevel(xp);
+    const rows = ids.map((id) => {
+      const r = recipeData.recipes[id];
+      const running = state.craft?.id === id;
+      const lvOk = lv >= r.levelReq;
+      const out = Object.keys(r.outputs).map((k) => `<b>${esc(itemName(k))}</b>${r.outputs[k] > 1 ? ` ×${r.outputs[k]}` : ""}${statText(k) ? ` <small class="stat">${esc(gearKind(k))} · ${esc(statText(k))}</small>` : ""}`).join(", ");
+      return `<div class="row ${running ? "active" : ""}"><div class="info">${out}
+        <div class="chips">${costChips(r.inputs)}</div><small>${formatDuration(r.durationMs)} · ${r.xp} XP</small></div>
+        ${lvOk ? "" : reqChip(skill, r.levelReq)}
+        <button data-act="craft" data-id="${id}" ${running || canCraft(state, id) ? "" : "disabled"} class="${running ? "stop" : ""}">${running ? "Stop" : "Craft"}</button></div>`;
+    }).join("");
+    return `<div class="group"><h3>${esc(skillData.skills[skill])} <small>Lv ${lv}</small></h3>${bar((xp - 50 * (lv - 1) ** 2) / (50 * lv * lv - 50 * (lv - 1) ** 2))}${rows}</div>`;
+  }).join("");
+}
+
+export function renderMarket() {
+  const { state } = ctx;
+  const sellable = Object.entries(state.inventory ?? {}).filter(([k, n]) => n > 0 && eco.sell[k]);
+  const sellRows = sellable.length ? sellable.map(([k, n]) => `<div class="row"><div class="info"><b>${esc(itemName(k))}</b> <small>×${n}${statText(k) ? ` · ${esc(statText(k))}` : ""}</small></div>
+      <span class="price">${gold(eco.sell[k])} ea</span>
+      <button data-act="sell" data-id="${k}" data-qty="1">Sell 1</button>${n > 1 ? `<button data-act="sell" data-id="${k}" data-qty="all">All (${gold(n * eco.sell[k])})</button>` : ""}</div>`).join("")
+    : `<p class="note">Nothing to sell yet. Gather or craft something first.</p>`;
+  const buyRows = Object.entries(eco.buy).map(([k, p]) => `<div class="row"><div class="info"><b>${esc(itemName(k))}</b> <small>You own ${owned(k)}</small></div>
+      <span class="price">${gold(p)}</span><button data-act="buy" data-id="${k}" ${canBuy(state, k) ? "" : "disabled"}>Buy</button></div>`).join("");
+  const toolRows = Object.entries(eco.tools).map(([id, t]) => {
+    const has = ownsTool(state, id);
+    return `<div class="row ${has ? "active" : ""}"><div class="info"><b>${esc(t.name)}</b> <small>${Math.round((1 - t.speed) * 100)}% faster ${esc(skillData.skills[t.skill])}</small>
+      ${has ? "" : `<div class="chips"><span class="chip ${goldOf(state) >= t.gold ? "ok" : "no"}">${goldOf(state)}/${t.gold}g</span>${costChips(t.materials)}</div>`}</div>
+      <button data-act="tool" data-id="${id}" ${has || !canBuyTool(state, id) ? "disabled" : ""}>${has ? "Owned" : "Buy"}</button></div>`;
+  }).join("");
+  return `<div class="cols"><div class="group"><h3>Sell <small>your goods</small></h3>${sellRows}</div>
+    <div><div class="group"><h3>Buy <small>supplies</small></h3>${buyRows}</div><div class="group"><h3>Tools <small>work faster</small></h3>${toolRows}</div></div></div>`;
+}
+
+export function renderBattleList() {
+  const { state } = ctx;
+  const loc = world.locations[state.location];
+  const squad = squadOf(state).map((id) => state.party.find((m) => m.id === id));
+  const roster = squad.length
+    ? `<div class="note">Your squad: ${squad.map((m) => `${esc(nameOf(m))} Lv ${memberLevel(m)}`).join(", ")}. <a href="#" data-act="tab" data-tab="party">Manage party</a></div>`
+    : `<div class="note no">You have no party yet. Recruit someone first.</div>`;
+  const rows = loc.encounters.map((e) => {
+    const en = encounterData[e];
+    const wins = state.stats?.wins?.[e] ?? 0;
+    return `<div class="row"><div class="info"><b>${esc(en.name)}</b>${bossBadge(en)} <small>${wins ? `won ${wins}×` : "not yet won"}</small>
+      <div>${esc(enemyCounts(en.enemies))}</div><small>Rewards: ${en.xp} XP${en.drops ? `, ${esc(plain(en.drops))}` : ""}</small></div>
+      <button class="fight" data-act="fight" data-id="${e}" ${squad.length ? "" : "disabled"}>Fight</button></div>`;
+  }).join("");
+  return `${roster}<div class="group">${rows}</div>`;
+}
+
+export function renderHere() {
+  const { state, ui } = ctx;
+  if (state.travel) return `<p class="note">You are on the road to ${esc(world.locations[state.travel.to].name)}. Actions are available once you arrive.</p>`;
+  const subs = locationSubs();
+  if (!subs.some(([id]) => id === ui.sub)) ui.sub = subs[0]?.[0] ?? null;
+  const nav = subs.map(([id, label]) => `<button class="subtab ${id === ui.sub ? "on" : ""}" data-act="sub" data-sub="${id}">${label}</button>`).join("");
+  const body = { gather: renderGather, craft: renderCraft, market: renderMarket, battle: renderBattleList }[ui.sub]?.() ?? "";
+  return `<div class="loc-title"><h2>${esc(world.locations[state.location].name)}</h2><span class="note">${esc(world.locations[state.location].desc ?? "")}</span></div><div class="subnav">${nav}</div>${body}`;
+}

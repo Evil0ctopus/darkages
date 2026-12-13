@@ -1,4 +1,5 @@
 const KEY = "darkages-save-v1";
+export const BACKUP_KEY = "darkages-save-corrupt-backup";
 
 export const SAVE_VERSION = 2;
 
@@ -15,19 +16,30 @@ export function migrate(save) {
 
 const isSave = (s) => !!s && typeof s === "object" && typeof s.location === "string" && Number.isFinite(s.lastTick);
 
+// A save that cannot be parsed is kept under a backup key instead of being silently overwritten.
 export function loadState(startLocation) {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(KEY);
+    raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (isSave(parsed)) return migrate(parsed);
     }
   } catch {}
+  if (raw) {
+    try { localStorage.setItem(BACKUP_KEY, raw); } catch {}
+  }
   return newState(startLocation);
 }
 
+// Returns false when storage is full or unavailable so the caller can warn the player.
 export function saveState(state) {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function resetState() {

@@ -1,0 +1,11 @@
+name: Feature or content idea
+description: Suggest a feature, job, quest, event or balance change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What should be added or changed, and why?
+    validations:
+      required: true

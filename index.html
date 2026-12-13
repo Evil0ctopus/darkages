@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Darkages</title>
+    <meta name="theme-color" content="#16121e" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -12,7 +16,7 @@
   <body>
     <div id="hero-select" hidden></div>
     <div id="event-modal" hidden></div>
-    <div id="toasts"></div>
+    <div id="toasts" role="status" aria-live="polite"></div>
     <main>
       <header>
         <h1>Darkages</h1>
@@ -25,14 +29,10 @@
           </select>
         </label>
         <button id="mute"></button>
-        <button id="notify"></button>
-        <button id="export" title="Copy your save to the clipboard">Export</button>
-        <button id="import" title="Load a save from text">Import</button>
-        <button id="reset">Reset</button>
       </header>
       <section id="away" hidden></section>
       <section id="status"></section>
-      <nav id="tabs"></nav>
+      <nav id="tabs" aria-label="Sections (keys 1-6)"></nav>
       <div class="panel" id="p-world">
         <div id="map-scroll">
           <div id="map-wrap">
@@ -46,6 +46,30 @@
       <section class="panel" id="p-party" hidden></section>
       <section class="panel" id="p-bag" hidden></section>
       <section class="panel" id="p-quests" hidden></section>
+      <section class="panel" id="p-settings" hidden>
+        <h2>Settings</h2>
+        <div class="group">
+          <h3>Alerts</h3>
+          <p class="note">Get a browser notification when a trip finishes while this tab is hidden.</p>
+          <button id="notify"></button>
+        </div>
+        <div class="group">
+          <h3>App</h3>
+          <p class="note">Install Darkages to play it in its own window and offline.</p>
+          <button id="install" hidden>Install app</button>
+        </div>
+        <div class="group">
+          <h3>Save data</h3>
+          <p class="note">Saves live in this browser. Export a copy before clearing site data or switching devices.</p>
+          <button id="export" title="Copy your save to the clipboard">Export</button>
+          <button id="import" title="Load a save from text">Import</button>
+          <button id="reset" class="danger">Reset</button>
+        </div>
+        <div class="group">
+          <h3>Keyboard</h3>
+          <p class="note">1-6 switch tabs. In battle: arrows + Enter on the grid, M move, 1-9 skills, E end turn, Esc cancel.</p>
+        </div>
+      </section>
       <section id="battle" hidden></section>
     </main>
     <script type="module" src="/src/main.js"></script>

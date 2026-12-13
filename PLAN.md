@@ -44,5 +44,8 @@ Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage save
 ## Direction
 See [docs/DESIGN.md](docs/DESIGN.md) for the vision (StepCraft look + loop with time instead of steps, merged with a tactics-style job system), current-state audit, gaps and the ordered roadmap (skill system v2 is done; job points & skill learning done; equipment depth done; StepCraft-style economy done; quests & story done; tactics depth done; more jobs done (18 jobs); art & polish: arrival notifications and synthesized sound effects done; crypt enemies and the Ember Drake retuned from AI-vs-AI simulations; the AI-generated art ships as final, so step 8 is complete).
 
+## Maintenance
+Post-roadmap work: `main.js` split into `src/ui/*` view modules, save-storage, UI render and playthrough tests, installable PWA with offline cache, a Settings tab, keyboard play (tabs and battles), mobile tab fixes, and more events, achievements, optional fights and quests. Open work is tracked in GitHub issues.
+
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.

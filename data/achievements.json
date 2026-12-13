@@ -7,5 +7,9 @@
   "pursed": { "name": "Fat Purse", "desc": "Hold 1000 gold.", "type": "gold", "amount": 1000, "gold": 100 },
   "storyteller": { "name": "Storyteller", "desc": "Complete 5 quests.", "type": "quests", "count": 5, "gold": 100 },
   "drake_slayer": { "name": "Drake Slayer", "desc": "End the Ashen Curse.", "type": "quest", "quest": "ember_drake", "gold": 300 },
-  "reborn": { "name": "Reborn", "desc": "Ascend for the first time.", "type": "ascend", "count": 1, "gold": 200 }
+  "reborn": { "name": "Reborn", "desc": "Ascend for the first time.", "type": "ascend", "count": 1, "gold": 200 },
+  "fighting_fit": { "name": "Fighting Fit", "desc": "Win 10 battles.", "type": "wins", "count": 10, "gold": 60 },
+  "legend": { "name": "Living Legend", "desc": "Win 100 battles.", "type": "wins", "count": 100, "gold": 500 },
+  "hoarder": { "name": "Dragon's Hoard", "desc": "Hold 10000 gold.", "type": "gold", "amount": 10000, "gold": 400 },
+  "chronicler": { "name": "Chronicler", "desc": "Complete 10 quests.", "type": "quests", "count": 10, "gold": 250 }
 }
