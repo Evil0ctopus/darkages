@@ -19,7 +19,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 - Chunky pixel art, bold dark outlines, saturated palette, readable silhouettes, front-facing standing poses plus back view for battle.
 - Class sprites: one dominant color/identity per job (Knight blue+gold armor, Archer green hood, Monk orange gi, Thief purple hood, Black Mage purple wizard hat, White Healer white+gold, Lancer silver+blue plume, Alchemist goggles+potions). New jobs must be distinguishable by silhouette and palette at 64px.
 - Enemies: transparent background, one clear creature per cell. Tiles: 128px, 3 per biome (floor A, floor B, obstacle); biomes: grass, forest, marsh, ruins, keep, crypt.
-- Pipeline: generate sheet -> `art/sprites/*-vN.png` -> slice with `tools/*.py` -> `public/`. Sheet layouts are in `art/README.md`. All art is AI-generated drafts; keep `art/LICENSES.md`-style records for anything licensed.
+- Pipeline: generate sheet -> `art/sprites/*-vN.png` -> slice with `tools/*.py` -> `public/`. Sheet layouts are in `art/README.md`. All art is AI-generated and ships as the final art (nothing is hand-painted); keep `art/LICENSES.md`-style records for anything licensed.
 
 ## Current state (what exists)
 - **Stack:** Vite + plain DOM/JS, vitest, JSON-driven data (`data/`), localStorage saves. Modules in `src/`: `time`, `gather`, `craft`, `equip`, `party`, `battle`, `battleUi`, `save`, `main`.
@@ -40,7 +40,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 | No story/quests/goals | Direction for the idle loop |
 | Little StepCraft-style progression | Gathering tiers per location, shops/market, daily-style tasks, offline summary |
 | Only 4 gathering activity types per area | More resources, rare finds, tools affecting speed |
-| Art is AI drafts, no walk/attack frames | Polish phase |
+| Art is AI-generated (final); walk/attack are code animations | Accepted: no hand-drawn frames planned |
 | Class selection limited to recruit | Roster management, party size, names, class change |
 
 ## Roadmap (ordered; each step is shippable with tests)
@@ -51,7 +51,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 5. **Quests & story (DONE):** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
 6. **Tactics depth (DONE):** terrain height, facing/back attacks, status zones, more enemy AI types.
 7. **More jobs (DONE):** Duelist, Chronomancer, Conjurer, Minstrel, Earthshaper, Seer (original names/skills). They reuse existing weapon types and unlock from base jobs (Knight 4, Black Mage 5, White Healer 4/5, Thief 3, Monk 3).
-8. **Art & polish (PARTIAL: synthesized audio in `src/audio.js` with a mute toggle, and arrival notifications in `src/notify.js` are done; balancing pass: crypt enemies and the Drake retuned, gates guarded by `test/balance.test.js`; remaining: art replacement, hand-drawn frames):** replace/clean AI art, walk/attack frames, audio, balancing pass, notifications for arrivals.
+8. **Art & polish (DONE: AI-generated art is final; synthesized audio in `src/audio.js` with a mute toggle, and arrival notifications in `src/notify.js` are done; balancing pass: crypt enemies and the Drake retuned, gates guarded by `test/balance.test.js`; walk/attack motion is animated in code):** audio, balancing pass, notifications for arrivals.
 
 ## Skill data format (`data/classes.json`, `data/enemies.json`)
 `{ name, type: attack|heal|buff|debuff, range, mult?, magic?, aoe?, status?: { kind, turns, amount } }`

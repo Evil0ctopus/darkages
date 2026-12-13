@@ -39,10 +39,10 @@ Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage save
 6. Final art, balancing, polish 
 5c. Done: Gloomfen + Hollow Crypt, 4 new enemies (bat, skeleton, wraith, drake), 5 encounters incl. Ember Drake boss, bone blade / spirit cloak gear, data-integrity tests
 5d. Done: 4 more classes (Paladin, Ninja, Berserker, Sage; unlock at Lv 4 of their base class), per-biome battle terrain tiles (6 biomes), painted world map
-(remaining: replace AI-generated art with artist or licensed art if desired, hand-drawn walk/attack frames, more jobs/skills such as buffs, story/quests)
+(art decision: the AI-generated sheets are the final art; nothing is hand-painted, and replacing it is optional future work)
 
 ## Direction
-See [docs/DESIGN.md](docs/DESIGN.md) for the vision (StepCraft look + loop with time instead of steps, merged with a tactics-style job system), current-state audit, gaps and the ordered roadmap (skill system v2 is done; job points & skill learning done; equipment depth done; StepCraft-style economy done; quests & story done; tactics depth done; more jobs done (18 jobs); art & polish: arrival notifications and synthesized sound effects done; crypt enemies and the Ember Drake retuned from AI-vs-AI simulations; art replacement and hand-drawn frames remain).
+See [docs/DESIGN.md](docs/DESIGN.md) for the vision (StepCraft look + loop with time instead of steps, merged with a tactics-style job system), current-state audit, gaps and the ordered roadmap (skill system v2 is done; job points & skill learning done; equipment depth done; StepCraft-style economy done; quests & story done; tactics depth done; more jobs done (18 jobs); art & polish: arrival notifications and synthesized sound effects done; crypt enemies and the Ember Drake retuned from AI-vs-AI simulations; the AI-generated art ships as final, so step 8 is complete).
 
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.
