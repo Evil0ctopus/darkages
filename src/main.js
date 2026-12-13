@@ -13,7 +13,7 @@ import { achievementDefs, checkAchievements } from "./achievements.js";
 import { canAscend, ascend } from "./prestige.js";
 import { sell, buy, buyTool, goldOf, toolMultiplier } from "./economy.js";
 import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
-import { play, isMuted, setMuted, getVolume, setVolume } from "./audio.js";
+import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
 import { arrivedAt, notifyArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState, exportSave, importSave } from "./save.js";
 import { itemName } from "./items.js";
@@ -102,7 +102,9 @@ function render() {
   ctx.state = state;
   const inBattle = battleUi.isActive();
   document.body.classList.toggle("in-battle", inBattle);
-  document.body.dataset.biome = world.locations[state.travel ? state.travel.to : state.location].biome ?? "";
+  const biome = world.locations[state.travel ? state.travel.to : state.location].biome ?? "";
+  document.body.dataset.biome = biome;
+  setScene({ biome, ...battleUi.sound() });
   $("gold-chip").textContent = `${goldOf(state)}g`;
   const claimable = availableQuests(state).filter((id) => canClaim(state, id)).length;
   setHtml($("tabs"), TABS.map(([id, label]) => {
@@ -165,11 +167,14 @@ const actions = {
   },
 };
 
+// Interface sounds by action; anything not listed gets a plain click.
+const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", buy: "coin", tool: "coin", claim: "quest", recruit: "levelup", ascend: "levelup" };
+
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]");
   if (!t || t.disabled || !actions[t.dataset.act]) return;
   e.preventDefault();
-  play("click");
+  play(ACTION_SOUNDS[t.dataset.act] ?? "click");
   actions[t.dataset.act](t.dataset);
   render();
   saveState(state);
@@ -218,6 +223,13 @@ syncMute();
 const volumeEl = $("volume");
 volumeEl.value = getVolume();
 volumeEl.onchange = () => { setVolume(volumeEl.value); play("click"); };
+for (const ch of ["sfx", "music", "ambience"]) {
+  const el = $(`vol-${ch}`);
+  el.value = getChannelVolume(ch);
+  el.onchange = () => { setChannelVolume(ch, el.value); play("click"); };
+}
+// Browsers block audio until a user gesture; the first one starts the music and ambience.
+for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, unlock, { once: true });
 const notifyBtn = $("notify");
 const syncNotify = () => { notifyBtn.textContent = notifyEnabled() ? "Alerts: on" : "Alerts: off"; };
 notifyBtn.hidden = !notifySupported();
@@ -305,9 +317,12 @@ function toast(html) {
 
 function unlockAchievements(s) {
   const r = checkAchievements(s);
+  if (r.unlocked.length) play("achievement");
   for (const id of r.unlocked) toast(`🏆 <b>${esc(achievementDefs[id].name)}</b> · +${achievementDefs[id].gold}g`);
   return r.state;
 }
+
+const invTotal = (s) => Object.values(s.inventory ?? {}).reduce((a, b) => a + b, 0);
 
 let saveWarned = false;
 function frame() {
@@ -315,6 +330,8 @@ function frame() {
   state = advance(state);
   state = maybeTrigger(state);
   state = unlockAchievements(state);
+  if (!prev.event && state.event) play("event");
+  if (invTotal(state) > invTotal(prev)) play(state.craft ? "craft" : "gather");
   const arrived = arrivedAt(prev, state);
   if (arrived) {
     play("arrive");
