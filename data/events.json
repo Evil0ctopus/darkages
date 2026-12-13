@@ -139,6 +139,25 @@
         { "label": "Drop in a coin (10g)", "cost": 10, "text": "The hand sinks away and leaves a pinch of bone dust.", "items": { "bone_dust": 3 } },
         { "label": "Smash it", "chance": 0.5, "text": "The bones scatter and a few old coins roll free.", "gold": 30, "failText": "It grabs your wrist and takes its toll anyway.", "failGold": -25 }
       ]
+    },
+    "reef_lantern": {
+      "title": "A Lantern on the Reef",
+      "text": "A lone lantern bobs on the tide, tied to a small waterlogged chest.",
+      "weight": 2,
+      "at": ["skerry", "gull", "harbor"],
+      "choices": [
+        { "label": "Haul it ashore", "chance": 0.6, "text": "Inside: a pouch of salvage coin and a fat salmon.", "gold": 35, "items": { "salmon": 1 }, "failText": "A wave drags it back out and soaks you through.", "failGold": 0 },
+        { "label": "Leave it", "text": "Not every light is a gift." }
+      ]
+    },
+    "old_waystone": {
+      "title": "The Old Waystone",
+      "text": "A moss-furred waystone hums faintly. Offerings are scratched into its base.",
+      "weight": 2,
+      "choices": [
+        { "label": "Leave an offering (20g)", "cost": 20, "text": "The hum steadies and a healing draught appears in the grass.", "items": { "healing_potion": 1 } },
+        { "label": "Walk on", "text": "The stone falls quiet behind you." }
+      ]
     }
   }
 }

@@ -119,7 +119,8 @@
    ],
    "encounters": [
     "keep_gate",
-    "drake_roost"
+    "drake_roost",
+    "ashen_gauntlet"
    ],
    "crafting": [
     "smelt_iron",
@@ -212,7 +213,7 @@
    "routes": { "harbor": 60000, "ruins": 80000 },
    "activities": ["fish_trout", "fish_salmon", "fish_pike", "fish_eel"],
    "crafting": ["grill_trout", "grill_pike", "craft_tide_pendant", "smelt_silver"],
-   "encounters": ["bat_swarm", "skerry_swarm"],
+   "encounters": ["bat_swarm", "skerry_swarm", "reef_raiders"],
    "requires": "ruin_tools"
   },
   "falls": {

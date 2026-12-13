@@ -11,5 +11,8 @@
   "fighting_fit": { "name": "Fighting Fit", "desc": "Win 10 battles.", "type": "wins", "count": 10, "gold": 60 },
   "legend": { "name": "Living Legend", "desc": "Win 100 battles.", "type": "wins", "count": 100, "gold": 500 },
   "hoarder": { "name": "Dragon's Hoard", "desc": "Hold 10000 gold.", "type": "gold", "amount": 10000, "gold": 400 },
-  "chronicler": { "name": "Chronicler", "desc": "Complete 10 quests.", "type": "quests", "count": 10, "gold": 250 }
+  "chronicler": { "name": "Chronicler", "desc": "Complete 10 quests.", "type": "quests", "count": 10, "gold": 250 },
+  "completionist": { "name": "Completionist", "desc": "Complete 20 quests.", "type": "quests", "count": 20, "gold": 600 },
+  "gauntlet_breaker": { "name": "Gauntlet Breaker", "desc": "Finish The Ashen Gauntlet.", "type": "quest", "quest": "ashen_end", "gold": 400 },
+  "thrice_born": { "name": "Thrice Born", "desc": "Ascend 3 times.", "type": "ascend", "count": 3, "gold": 1000 }
 }
