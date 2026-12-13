@@ -1,7 +1,8 @@
 import { play } from "./audio.js";
 import { battleSounds } from "./battleSounds.js";
 import encounters from "../data/encounters.json";
-import { jpReward, goldReward, heightAt, zoneAt, facingOf, flankOf, skillValue, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
+import { jpReward, goldReward, heightAt, zoneAt, facingOf, flankOf, skillValue, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, effAtk, effDef, W, H } from "./battle.js";
+import { aiTurn } from "./battleAi.js";
 
 const encOf = (b) => b.enc ?? encounters[b.encounterId];
 

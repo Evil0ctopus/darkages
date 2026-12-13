@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { createBattle, aiTurn } from "../src/battle.js";
+import { createBattle } from "../src/battle.js";
+import { aiTurn } from "../src/battleAi.js";
 
 // Auto-plays a full party (AI on both sides) so progression gates stay meaningful when stats change.
 const xpFor = (lv) => 50 * (lv - 1) ** 2;
