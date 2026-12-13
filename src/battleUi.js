@@ -1,10 +1,11 @@
 import encounters from "../data/encounters.json";
-import { jpReward, goldReward, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
+import { jpReward, goldReward, heightAt, zoneAt, facingOf, flankOf, skillValue, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
 
 const ENEMY_DELAY_MS = 450;
 
 const STATUS_ICON = { atk_up: "ATK+", atk_down: "ATK-", def_up: "DEF+", def_down: "DEF-", poison: "PSN", regen: "RGN", stun: "STN" };
 const skillLabel = (s) => [{ heal: "heal", buff: "buff", debuff: "debuff" }[s.type] ?? "atk", s.aoe && "area", s.status && s.type === "attack" && s.status.kind.replace("_", " ")].filter(Boolean).join(", ");
+const ARROWS = { "1,0": "\u2192", "-1,0": "\u2190", "0,1": "\u2193", "0,-1": "\u2191" };
 const badges = (u) => (u.statuses ?? []).map((st) => `<i class="st ${st.kind}">${STATUS_ICON[st.kind]}${st.turns}</i>`).join("");
 
 // Renders and drives one battle inside `root`. Calls onFinish(battle) once the player dismisses the result.
@@ -55,7 +56,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     const classes = ["token", u.side, e.cls, e.lunge && `lunge-${e.lunge}`, e.walk && "walk", isActive && !b.result && "bob"].filter(Boolean).join(" ");
     const pct = Math.max(0, (u.hp / u.maxHp) * 100);
     const float = e.text ? `<span class="float ${e.cls}">${e.text}</span>` : "";
-    return `<img class="${classes}" alt="${u.name}" src="${src}"${e.walk ? ` style="${e.walk}"` : ""} />${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div><div class="sts">${badges(u)}</div>`;
+    return `<img class="${classes}" alt="${u.name}" src="${src}"${e.walk ? ` style="${e.walk}"` : ""} />${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div><div class="sts">${badges(u)}</div><span class="face">${ARROWS[facingOf(u).join()]}</span>`;
   }
 
   function ghostHtml(u) {
@@ -93,8 +94,19 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
         if (b.walls.some(([wx, wy]) => wx === x && wy === y)) cls.push("wall");
         if (reach.has(`${x},${y}`)) cls.push("reach");
         if (unit && targets.has(unit.uid)) cls.push("target");
+        const h = heightAt(b, x, y);
+        if (h) cls.push(`h${h}`);
+        const zone = zoneAt(b, x, y);
+        if (zone) cls.push(`zone-${zone}`);
+        let tip = [h && `height ${h}`, zone && `${zone} tile`].filter(Boolean).join(", ");
+        if (unit && targets.has(unit.uid)) {
+          const me = activeUnit(b);
+          const sk = me.skills[mode];
+          const flank = flankOf(me, unit);
+          tip = `${sk.type === "attack" ? `~${skillValue(me, sk, unit, b)} dmg, ` : ""}${flank} attack${tip ? `, ${tip}` : ""}`;
+        }
         if (unit && unit.uid === active.uid && !b.result) cls.push("active");
-        cells += `<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}">${unit ? unitHtml(unit, unit.uid === active.uid) : ghostAt(x, y)}</div>`;
+        cells += `<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}"${tip ? ` title="${tip}"` : ""}>${unit ? unitHtml(unit, unit.uid === active.uid) : ghostAt(x, y)}</div>`;
       }
     }
 
@@ -102,7 +114,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     if (b.result) {
       const enc = encounters[b.encounterId];
       const loot = Object.entries(enc.drops ?? {}).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(", ") || "none";
-      const msg = b.result === "win" ? `Victory! Party gains ${enc.xp} XP ${jpReward(enc)} JP and ${goldReward(enc)} gold. Loot: ${loot}.`
+      const msg = b.result === "win" ? `Victory! Party gains ${enc.xp} XP, ${jpReward(enc)} JP and ${goldReward(enc)} gold. Loot: ${loot}.`
         : b.result === "flee" ? "You fled the battle." : "Defeat. Your party limps back to town.";
       controls = `<p class="result ${b.result}">${msg}</p><button data-do="done">Continue</button>`;
     } else if (playerTurn()) {

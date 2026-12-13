@@ -49,7 +49,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 3. **Equipment depth (DONE):** accessory slot, more tiers/recipes (steel, bone, spirit), job weapon restrictions.
 4. **StepCraft economy (DONE):** tool upgrades (faster gathering), rare drops, shop/sell, offline "while you were away" summary, more activities per area.
 5. **Quests & story (DONE):** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
-6. **Tactics depth:** terrain height, facing/back attacks, status zones, more enemy AI types.
+6. **Tactics depth (DONE):** terrain height, facing/back attacks, status zones, more enemy AI types.
 7. **More jobs:** Samurai, Time Mage, Summoner, Bard, Geomancer, Oracle (original names/skills).
 8. **Art & polish:** replace/clean AI art, walk/attack frames, audio, balancing pass, notifications for arrivals.
 
@@ -75,6 +75,13 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 - Objectives: `deliver {item, qty}` (consumed), `defeat {encounter, count}` (from `state.stats.wins`), `party {count}`, `skill {skill, level}`.
 - Gating: a location `requires` a quest id to be travelled to (Keep: road_to_keep, Crypt: fen_whispers); a class `quest` id gates recruiting (Paladin, Ninja, Sage). `test/quests.test.js` checks the whole chain stays completable (no softlocks).
 - Chain: A Hungry Harbor -> Muster -> Wolves / Ruin Tools -> Road to Keep / Fen Whispers -> Keep Siege / Bones Below -> Ember Drake (ending text).
+
+## Tactics depth
+- **Height:** encounter `heights: [[x, y, h]]` (default 0). A unit climbs at most 1 height per step (`JUMP`). Attacking from higher ground is +10% per level (max +/-2).
+- **Facing:** units turn toward their last move or attack. Hits from behind do x1.3, from the side x1.15. Hover a target to preview damage and flank.
+- **Zones:** encounter `zones: [[x, y, kind]]`; `mire` (-2 HP) and `flame` (-3 HP) hurt, `spring` heals 3 at the start of the standing unit's turn.
+- **Enemy `ai`** (enemies.json): `brute` (default, best damage), `sniper` (max range, high ground), `assassin` (flanks, frail targets), `guardian` (holds position until a foe is in reach). All AI avoid harmful zones.
+- `test/battle.test.js` checks every encounter's terrain is valid and every open tile is reachable (no cliff-locked areas).
 
 ## Conventions
 - Content is data-first (JSON in `data/`); logic in `src/`; add tests in `test/` (`data.test.js` guards integrity).

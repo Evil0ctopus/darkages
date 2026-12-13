@@ -108,3 +108,11 @@ section { margin-top: 1rem; }
 #quests .story { opacity: 0.85; font-style: italic; margin: 2px 0; }
 #quests ul { margin: 2px 0 4px; padding-left: 4px; list-style: none; }
 #ending { color: #ffd166; }
+
+#battle .cell.h1 { box-shadow: inset 0 0 0 2px #ffffff30, inset 0 -8px 0 #00000030; }
+#battle .cell.h2 { box-shadow: inset 0 0 0 2px #ffffff55, inset 0 -14px 0 #00000045; filter: brightness(1.15); }
+#battle .cell.zone-mire::after, #battle .cell.zone-flame::after, #battle .cell.zone-spring::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+#battle .cell.zone-mire::after { background: radial-gradient(#7a3fb066, transparent 70%); }
+#battle .cell.zone-flame::after { background: radial-gradient(#ff6a1a77, transparent 70%); }
+#battle .cell.zone-spring::after { background: radial-gradient(#4ccfff66, transparent 70%); }
+#battle .face { position: absolute; right: 2px; top: 0; font: bold 10px monospace; color: #fff; text-shadow: 0 0 2px #000; pointer-events: none; }

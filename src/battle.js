@@ -13,6 +13,37 @@ const PARTY_SPAWNS = [[0, 1], [0, 3], [1, 2], [1, 4]];
 const ENEMY_SPAWNS = [[7, 1], [7, 3], [6, 2], [6, 4], [7, 2], [7, 4]];
 const DEFS = { classes, enemies, encounters };
 
+// Terrain: units climb at most JUMP height per step. Facing and height modify attack damage.
+export const JUMP = 1;
+export const ZONES = { mire: { damage: 2 }, flame: { damage: 3 }, spring: { heal: 3 } };
+export const FLANK_MULT = { front: 1, side: 1.15, back: 1.3 };
+const HEIGHT_STEP = 0.1;
+const DEFAULT_FACING = { party: [1, 0], enemy: [-1, 0] };
+
+export const heightAt = (b, x, y) => (b.heights ?? []).find(([hx, hy]) => hx === x && hy === y)?.[2] ?? 0;
+export const zoneAt = (b, x, y) => (b.zones ?? []).find(([zx, zy]) => zx === x && zy === y)?.[2] ?? null;
+export const facingOf = (u) => u.facing ?? DEFAULT_FACING[u.side];
+
+// Where the attacker stands relative to the target's facing.
+export function flankOf(attacker, target) {
+  const [fx, fy] = facingOf(target);
+  const dx = attacker.x - target.x, dy = attacker.y - target.y;
+  const forward = fx * dx + fy * dy;
+  const lateral = Math.abs(fx * dy - fy * dx);
+  if (forward < 0 && -forward >= lateral) return "back";
+  return lateral > Math.abs(forward) ? "side" : "front";
+}
+
+const faceToward = (from, to) => {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  return Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx) || 1, 0] : [0, Math.sign(dy)];
+};
+
+export function attackModifier(b, attacker, target) {
+  const diff = Math.max(-2, Math.min(2, heightAt(b, attacker.x, attacker.y) - heightAt(b, target.x, target.y)));
+  return FLANK_MULT[flankOf(attacker, target)] * (1 + HEIGHT_STEP * diff);
+}
+
 const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const alive = (u) => u.hp > 0;
 
@@ -39,13 +70,13 @@ function partyUnit(member, [x, y], defs, party) {
   const own = knownSkills(member, defs.classes);
   const known = new Set(own.map((k) => k.name));
   const skills = [...own, ...secondarySkills(member, party, defs.classes).filter((k) => !known.has(k.name))];
-  return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: cls.name, level: lv, x, y, hp, maxHp: hp, statuses: [],
+  return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: cls.name, level: lv, x, y, hp, maxHp: hp, statuses: [], facing: [...DEFAULT_FACING.party], ai: "brute",
     atk: scale(s.atk, 0.1, lv) + gear.atk, def: scale(s.def, 0.08, lv) + gear.def, move: s.move + gear.move, spd: s.spd + gear.spd, skills };
 }
 
 function enemyUnit(id, index, [x, y], defs) {
   const e = defs.enemies[id];
-  return { uid: `e${index}`, side: "enemy", id, name: e.name, level: 1, x, y, hp: e.hp, maxHp: e.hp, statuses: [],
+  return { uid: `e${index}`, side: "enemy", id, name: e.name, level: 1, x, y, hp: e.hp, maxHp: e.hp, statuses: [], facing: [...DEFAULT_FACING.enemy], ai: e.ai ?? "brute",
     atk: e.atk, def: e.def, move: e.move, spd: e.spd, skills: e.skills, glyph: e.glyph, color: e.color };
 }
 
@@ -60,7 +91,7 @@ export function createBattle(party, encounterId, defs = DEFS) {
     .sort((a, b) => b.spd - a.spd || (a.side === "party" ? -1 : 1) - (b.side === "party" ? -1 : 1))
     .map((u) => u.uid);
   return {
-    encounterId, w: W, h: H, walls: enc.walls, units, order, turn: 0, round: 1,
+    encounterId, w: W, h: H, walls: enc.walls, heights: enc.heights ?? [], zones: enc.zones ?? [], units, order, turn: 0, round: 1,
     turnState: { moved: false, acted: false }, log: [`${enc.name} appears!`], result: null,
   };
 }
@@ -87,7 +118,7 @@ export function reachable(b, uid) {
     if (d >= u.move) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy, key = `${nx},${ny}`;
-      if (seen.has(key) || !isFree(b, nx, ny, uid)) continue;
+      if (seen.has(key) || !isFree(b, nx, ny, uid) || Math.abs(heightAt(b, nx, ny) - heightAt(b, x, y)) > JUMP) continue;
       seen.set(key, d + 1);
       queue.push([nx, ny]);
       out.push([nx, ny]);
@@ -107,11 +138,13 @@ export function targetsFor(b, uid, skill) {
   return b.units.filter((t) => alive(t) && dist(u, t) <= skill.range && valid(t));
 }
 
-export function skillValue(u, skill, target) {
+// Pass the battle to include flanking and height modifiers.
+export function skillValue(u, skill, target, b = null) {
   const raw = Math.round(effAtk(u) * skill.mult);
   if (skill.type === "heal") return raw;
   const def = effDef(target);
-  return Math.max(1, raw - (skill.magic ? Math.floor(def / 2) : def));
+  const base = Math.max(1, raw - (skill.magic ? Math.floor(def / 2) : def));
+  return b ? Math.max(1, Math.round(base * attackModifier(b, u, target))) : base;
 }
 
 // Units a skill lands on: the target plus, for aoe skills, foes (or allies for buffs) within `aoe` tiles of it.
@@ -131,6 +164,7 @@ export function moveUnit(b, x, y) {
   if (b.result || b.turnState.moved || !reachable(b, u.uid).some(([rx, ry]) => rx === x && ry === y)) return b;
   const n = structuredClone(b);
   const nu = activeUnit(n);
+  nu.facing = faceToward(u, { x, y });
   nu.x = x;
   nu.y = y;
   n.turnState.moved = true;
@@ -153,9 +187,10 @@ export function act(b, skillIndex, targetUid) {
       nt.hp += healed;
       notes.push(`+${healed} HP`);
     } else if (skill.type === "attack") {
-      const value = skillValue(nu, skill, nt);
+      const value = skillValue(nu, skill, nt, n);
+      const flank = flankOf(nu, nt);
       nt.hp = Math.max(0, nt.hp - value);
-      notes.push(`-${value} HP${nt.hp ? "" : " (defeated)"}`);
+      notes.push(`-${value} HP${flank === "front" ? "" : ` (${flank} hit)`}${nt.hp ? "" : " (defeated)"}`);
     }
     if (skill.status && alive(nt)) {
       addStatus(nt, skill.status);
@@ -163,6 +198,7 @@ export function act(b, skillIndex, targetUid) {
     }
     n.log.push(`${nu.name} uses ${skill.name}: ${nt.name} ${notes.join(", ")}`);
   }
+  if (skill.type !== "buff") nu.facing = faceToward(nu, getUnit(n, targetUid));
   n.turnState.acted = true;
   return finish(n);
 }
@@ -185,6 +221,15 @@ function startTurn(n) {
       u.hp += g;
       if (g) n.log.push(`${u.name} regenerates ${g} HP`);
     }
+  }
+  const zone = ZONES[zoneAt(n, u.x, u.y)];
+  if (zone?.damage) {
+    u.hp = Math.max(0, u.hp - zone.damage);
+    n.log.push(`${u.name} is hurt by the ground for ${zone.damage}${u.hp ? "" : " (defeated)"}`);
+  } else if (zone?.heal && u.hp < u.maxHp) {
+    const g = Math.min(zone.heal, u.maxHp - u.hp);
+    u.hp += g;
+    n.log.push(`${u.name} is soothed for ${g} HP`);
   }
   if (!alive(u)) return true;
   if (hasStatus(u, "stun")) {
@@ -277,8 +322,30 @@ function trySupport(b) {
   return null;
 }
 
-// Simple AI: heal if a heal skill is available and needed, otherwise attack the weakest foe in range,
-// moving toward the closest foe first.
+const zonePenalty = (b, x, y) => (ZONES[zoneAt(b, x, y)]?.damage ?? 0) * 4;
+
+// Picks the best (tile, target) pair for the main attack. `ai` shapes the choice:
+// brute = most damage, sniper = fire from far away and high ground, assassin = go for flanks and frail targets.
+function chooseStrike(b, skill, ai) {
+  const u = activeUnit(b);
+  let best = null;
+  for (const [x, y] of [[u.x, u.y], ...reachable(b, u.uid)]) {
+    const stay = x === u.x && y === u.y;
+    const st = stay ? b : moveUnit(b, x, y);
+    const me = activeUnit(st);
+    for (const t of targetsFor(st, me.uid, skill)) {
+      const dmg = skillValue(me, skill, t, st);
+      let score = Math.min(dmg, t.hp) + (dmg >= t.hp ? 40 : 0) - zonePenalty(st, x, y) + (stay ? 0.01 : 0);
+      if (ai === "sniper") score += 3 * dist(me, t) + 2 * heightAt(st, x, y);
+      if (ai === "assassin") score += (flankOf(me, t) === "back" ? 15 : 0) - t.maxHp * 0.15;
+      if (!best || score > best.score) best = { score, x, y, uid: t.uid };
+    }
+  }
+  return best;
+}
+
+// AI: heal or buff when useful, otherwise strike the best target (see chooseStrike), otherwise close in.
+// Guardians hold their ground until a foe comes within reach.
 export function aiTurn(b) {
   if (b.result) return b;
   const u = activeUnit(b);
@@ -289,26 +356,22 @@ export function aiTurn(b) {
   }
   const supported = trySupport(b);
   if (supported) return endTurn(supported);
-  const foes = livingUnits(b).filter((t) => t.side !== u.side);
   const attackIdx = u.skills.findIndex((s) => s.type === "attack");
   const skill = u.skills[attackIdx];
   if (!skill) return endTurn(b);
-  const pickTarget = (state) => {
-    const me = activeUnit(state);
-    return targetsFor(state, me.uid, skill).sort((a, c) => a.hp - c.hp || dist(me, a) - dist(me, c))[0];
-  };
-  let cur = b;
-  if (!pickTarget(cur)) {
-    const field = distanceField(cur, foes);
-    const at = (x, y) => field.get(`${x},${y}`) ?? Infinity;
-    const best = reachable(cur, u.uid)
-      .map((p) => ({ p, d: at(p[0], p[1]) }))
-      .sort((a, c) => a.d - c.d)[0];
-    if (best && best.d < at(u.x, u.y)) cur = moveUnit(cur, best.p[0], best.p[1]);
+  const strike = chooseStrike(b, skill, u.ai);
+  if (strike) {
+    const cur = strike.x === u.x && strike.y === u.y ? b : moveUnit(b, strike.x, strike.y);
+    return endTurn(act(cur, attackIdx, strike.uid));
   }
-  const target = pickTarget(cur);
-  if (target) cur = act(cur, attackIdx, target.uid);
-  return endTurn(cur);
+  if (u.ai === "guardian") return endTurn(b);
+  const foes = livingUnits(b).filter((t) => t.side !== u.side);
+  const field = distanceField(b, foes);
+  const at = (x, y) => field.get(`${x},${y}`) ?? Infinity;
+  const step = reachable(b, u.uid)
+    .map((p) => ({ p, d: at(p[0], p[1]) + zonePenalty(b, p[0], p[1]) / 4 }))
+    .sort((a, c) => a.d - c.d)[0];
+  return endTurn(step && step.d < at(u.x, u.y) ? moveUnit(b, step.p[0], step.p[1]) : b);
 }
 
 export function runEnemyTurns(b) {

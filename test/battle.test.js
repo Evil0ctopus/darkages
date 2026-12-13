@@ -1,7 +1,9 @@
 import classes from "../data/classes.json";
+import encounters from "../data/encounters.json";
+import enemies from "../data/enemies.json";
 import { describe, it, expect } from "vitest";
 import {
-  createBattle, activeUnit, reachable, moveUnit, act, endTurn, getUnit, aiTurn, applyRewards, livingUnits, effAtk, effDef,
+  createBattle, activeUnit, reachable, moveUnit, act, endTurn, getUnit, aiTurn, applyRewards, livingUnits, effAtk, effDef, flankOf, skillValue, heightAt, JUMP,
 } from "../src/battle.js";
 
 const party = (ids, xp = 0) => ids.map((id) => ({ id, xp, learned: classes.find((c) => c.id === id).skills.map((k) => k.name) }));
@@ -193,5 +195,124 @@ describe("skills v2: statuses and area skills", () => {
     const won = applyRewards({ party: [{ id: "knight", xp: 0 }, { id: "archer", xp: 0 }] }, { result: "win", encounterId: "slime_swarm", units: [{ side: "party", id: "knight" }] });
     expect(won.party[0].jp).toBe(20);
     expect(won.party[1].jp).toBeUndefined();
+  });
+});
+
+describe("tactics depth: height, facing, zones, AI types", () => {
+  const setup = (ids, enc = "slime_swarm") => {
+    const b = createBattle(party(ids), enc);
+    b.order = [...ids.map((i) => `p:${i}`), ...b.units.filter((u) => u.side === "enemy").map((u) => u.uid)];
+    b.turn = 0;
+    return b;
+  };
+  const place = (b, uid, x, y) => Object.assign(getUnit(b, uid), { x, y });
+
+  it("classifies front, side and back attacks from the target's facing", () => {
+    const t = { x: 3, y: 3, side: "enemy", facing: [-1, 0] }; // faces west
+    expect(flankOf({ x: 2, y: 3 }, t)).toBe("front");
+    expect(flankOf({ x: 4, y: 3 }, t)).toBe("back");
+    expect(flankOf({ x: 3, y: 1 }, t)).toBe("side");
+    expect(flankOf({ x: 5, y: 4 }, t)).toBe("back");
+  });
+
+  it("back attacks and high ground hit harder, low ground weaker", () => {
+    let b = setup(["knight"]);
+    const k = getUnit(b, "p:knight");
+    const e = getUnit(b, "e0");
+    const slash = k.skills[0];
+    Object.assign(k, { x: 2, y: 1 });
+    Object.assign(e, { x: 3, y: 1 });
+    const front = skillValue(k, slash, e, b);
+    Object.assign(k, { x: 4, y: 1 });
+    expect(skillValue(k, slash, e, b)).toBeGreaterThan(front); // behind a west-facing target
+    Object.assign(k, { x: 2, y: 1 });
+    b.heights = [[2, 1, 2]];
+    expect(skillValue(k, slash, e, b)).toBeGreaterThan(front);
+    b.heights = [[3, 1, 2]];
+    expect(skillValue(k, slash, e, b)).toBeLessThan(front);
+  });
+
+  it("moving and attacking turn the unit", () => {
+    let b = setup(["knight"]);
+    place(b, "e0", 1, 1);
+    place(b, "p:knight", 0, 1);
+    b = act(b, 0, "e0");
+    expect(getUnit(b, "p:knight").facing).toEqual([1, 0]);
+    expect(getUnit(b, "e0").hp).toBeLessThan(26);
+    let m = setup(["thief"]);
+    m = moveUnit(m, 0, 3);
+    expect(getUnit(m, "p:thief").facing).toEqual([0, 1]);
+  });
+
+  it("cliffs block movement beyond the jump height", () => {
+    const b = setup(["thief"]);
+    b.heights = [[1, 1, 1], [2, 1, 2], [0, 0, 2]];
+    const tiles = reachable(b, "p:thief");
+    expect(tiles.some(([x, y]) => x === 1 && y === 1)).toBe(true);
+    expect(tiles.some(([x, y]) => x === 2 && y === 1)).toBe(true); // via the step
+    expect(tiles.some(([x, y]) => x === 0 && y === 0)).toBe(false); // 2 above the start tile
+  });
+
+  it("harmful zones hurt and springs heal at turn start", () => {
+    let b = setup(["knight"], "slime_swarm");
+    b.zones = [[0, 1, "mire"], [1, 1, "spring"]];
+    getUnit(b, "p:knight").hp = 20;
+    const hp = 20;
+    b = endTurn(b); // wraps around the order back to the knight
+    while (activeUnit(b).side === "enemy") b = endTurn(b);
+    expect(getUnit(b, "p:knight").hp).toBe(hp - 2);
+    getUnit(b, "p:knight").x = 1;
+    b = endTurn(b);
+    while (activeUnit(b).side === "enemy") b = endTurn(b);
+    expect(getUnit(b, "p:knight").hp).toBe(hp - 2 + 3);
+  });
+
+  it("snipers keep their distance while guardians hold position", () => {
+    let b = setup(["knight"]);
+    const archer = getUnit(b, "e0");
+    Object.assign(archer, { id: "bandit_archer", ai: "sniper", skills: enemies.bandit_archer.skills, x: 5, y: 1, move: 3 });
+    place(b, "p:knight", 2, 1);
+    b.order = ["e0", "p:knight", "e1", "e2"];
+    b.turn = 0;
+    const out = aiTurn(b);
+    const e = getUnit(out, "e0");
+    expect(Math.abs(e.x - 2) + Math.abs(e.y - 1)).toBe(3); // max bow range, not adjacent
+
+    const g = setup(["knight"]);
+    const golem = getUnit(g, "e0");
+    Object.assign(golem, { ai: "guardian", x: 7, y: 5, move: 2 });
+    g.order = ["e0", "p:knight", "e1", "e2"];
+    g.turn = 0;
+    const held = aiTurn(g);
+    expect([getUnit(held, "e0").x, getUnit(held, "e0").y]).toEqual([7, 5]);
+  });
+
+  it("encounter terrain is well-formed and every open tile can be reached", () => {
+    for (const [id, enc] of Object.entries(encounters)) {
+      const b = createBattle(party(["thief"]), id);
+      for (const [x, y, h] of enc.heights ?? []) {
+        expect(x < 8 && y < 6 && h >= 0, `${id} height`).toBe(true);
+        expect(enc.walls.some(([wx, wy]) => wx === x && wy === y), `${id} height on wall`).toBe(false);
+      }
+      for (const [x, y, z] of enc.zones ?? []) {
+        expect(["mire", "flame", "spring"], `${id} zone`).toContain(z);
+        expect(b.units.some((u) => u.x === x && u.y === y), `${id} zone on a spawn`).toBe(false);
+      }
+      // Flood fill with the real climbing rule from the party spawn, ignoring units.
+      const seen = new Set(["0,1"]);
+      const q = [[0, 1]];
+      while (q.length) {
+        const [x, y] = q.shift();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= 8 || ny >= 6 || seen.has(`${nx},${ny}`)) continue;
+          if (enc.walls.some(([wx, wy]) => wx === nx && wy === ny)) continue;
+          if (Math.abs(heightAt(b, nx, ny) - heightAt(b, x, y)) > JUMP) continue;
+          seen.add(`${nx},${ny}`);
+          q.push([nx, ny]);
+        }
+      }
+      expect(seen.size, id).toBe(48 - enc.walls.length);
+    }
   });
 });

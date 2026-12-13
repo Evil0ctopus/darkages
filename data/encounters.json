@@ -1,12 +1,478 @@
 {
-  "slime_swarm": {"name": "Slime Swarm", "enemies": ["slime", "slime", "slime"], "walls": [[3, 2], [3, 3], [4, 1]], "xp": 60, "drops": {"herb": 2}, "biome": "grass"},
-  "wolf_pack": {"name": "Wolf Pack", "enemies": ["wolf", "wolf", "wolf", "wolf"], "walls": [[3, 1], [3, 4], [4, 2], [4, 3]], "xp": 90, "drops": {"oak_log": 2}, "biome": "forest"},
-  "bandit_camp": {"name": "Bandit Camp", "enemies": ["bandit", "bandit", "bandit_archer", "bandit_archer"], "walls": [[3, 2], [4, 2], [4, 3]], "xp": 130, "drops": {"copper_ore": 2}, "biome": "forest"},
-  "ruin_guardians": {"name": "Ruin Guardians", "enemies": ["golem", "slime", "slime", "slime"], "walls": [[3, 0], [3, 5], [4, 2], [4, 3]], "xp": 180, "drops": {"iron_ore": 2}, "biome": "ruins"},
-  "keep_gate": {"name": "Keep Gate", "enemies": ["bandit", "bandit", "bandit_archer", "bandit_archer", "golem", "golem"], "walls": [[3, 1], [3, 4], [4, 2], [4, 3]], "xp": 320, "drops": {"iron_bar": 1}, "biome": "keep"},
-  "bat_swarm": {"name": "Bat Swarm", "enemies": ["bat", "bat", "bat", "bat"], "walls": [[3, 2], [4, 3]], "xp": 80, "drops": {"herb": 3}, "biome": "marsh"},
-  "fen_ambush": {"name": "Fen Ambush", "enemies": ["wolf", "wolf", "bandit", "bandit_archer"], "walls": [[2, 2], [3, 3], [5, 1], [5, 4]], "xp": 150, "drops": {"trout": 2}, "biome": "marsh"},
-  "skeleton_patrol": {"name": "Skeleton Patrol", "enemies": ["skeleton", "skeleton", "skeleton", "wraith"], "walls": [[3, 1], [3, 4], [4, 2]], "xp": 210, "drops": {"bone_dust": 2}, "biome": "crypt"},
-  "crypt_lord": {"name": "Crypt Lord's Court", "enemies": ["skeleton", "skeleton", "wraith", "wraith", "golem"], "walls": [[3, 0], [3, 5], [4, 2], [4, 3]], "xp": 300, "drops": {"bone_dust": 2, "ectoplasm": 2}, "biome": "crypt"},
-  "drake_roost": {"name": "Ember Drake's Roost", "enemies": ["drake", "bandit", "bandit", "bandit_archer", "bandit_archer"], "walls": [[3, 2], [3, 3], [5, 0], [5, 5]], "xp": 500, "drops": {"iron_bar": 2, "ectoplasm": 1}, "biome": "keep"}
+ "slime_swarm": {
+  "name": "Slime Swarm",
+  "enemies": [
+   "slime",
+   "slime",
+   "slime"
+  ],
+  "walls": [
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    1
+   ]
+  ],
+  "xp": 60,
+  "drops": {
+   "herb": 2
+  },
+  "biome": "grass",
+  "zones": [
+   [
+    2,
+    2,
+    "spring"
+   ]
+  ]
+ },
+ "wolf_pack": {
+  "name": "Wolf Pack",
+  "enemies": [
+   "wolf",
+   "wolf",
+   "wolf",
+   "wolf"
+  ],
+  "walls": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "xp": 90,
+  "drops": {
+   "oak_log": 2
+  },
+  "biome": "forest",
+  "heights": [
+   [
+    4,
+    0,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    5,
+    0,
+    1
+   ],
+   [
+    5,
+    5,
+    1
+   ]
+  ]
+ },
+ "bandit_camp": {
+  "name": "Bandit Camp",
+  "enemies": [
+   "bandit",
+   "bandit",
+   "bandit_archer",
+   "bandit_archer"
+  ],
+  "walls": [
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "xp": 130,
+  "drops": {
+   "copper_ore": 2
+  },
+  "biome": "forest"
+ },
+ "ruin_guardians": {
+  "name": "Ruin Guardians",
+  "enemies": [
+   "golem",
+   "slime",
+   "slime",
+   "slime"
+  ],
+  "walls": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "xp": 180,
+  "drops": {
+   "iron_ore": 2
+  },
+  "biome": "ruins",
+  "heights": [
+   [
+    5,
+    1,
+    1
+   ],
+   [
+    5,
+    2,
+    1
+   ],
+   [
+    6,
+    1,
+    1
+   ],
+   [
+    6,
+    2,
+    2
+   ],
+   [
+    6,
+    3,
+    1
+   ],
+   [
+    7,
+    2,
+    1
+   ]
+  ]
+ },
+ "keep_gate": {
+  "name": "Keep Gate",
+  "enemies": [
+   "bandit",
+   "bandit",
+   "bandit_archer",
+   "bandit_archer",
+   "golem",
+   "golem"
+  ],
+  "walls": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "xp": 320,
+  "drops": {
+   "iron_bar": 1
+  },
+  "biome": "keep",
+  "heights": [
+   [
+    5,
+    0,
+    1
+   ],
+   [
+    6,
+    0,
+    2
+   ],
+   [
+    5,
+    5,
+    1
+   ],
+   [
+    6,
+    5,
+    2
+   ],
+   [
+    6,
+    1,
+    1
+   ],
+   [
+    6,
+    4,
+    1
+   ],
+   [
+    7,
+    0,
+    1
+   ],
+   [
+    7,
+    5,
+    1
+   ]
+  ]
+ },
+ "bat_swarm": {
+  "name": "Bat Swarm",
+  "enemies": [
+   "bat",
+   "bat",
+   "bat",
+   "bat"
+  ],
+  "walls": [
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "xp": 80,
+  "drops": {
+   "herb": 3
+  },
+  "biome": "marsh"
+ },
+ "fen_ambush": {
+  "name": "Fen Ambush",
+  "enemies": [
+   "wolf",
+   "wolf",
+   "bandit",
+   "bandit_archer"
+  ],
+  "walls": [
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    4
+   ]
+  ],
+  "xp": 150,
+  "drops": {
+   "trout": 2
+  },
+  "biome": "marsh",
+  "zones": [
+   [
+    3,
+    2,
+    "mire"
+   ],
+   [
+    4,
+    3,
+    "mire"
+   ],
+   [
+    2,
+    4,
+    "mire"
+   ]
+  ]
+ },
+ "skeleton_patrol": {
+  "name": "Skeleton Patrol",
+  "enemies": [
+   "skeleton",
+   "skeleton",
+   "skeleton",
+   "wraith"
+  ],
+  "walls": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    2
+   ]
+  ],
+  "xp": 210,
+  "drops": {
+   "bone_dust": 2
+  },
+  "biome": "crypt"
+ },
+ "crypt_lord": {
+  "name": "Crypt Lord's Court",
+  "enemies": [
+   "skeleton",
+   "skeleton",
+   "wraith",
+   "wraith",
+   "golem"
+  ],
+  "walls": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "xp": 300,
+  "drops": {
+   "bone_dust": 2,
+   "ectoplasm": 2
+  },
+  "biome": "crypt",
+  "zones": [
+   [
+    5,
+    1,
+    "flame"
+   ],
+   [
+    5,
+    4,
+    "flame"
+   ],
+   [
+    2,
+    2,
+    "spring"
+   ]
+  ]
+ },
+ "drake_roost": {
+  "name": "Ember Drake's Roost",
+  "enemies": [
+   "drake",
+   "bandit",
+   "bandit",
+   "bandit_archer",
+   "bandit_archer"
+  ],
+  "walls": [
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "xp": 500,
+  "drops": {
+   "iron_bar": 2,
+   "ectoplasm": 1
+  },
+  "biome": "keep",
+  "heights": [
+   [
+    6,
+    2,
+    1
+   ],
+   [
+    6,
+    3,
+    1
+   ],
+   [
+    7,
+    2,
+    2
+   ],
+   [
+    7,
+    3,
+    2
+   ]
+  ],
+  "zones": [
+   [
+    4,
+    1,
+    "flame"
+   ],
+   [
+    4,
+    4,
+    "flame"
+   ]
+  ]
+ }
 }
