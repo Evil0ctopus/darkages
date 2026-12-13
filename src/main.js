@@ -6,6 +6,9 @@ import classData from "../data/classes.json";
 import { canRecruit, recruit, hasRecruited, isUnlocked, memberLevel } from "./party.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
+import { applyRewards, MAX_PARTY } from "./battle.js";
+import { createBattleUi } from "./battleUi.js";
+import encounterData from "../data/encounters.json";
 import { loadState, saveState, resetState } from "./save.js";
 
 let state = advance(loadState(world.start), Date.now(), { offlineGapMs: 0 }); // offline progress at 1x
@@ -13,6 +16,13 @@ const mapEl = document.getElementById("map");
 const statusEl = document.getElementById("status");
 const speedEl = document.getElementById("speed");
 speedEl.value = String(state.speed);
+
+const battleUi = createBattleUi(document.getElementById("battle"), (finished) => {
+  state = applyRewards(advance(state), finished);
+  renderMap();
+  refreshButtons();
+});
+const busyKey = () => state.location + (state.travel ? "|travel" : "") + (battleUi.isActive() ? "|battle" : "");
 
 function travel(to) {
   const duration = world.locations[state.location].routes[to];
@@ -31,7 +41,7 @@ function renderMap() {
     b.style.top = loc.y + "%";
     const dur = here.routes[id];
     b.textContent = dur && !state.travel ? `${loc.name} (${formatDuration(dur)})` : loc.name;
-    b.disabled = !!state.travel || !dur;
+    b.disabled = !!state.travel || !dur || battleUi.isActive();
     b.onclick = () => travel(id);
     mapEl.append(b);
   }
@@ -42,6 +52,7 @@ const skillsEl = document.getElementById("skills");
 const inventoryEl = document.getElementById("inventory");
 
 const craftingEl = document.getElementById("crafting");
+const encountersEl = document.getElementById("encounters");
 const itemName = (k) => k.replace(/_/g, " ");
 const costText = (inputs) => Object.entries(inputs).map(([k, n]) => `${n} ${itemName(k)}`).join(", ");
 
@@ -66,8 +77,8 @@ function syncButtons(container, structureKey, items) {
 }
 
 function renderCrafting() {
-  const ids = state.travel ? [] : world.locations[state.location].crafting ?? [];
-  syncButtons(craftingEl, state.location + (state.travel ? "|travel" : ""), ids.map((id) => {
+  const ids = state.travel || battleUi.isActive() ? [] : world.locations[state.location].crafting ?? [];
+  syncButtons(craftingEl, busyKey(), ids.map((id) => {
     const r = recipeData.recipes[id];
     const running = state.craft?.id === id;
     return {
@@ -83,8 +94,8 @@ function renderCrafting() {
 }
 
 function renderActivities() {
-  const ids = state.travel ? [] : world.locations[state.location].activities ?? [];
-  syncButtons(activitiesEl, state.location + (state.travel ? "|travel" : ""), ids.map((id) => {
+  const ids = state.travel || battleUi.isActive() ? [] : world.locations[state.location].activities ?? [];
+  syncButtons(activitiesEl, busyKey(), ids.map((id) => {
     const a = skillData.activities[id];
     const running = state.activity?.id === id;
     const ok = canDo(state, id);
@@ -101,9 +112,26 @@ function renderActivities() {
   }));
 }
 
+function renderEncounters() {
+  const ids = state.travel || battleUi.isActive() ? [] : world.locations[state.location].encounters ?? [];
+  const squad = (state.party ?? []).slice(0, MAX_PARTY);
+  syncButtons(encountersEl, busyKey(), ids.map((id) => ({
+    text: squad.length ? `Fight: ${encounterData[id].name} (${encounterData[id].enemies.length} foes)` : `${encounterData[id].name} (recruit a party first)`,
+    disabled: !squad.length,
+    active: false,
+    onClick: () => {
+      state = stopCraft(stopActivity(advance(state)));
+      battleUi.start(state.party, id);
+      renderMap();
+      refreshButtons();
+    },
+  })));
+}
+
 function refreshButtons() {
   renderActivities();
   renderCrafting();
+  renderEncounters();
   renderParty();
 }
 

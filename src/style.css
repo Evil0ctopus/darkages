@@ -9,9 +9,9 @@ h1 { flex: 1; }
 .node:disabled { cursor: default; opacity: 0.5; }
 #status { margin-top: 1rem; }
 section { margin-top: 1rem; }
-#activities button, #crafting button { font: inherit; margin: 0 6px 6px 0; padding: 6px 10px; cursor: pointer; }
+#activities button, #crafting button, #encounters button { font: inherit; margin: 0 6px 6px 0; padding: 6px 10px; cursor: pointer; }
 #activities button.active, #crafting button.active { background: #d4a72c; }
-#activities button:disabled, #crafting button:disabled { opacity: 0.5; cursor: default; }
+#activities button:disabled, #crafting button:disabled, #encounters button:disabled { opacity: 0.5; cursor: default; }
 #party { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .card { background: #272a3d; border: 2px solid #0d0e15; padding: 8px; text-align: center; font-size: 13px; }
 .card.recruited { border-color: #d4a72c; }
@@ -21,5 +21,28 @@ section { margin-top: 1rem; }
 .card button { font: inherit; margin-top: 6px; padding: 4px 10px; cursor: pointer; }
 .card button:disabled { opacity: 0.5; cursor: default; }
 .card:not(.recruited) img { filter: grayscale(0.7) brightness(0.8); }
+#encounters button { background: #b5532f; color: #fff; }
+#battle { background: #1f2236; border: 2px solid #0d0e15; padding: 10px; }
+#battle h2 { margin: 0 0 8px; }
+#battle .grid { display: grid; width: max-content; border: 2px solid #0d0e15; }
+#battle .cell { position: relative; width: 64px; height: 64px; background: #2c5d4a; border: 1px solid #244a3b; box-sizing: border-box; }
+#battle .cell:nth-child(odd) { background: #306650; }
+#battle .cell.wall { background: #4a4a5c; }
+#battle .cell.reach { outline: 2px solid #4cc9f0; outline-offset: -3px; background: #3d7a8a; cursor: pointer; }
+#battle .cell.target { outline: 2px solid #e63946; outline-offset: -3px; cursor: pointer; }
+#battle .cell.active { box-shadow: inset 0 0 0 2px #d4a72c; }
+#battle .cell img { width: 100%; height: 100%; image-rendering: pixelated; }
+#battle .glyph { width: 40px; height: 40px; margin: 8px auto 0; border: 2px solid #0d0e15; text-align: center; line-height: 36px; font-weight: bold; color: #000; }
+#battle .hp { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 5px; background: #0d0e15; }
+#battle .hp > div { height: 100%; }
+#battle .hp .party { background: #4cc95a; }
+#battle .hp .enemy { background: #e63946; }
+#battle .controls { margin-top: 8px; }
+#battle .controls button { font: inherit; margin: 0 6px 6px 0; padding: 6px 10px; cursor: pointer; }
+#battle .controls button.active { background: #d4a72c; }
+#battle .controls button:disabled { opacity: 0.5; cursor: default; }
+#battle .result.win { color: #4cc95a; }
+#battle .result.lose { color: #e63946; }
+#battle .log { margin-top: 6px; font-size: 12px; opacity: 0.85; }
 .bar { height: 16px; background: #0d0e15; margin-top: 6px; }
 .bar > div { height: 100%; background: #4cc9f0; }
