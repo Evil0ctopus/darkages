@@ -25,7 +25,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 - **Stack:** Vite + plain DOM/JS, vitest, JSON-driven data (`data/`), localStorage saves. Modules in `src/`: `time`, `gather`, `craft`, `equip`, `party`, `battle`, `battleUi`, `save`, `main`.
 - **World (6 locations):** Port Haven, Whisperwood, Sunken Ruins, Ashen Keep, Gloomfen (marsh), Hollow Crypt; timed routes, painted map.
 - **Skills (7):** woodcutting, mining, fishing, foraging, smithing, cooking, alchemy; tiered activities with level reqs.
-- **Jobs (12):** Knight, Archer, Monk, Thief, Black Mage, White Healer (start); Lancer (Knight 3), Alchemist (White Healer 3); Paladin (Knight 4), Ninja (Thief 4), Berserker (Monk 4), Sage (Black Mage 4). Each has 1-2 skills.
+- **Jobs (24, see step 7):** Knight, Archer, Monk, Thief, Black Mage, White Healer (start); Lancer (Knight 3), Alchemist (White Healer 3); Paladin (Knight 4), Ninja (Thief 4), Berserker (Monk 4), Sage (Black Mage 4). Each has 1-2 skills.
 - **Combat:** 8x6 grid, speed turn order, move + skill, enemy and healer AI, walls per encounter, XP/loot, battle save/resume, animations (idle bob, lunge, walk, hit flash, damage numbers, death fade).
 - **Enemies (9) / encounters (10):** slime, wolf, bandit, bandit archer, golem, bat, skeleton, wraith, drake (Ember Drake boss).
 - **Gear:** weapon + armor slots, 6 items (copper/iron/bone/spirit). Secondary job lends donor skills at Lv2.
@@ -51,7 +51,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 5. **Quests & story (DONE):** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
 6. **Tactics depth (DONE):** terrain height, facing/back attacks, status zones, more enemy AI types.
 7. **More jobs (DONE):** Duelist, Chronomancer, Conjurer, Minstrel, Earthshaper, Seer (original names/skills). They reuse existing weapon types and unlock from base jobs (Knight 4, Black Mage 5, White Healer 4/5, Thief 3, Monk 3). A second batch adds Warden (Lancer 4), Hexer (Alchemist 4), Ranger (Archer 3), Druid (Archer 5), Gladiator (Monk 5), Artificer (Alchemist 5): 24 jobs total.
-8. **Art & polish (DONE: AI-generated art is final; synthesized audio in `src/audio.js` with a mute toggle, and arrival notifications in `src/notify.js` are done; balancing pass: crypt enemies and the Drake retuned, gates guarded by `test/balance.test.js`; walk/attack motion is animated in code):** audio, balancing pass, notifications for arrivals.
+8. **Art & polish (DONE: AI-generated art is final; synthesized audio in `src/audio.js` with a mute toggle, and arrival notifications in `src/notify.js` are done; balancing pass: crypt enemies and the Drake retuned, gates guarded by `test/balance.test.js`; Thief, White Healer, Archer and Artificer buffed so a level 3 pair of any job with a partner support beats the Slime Swarm; walk/attack motion is animated in code):** audio, balancing pass, notifications for arrivals.
 
 ## Skill data format (`data/classes.json`, `data/enemies.json`)
 `{ name, type: attack|heal|buff|debuff, range, mult?, magic?, aoe?, status?: { kind, turns, amount } }`
