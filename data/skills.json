@@ -3,7 +3,10 @@
     "woodcutting": "Woodcutting",
     "mining": "Mining",
     "fishing": "Fishing",
-    "foraging": "Foraging"
+    "foraging": "Foraging",
+    "smithing": "Smithing",
+    "cooking": "Cooking",
+    "alchemy": "Alchemy"
   },
   "activities": {
     "chop_oak": { "name": "Chop oak", "skill": "woodcutting", "levelReq": 1, "durationMs": 8000, "xp": 10, "yields": { "oak_log": 1 } },

@@ -9,7 +9,7 @@ export function canDo(state, activityId, defs = data.activities) {
 
 export function startActivity(state, activityId, defs = data.activities) {
   if (state.travel || !canDo(state, activityId, defs)) return state;
-  return { ...state, activity: { id: activityId, elapsed: 0 } };
+  return { ...state, craft: null, activity: { id: activityId, elapsed: 0 } };
 }
 
 export function stopActivity(state) {

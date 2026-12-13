@@ -33,7 +33,7 @@ Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage save
 1. Concept art for classes (done: v1 sheet)
 2. Scaffold: Vite app, map with locations (done, DOM instead of Phaser for now)
 3. Timestamp-based travel + speed multiplier + save/load (done)
-4. Skills: gathering + inventory (done); crafting (todo)
+4. Skills: gathering + inventory (done); crafting (done)
 5. Tactical combat, job system and unlocks
 6. Final art, balancing, polish
 

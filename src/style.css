@@ -9,8 +9,8 @@ h1 { flex: 1; }
 .node:disabled { cursor: default; opacity: 0.5; }
 #status { margin-top: 1rem; }
 section { margin-top: 1rem; }
-#activities button { font: inherit; margin: 0 6px 6px 0; padding: 6px 10px; cursor: pointer; }
-#activities button.active { background: #d4a72c; }
-#activities button:disabled { opacity: 0.5; cursor: default; }
+#activities button, #crafting button { font: inherit; margin: 0 6px 6px 0; padding: 6px 10px; cursor: pointer; }
+#activities button.active, #crafting button.active { background: #d4a72c; }
+#activities button:disabled, #crafting button:disabled { opacity: 0.5; cursor: default; }
 .bar { height: 16px; background: #0d0e15; margin-top: 6px; }
 .bar > div { height: 100%; background: #4cc9f0; }
