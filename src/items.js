@@ -3,6 +3,12 @@ import recipes from "../data/recipes.json";
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const itemName = (k) => cap(k.replace(/_/g, " "));
+// Items with AI-generated pixel-art icons in public/items/<id>.png
+export const ITEM_ICONS = new Set([
+  "mithril_ore", "mithril_bar", "mithril_sword", "mithril_knuckles", "mithril_dagger", "mithril_bow", "mithril_staff", "mithril_spear",
+  "mithril_mail", "mithril_ring", "drake_scale", "star_shard", "dragonbone_blade", "dragonbone_mail", "dragon_fang",
+  "starforged_blade", "starforged_plate", "star_pendant",
+]);
 export const isGear = (k) => !!equipment[k];
 
 const CONSUMABLE_SKILLS = new Set(["cooking", "alchemy"]);

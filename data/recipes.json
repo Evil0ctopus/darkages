@@ -349,6 +349,141 @@
       "inputs": { "silver_bar": 2, "bone_dust": 2 },
       "outputs": { "silver_ring": 1 }
     },
+    "smelt_mithril": {
+      "name": "Smelt mithril bar",
+      "skill": "smithing",
+      "levelReq": 9,
+      "durationMs": 30000,
+      "xp": 150,
+      "inputs": { "mithril_ore": 2 },
+      "outputs": { "mithril_bar": 1 }
+    },
+    "forge_mithril_sword": {
+      "name": "Forge mithril sword",
+      "skill": "smithing",
+      "levelReq": 10,
+      "durationMs": 50000,
+      "xp": 240,
+      "inputs": { "mithril_bar": 3, "ironbark_log": 1 },
+      "outputs": { "mithril_sword": 1 }
+    },
+    "forge_mithril_knuckles": {
+      "name": "Forge mithril knuckles",
+      "skill": "smithing",
+      "levelReq": 10,
+      "durationMs": 50000,
+      "xp": 240,
+      "inputs": { "mithril_bar": 3, "ironbark_log": 1 },
+      "outputs": { "mithril_knuckles": 1 }
+    },
+    "forge_mithril_dagger": {
+      "name": "Forge mithril dagger",
+      "skill": "smithing",
+      "levelReq": 10,
+      "durationMs": 46000,
+      "xp": 220,
+      "inputs": { "mithril_bar": 2, "ironbark_log": 1 },
+      "outputs": { "mithril_dagger": 1 }
+    },
+    "forge_mithril_bow": {
+      "name": "Forge mithril bow",
+      "skill": "smithing",
+      "levelReq": 10,
+      "durationMs": 50000,
+      "xp": 240,
+      "inputs": { "mithril_bar": 2, "ironbark_log": 4 },
+      "outputs": { "mithril_bow": 1 }
+    },
+    "forge_mithril_staff": {
+      "name": "Forge mithril staff",
+      "skill": "smithing",
+      "levelReq": 10,
+      "durationMs": 50000,
+      "xp": 240,
+      "inputs": { "mithril_bar": 2, "ironbark_log": 3, "glowcap": 1 },
+      "outputs": { "mithril_staff": 1 }
+    },
+    "forge_mithril_spear": {
+      "name": "Forge mithril spear",
+      "skill": "smithing",
+      "levelReq": 10,
+      "durationMs": 54000,
+      "xp": 260,
+      "inputs": { "mithril_bar": 3, "ironbark_log": 2 },
+      "outputs": { "mithril_spear": 1 }
+    },
+    "forge_mithril_mail": {
+      "name": "Forge mithril mail",
+      "skill": "smithing",
+      "levelReq": 10,
+      "durationMs": 58000,
+      "xp": 280,
+      "inputs": { "mithril_bar": 5, "silver_bar": 2 },
+      "outputs": { "mithril_mail": 1 }
+    },
+    "forge_mithril_ring": {
+      "name": "Forge mithril ring",
+      "skill": "smithing",
+      "levelReq": 9,
+      "durationMs": 40000,
+      "xp": 180,
+      "inputs": { "mithril_bar": 2, "raw_gem": 1 },
+      "outputs": { "mithril_ring": 1 }
+    },
+    "forge_dragonbone_blade": {
+      "name": "Forge dragonbone blade",
+      "skill": "smithing",
+      "levelReq": 12,
+      "durationMs": 70000,
+      "xp": 420,
+      "inputs": { "mithril_bar": 3, "drake_scale": 4, "bone_dust": 4 },
+      "outputs": { "dragonbone_blade": 1 }
+    },
+    "forge_dragonbone_mail": {
+      "name": "Forge dragonbone mail",
+      "skill": "smithing",
+      "levelReq": 12,
+      "durationMs": 80000,
+      "xp": 460,
+      "inputs": { "mithril_bar": 4, "drake_scale": 6 },
+      "outputs": { "dragonbone_mail": 1 }
+    },
+    "craft_dragon_fang": {
+      "name": "Craft dragon fang charm",
+      "skill": "alchemy",
+      "levelReq": 10,
+      "durationMs": 50000,
+      "xp": 300,
+      "inputs": { "drake_scale": 3, "ectoplasm": 3, "herb": 4 },
+      "outputs": { "dragon_fang": 1 }
+    },
+    "forge_starforged_blade": {
+      "name": "Forge starforged blade",
+      "skill": "smithing",
+      "levelReq": 15,
+      "durationMs": 100000,
+      "xp": 800,
+      "inputs": { "mithril_bar": 5, "star_shard": 3, "drake_scale": 3 },
+      "outputs": { "starforged_blade": 1 }
+    },
+    "forge_starforged_plate": {
+      "name": "Forge starforged plate",
+      "skill": "smithing",
+      "levelReq": 15,
+      "durationMs": 110000,
+      "xp": 880,
+      "inputs": { "mithril_bar": 6, "star_shard": 4, "drake_scale": 4 },
+      "outputs": { "starforged_plate": 1 }
+    },
+    "craft_star_pendant": {
+      "name": "Craft star pendant",
+      "skill": "alchemy",
+      "levelReq": 13,
+      "durationMs": 80000,
+      "xp": 600,
+      "inputs": { "star_shard": 2, "pearl": 1, "mithril_bar": 1 },
+      "outputs": { "star_pendant": 1 }
+    },
     "craft_tide_pendant": {
       "name": "Craft tide pendant",
       "skill": "alchemy",

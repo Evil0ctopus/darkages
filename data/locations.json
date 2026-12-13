@@ -115,7 +115,8 @@
    },
    "activities": [
     "mine_iron",
-    "mine_silver"
+    "mine_silver",
+    "mine_mithril"
    ],
    "encounters": [
     "keep_gate",
@@ -132,7 +133,22 @@
     "forge_ironbark_staff",
     "forge_iron_spear",
     "forge_ironbark_vest",
-    "forge_swift_boots"
+    "forge_swift_boots",
+    "smelt_mithril",
+    "forge_mithril_sword",
+    "forge_mithril_knuckles",
+    "forge_mithril_dagger",
+    "forge_mithril_bow",
+    "forge_mithril_staff",
+    "forge_mithril_spear",
+    "forge_mithril_mail",
+    "forge_mithril_ring",
+    "forge_dragonbone_blade",
+    "forge_dragonbone_mail",
+    "craft_dragon_fang",
+    "forge_starforged_blade",
+    "forge_starforged_plate",
+    "craft_star_pendant"
    ],
    "requires": "road_to_keep"
   },
@@ -247,8 +263,8 @@
    "x": 88,
    "y": 88,
    "routes": { "ruins": 100000, "pine": 50000 },
-   "activities": ["mine_iron", "mine_silver", "mine_copper"],
-   "crafting": ["smelt_copper", "smelt_iron", "smelt_silver", "forge_iron_sword", "forge_iron_mail", "forge_silver_sword", "forge_silver_mail"],
+   "activities": ["mine_iron", "mine_silver", "mine_copper", "mine_mithril"],
+   "crafting": ["smelt_copper", "smelt_iron", "smelt_silver", "smelt_mithril", "forge_iron_sword", "forge_iron_mail", "forge_silver_sword", "forge_silver_mail", "forge_mithril_sword", "forge_mithril_mail"],
    "encounters": ["ruin_guardians", "quarry_sentinels"],
    "requires": "bones_below"
   }

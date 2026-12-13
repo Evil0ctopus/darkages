@@ -19,5 +19,19 @@
   "silver_sword": {"slot": "weapon", "type": "sword", "atk": 9},
   "silver_mail": {"slot": "armor", "def": 6, "hp": 12},
   "silver_ring": {"slot": "accessory", "atk": 3, "spd": 1},
-  "tide_pendant": {"slot": "accessory", "hp": 16, "def": 2}
+  "tide_pendant": {"slot": "accessory", "hp": 16, "def": 2},
+  "mithril_sword": {"slot": "weapon", "type": "sword", "atk": 12},
+  "mithril_knuckles": {"slot": "weapon", "type": "fist", "atk": 12},
+  "mithril_dagger": {"slot": "weapon", "type": "dagger", "atk": 12, "spd": 2},
+  "mithril_bow": {"slot": "weapon", "type": "bow", "atk": 12},
+  "mithril_staff": {"slot": "weapon", "type": "staff", "atk": 12},
+  "mithril_spear": {"slot": "weapon", "type": "spear", "atk": 13},
+  "mithril_mail": {"slot": "armor", "def": 8, "hp": 16},
+  "mithril_ring": {"slot": "accessory", "atk": 4, "spd": 2},
+  "dragonbone_blade": {"slot": "weapon", "type": "sword", "atk": 17},
+  "dragonbone_mail": {"slot": "armor", "def": 11, "hp": 22},
+  "dragon_fang": {"slot": "accessory", "atk": 5, "def": 3, "hp": 10},
+  "starforged_blade": {"slot": "weapon", "type": "sword", "atk": 22},
+  "starforged_plate": {"slot": "armor", "def": 14, "hp": 28},
+  "star_pendant": {"slot": "accessory", "atk": 4, "def": 4, "hp": 20, "spd": 2}
 }
