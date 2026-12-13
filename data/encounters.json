@@ -359,6 +359,8 @@
  },
  "crypt_lord": {
   "name": "Crypt Lord's Court",
+  "boss": true,
+  "firstClearGold": 150,
   "enemies": [
    "skeleton",
    "skeleton",
@@ -411,6 +413,8 @@
  },
  "drake_roost": {
   "name": "Ember Drake's Roost",
+  "boss": true,
+  "firstClearGold": 300,
   "enemies": [
    "drake",
    "bandit",
@@ -511,6 +515,8 @@
  },
  "quarry_sentinels": {
   "name": "Quarry Sentinels",
+  "boss": true,
+  "firstClearGold": 200,
   "enemies": ["crystal_golem", "crystal_golem", "golem"],
   "walls": [[3, 0], [3, 5], [4, 2], [4, 3]],
   "xp": 420,

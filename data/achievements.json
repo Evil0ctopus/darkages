@@ -1,0 +1,11 @@
+{
+  "first_blood": { "name": "First Blood", "desc": "Win your first battle.", "type": "wins", "count": 1, "gold": 20 },
+  "veteran": { "name": "Veteran", "desc": "Win 25 battles.", "type": "wins", "count": 25, "gold": 150 },
+  "company": { "name": "Company of Blades", "desc": "Have 4 heroes in your party.", "type": "party", "count": 4, "gold": 80 },
+  "tradesman": { "name": "Tradesman", "desc": "Reach level 5 in any skill.", "type": "skill", "level": 5, "gold": 60 },
+  "master": { "name": "Master of the Craft", "desc": "Reach level 10 in any skill.", "type": "skill", "level": 10, "gold": 250 },
+  "pursed": { "name": "Fat Purse", "desc": "Hold 1000 gold.", "type": "gold", "amount": 1000, "gold": 100 },
+  "storyteller": { "name": "Storyteller", "desc": "Complete 5 quests.", "type": "quests", "count": 5, "gold": 100 },
+  "drake_slayer": { "name": "Drake Slayer", "desc": "End the Ashen Curse.", "type": "quest", "quest": "ember_drake", "gold": 300 },
+  "reborn": { "name": "Reborn", "desc": "Ascend for the first time.", "type": "ascend", "count": 1, "gold": 200 }
+}
