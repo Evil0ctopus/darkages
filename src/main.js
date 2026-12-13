@@ -16,7 +16,7 @@ function travel(to) {
   const duration = world.locations[state.location].routes[to];
   state = startTrip(advance(state), to, duration);
   renderMap();
-  renderActivities();
+  refreshButtons();
 }
 
 function renderMap() {
@@ -43,46 +43,65 @@ const craftingEl = document.getElementById("crafting");
 const itemName = (k) => k.replace(/_/g, " ");
 const costText = (inputs) => Object.entries(inputs).map(([k, n]) => `${n} ${itemName(k)}`).join(", ");
 
+// Buttons are created once per location/travel change and then updated in place,
+// so clicks never land on a button that was just replaced.
+function syncButtons(container, structureKey, items) {
+  if (container.dataset.key !== structureKey) {
+    container.dataset.key = structureKey;
+    container.innerHTML = "";
+    for (const it of items) {
+      const b = document.createElement("button");
+      b.onclick = it.onClick;
+      container.append(b);
+    }
+  }
+  items.forEach((it, i) => {
+    const b = container.children[i];
+    if (b.textContent !== it.text) b.textContent = it.text;
+    if (b.disabled !== it.disabled) b.disabled = it.disabled;
+    b.classList.toggle("active", it.active);
+  });
+}
+
 function renderCrafting() {
-  craftingEl.innerHTML = "";
-  if (state.travel) return;
-  for (const id of world.locations[state.location].crafting ?? []) {
+  const ids = state.travel ? [] : world.locations[state.location].crafting ?? [];
+  syncButtons(craftingEl, state.location + (state.travel ? "|travel" : ""), ids.map((id) => {
     const r = recipeData.recipes[id];
     const running = state.craft?.id === id;
-    const b = document.createElement("button");
-    b.className = running ? "active" : "";
-    const label = `${r.name} [${costText(r.inputs)}] (${formatDuration(r.durationMs)})`;
-    b.textContent = running ? `Stop: ${r.name}` : label;
-    b.disabled = !running && !canCraft(state, id);
-    b.title = skillData.skills[r.skill] + " " + r.levelReq;
-    b.onclick = () => {
-      state = running ? stopCraft(advance(state)) : startCraft(advance(state), id);
-      renderActivities();
-      renderCrafting();
+    return {
+      text: running ? `Stop: ${r.name}` : `${r.name} [${costText(r.inputs)}] (${formatDuration(r.durationMs)})`,
+      disabled: !running && !canCraft(state, id),
+      active: running,
+      onClick: () => {
+        state = state.craft?.id === id ? stopCraft(advance(state)) : startCraft(advance(state), id);
+        refreshButtons();
+      },
     };
-    craftingEl.append(b);
-  }
+  }));
 }
 
 function renderActivities() {
-  activitiesEl.innerHTML = "";
-  if (state.travel) return;
-  for (const id of world.locations[state.location].activities ?? []) {
+  const ids = state.travel ? [] : world.locations[state.location].activities ?? [];
+  syncButtons(activitiesEl, state.location + (state.travel ? "|travel" : ""), ids.map((id) => {
     const a = skillData.activities[id];
-    const b = document.createElement("button");
     const running = state.activity?.id === id;
-    b.className = running ? "active" : "";
-    b.textContent = canDo(state, id)
-      ? `${running ? "Stop: " : ""}${a.name} (${formatDuration(a.durationMs)})`
-      : `${a.name} (needs ${skillData.skills[a.skill]} ${a.levelReq})`;
-    b.disabled = !canDo(state, id);
-    b.onclick = () => {
-      state = running ? stopActivity(advance(state)) : startActivity(advance(state), id);
-      renderActivities();
-      renderCrafting();
+    const ok = canDo(state, id);
+    return {
+      text: ok ? `${running ? "Stop: " : ""}${a.name} (${formatDuration(a.durationMs)})`
+        : `${a.name} (needs ${skillData.skills[a.skill]} ${a.levelReq})`,
+      disabled: !ok,
+      active: running,
+      onClick: () => {
+        state = state.activity?.id === id ? stopActivity(advance(state)) : startActivity(advance(state), id);
+        refreshButtons();
+      },
     };
-    activitiesEl.append(b);
-  }
+  }));
+}
+
+function refreshButtons() {
+  renderActivities();
+  renderCrafting();
 }
 
 function renderPanels() {
@@ -109,16 +128,13 @@ function renderStatus() {
 }
 
 let wasTraveling = !!state.travel;
-let lastSig = "";
 function frame() {
   state = advance(state);
   if (wasTraveling !== !!state.travel) renderMap();
   wasTraveling = !!state.travel;
   renderStatus();
   renderPanels();
-  const sig = [state.location, !!state.travel, state.activity?.id, state.craft?.id, JSON.stringify(state.inventory),
-    ...Object.values(state.skills ?? {}).map(skillLevel)].join("|");
-  if (sig !== lastSig) { lastSig = sig; renderActivities(); renderCrafting(); }
+  refreshButtons();
   saveState(state);
 }
 
@@ -131,6 +147,5 @@ document.getElementById("reset").onclick = () => {
 };
 
 renderMap();
-renderCrafting();
 setInterval(frame, 250);
 frame();
