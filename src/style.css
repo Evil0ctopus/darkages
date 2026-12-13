@@ -114,6 +114,7 @@ body[data-biome="keep"] { background: radial-gradient(circle at 50% -10%, #7a3a2
 body[data-biome="marsh"] { background: radial-gradient(circle at 50% -10%, #5a6b2f, #1a200b 70%) fixed #1a200b; }
 body[data-biome="crypt"] { background: radial-gradient(circle at 50% -10%, #4a3a6b, #130b24 70%) fixed #130b24; }
 body[data-biome="falls"] { background: radial-gradient(circle at 50% -10%, #3f8fb0, #0b2a3a 70%) fixed #0b2a3a; }
+body[data-biome="spire"] { background: radial-gradient(circle at 50% -10%, #3a2f7a, #0d0a24 70%) fixed #0d0a24; }
 body[data-biome="quarry"] { background: radial-gradient(circle at 50% -10%, #6b6558, #1e1c18 70%) fixed #1e1c18; }
 
 /* Animated ambience per biome: AI-generated scene (::before) slowly panning and zooming, plus floating particles (::after), behind all content. */
@@ -135,6 +136,7 @@ body[data-biome]::after {
   animation: dots-float var(--dot-speed, 30s) linear infinite;
 }
 body[data-biome="coast"] { --scene: url(/backgrounds/coast.webp); --fog: rgba(190, 225, 240, 0.16); --fog-speed: 70s; --dot: rgba(255, 255, 255, 0.35); --dot-speed: 40s; --dy: 0; --dx: 260px; }
+body[data-biome="spire"] { --scene: url(/backgrounds/spire.webp); --fog: rgba(150, 130, 255, 0.14); --fog-speed: 75s; --dot: rgba(255, 225, 140, 0.7); --dot-speed: 22s; --dy: -260px; --dx: 20px; }
 body[data-biome="falls"] { --scene: url(/backgrounds/falls.webp); --fog: rgba(200, 235, 255, 0.2); --fog-speed: 40s; --dot: rgba(220, 245, 255, 0.5); --dot-speed: 12s; --dy: 260px; --dx: 0; }
 body[data-biome="forest"] { --scene: url(/backgrounds/forest.webp); --fog: rgba(150, 210, 150, 0.1); --fog-speed: 90s; --dot: rgba(220, 255, 120, 0.6); --dot-speed: 35s; --dy: -260px; --dx: 40px; }
 body[data-biome="marsh"] { --scene: url(/backgrounds/marsh.webp); --fog: rgba(170, 200, 110, 0.18); --fog-speed: 55s; --dot: rgba(190, 255, 140, 0.5); --dot-speed: 28s; --dy: -260px; --dx: -40px; }

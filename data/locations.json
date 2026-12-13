@@ -111,7 +111,7 @@
     "forest": 120000,
     "crypt": 90000,
     "falls": 100000,
-    "pine": 80000
+    "pine": 80000, "spire": 110000
    },
    "activities": [
     "mine_iron",
@@ -262,11 +262,23 @@
    "desc": "Sea cliffs hewn open by old miners. The richest silver and iron seams in the land, guarded by the ruins' stone sentinels.",
    "x": 88,
    "y": 88,
-   "routes": { "ruins": 100000, "pine": 50000 },
+   "routes": { "ruins": 100000, "pine": 50000, "spire": 90000 },
    "activities": ["mine_iron", "mine_silver", "mine_copper", "mine_mithril"],
    "crafting": ["smelt_copper", "smelt_iron", "smelt_silver", "smelt_mithril", "forge_iron_sword", "forge_iron_mail", "forge_silver_sword", "forge_silver_mail", "forge_mithril_sword", "forge_mithril_mail"],
    "encounters": ["ruin_guardians", "quarry_sentinels"],
    "requires": "bones_below"
+  },
+  "spire": {
+   "name": "Starfall Spire",
+   "biome": "spire",
+   "desc": "A tower of black stone struck by fallen stars, rising from the cliffs beyond the keep. Its wardens guard the star-metal, and a fallen seraph guards the summit.",
+   "x": 74,
+   "y": 70,
+   "routes": { "keep": 110000, "quarry": 90000 },
+   "activities": ["mine_starstone", "mine_mithril"],
+   "crafting": ["smelt_mithril"],
+   "encounters": ["spire_wardens", "starfall_patrol", "void_seraph"],
+   "requires": "ashen_end"
   }
  }
 }

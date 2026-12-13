@@ -135,6 +135,14 @@
       "story": "The keep's last warden: \"The drake was only the first lock. Break the gauntlet and the curse dies with it.\"",
       "objectives": [{ "type": "defeat", "encounter": "ashen_gauntlet", "count": 1 }],
       "rewards": { "gold": 500, "items": { "ectoplasm": 3 } }
+    },
+    "void_seraph": {
+      "name": "Fallen Starlight",
+      "at": "spire",
+      "requires": ["ashen_end"],
+      "story": "A starstruck hermit: \"The seraph fell with the stars and cannot leave. Break its wardens, then end its sorrow, and the sky is yours.\"",
+      "objectives": [{ "type": "defeat", "encounter": "spire_wardens", "count": 1 }, { "type": "defeat", "encounter": "void_seraph", "count": 1 }],
+      "rewards": { "gold": 1000, "items": { "star_shard": 3 } }
     }
   }
 }

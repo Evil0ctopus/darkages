@@ -173,6 +173,20 @@
       "yields": {
         "eel": 1
       }
+    },
+    "mine_starstone": {
+      "name": "Mine starstone",
+      "skill": "mining",
+      "levelReq": 12,
+      "durationMs": 40000,
+      "xp": 160,
+      "yields": {
+        "star_shard": 1
+      },
+      "rare": {
+        "item": "mithril_ore",
+        "chance": 0.3
+      }
     }
   }
 }
