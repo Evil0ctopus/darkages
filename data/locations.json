@@ -23,7 +23,8 @@
     "grill_trout"
    ],
    "encounters": [
-    "slime_swarm"
+    "slime_swarm",
+    "crab_clan"
    ]
   },
   "forest": {
@@ -54,7 +55,8 @@
    ],
    "encounters": [
     "wolf_pack",
-    "bandit_camp"
+    "bandit_camp",
+    "bear_den"
    ]
   },
   "ruins": {
@@ -92,7 +94,8 @@
     "forge_swift_boots"
    ],
    "encounters": [
-    "ruin_guardians"
+    "ruin_guardians",
+    "haunted_gallery"
    ]
   },
   "keep": {
@@ -150,7 +153,8 @@
    ],
    "encounters": [
     "bat_swarm",
-    "fen_ambush"
+    "fen_ambush",
+    "fen_harpies"
    ]
   },
   "crypt": {
@@ -177,6 +181,7 @@
    ],
    "encounters": [
     "skeleton_patrol",
+    "knights_vigil",
     "crypt_lord"
    ],
    "requires": "fen_whispers"

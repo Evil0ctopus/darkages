@@ -522,5 +522,47 @@
   "xp": 420,
   "drops": { "silver_ore": 3 },
   "biome": "ruins"
+ },
+ "crab_clan": {
+  "name": "Crab Clan",
+  "enemies": ["crab", "crab", "slime"],
+  "walls": [[3, 2], [4, 3]],
+  "xp": 55,
+  "drops": { "minnow": 2 },
+  "biome": "grass"
+ },
+ "bear_den": {
+  "name": "Bear Den",
+  "enemies": ["dire_bear", "wolf", "wolf"],
+  "walls": [[3, 1], [3, 4], [4, 2], [4, 3]],
+  "xp": 140,
+  "drops": { "oak_log": 3 },
+  "biome": "forest",
+  "heights": [[5, 0, 1], [5, 5, 1], [6, 0, 1], [6, 5, 1]]
+ },
+ "haunted_gallery": {
+  "name": "Haunted Gallery",
+  "enemies": ["skeleton", "skeleton", "wraith", "bat"],
+  "walls": [[3, 0], [3, 5], [4, 2], [4, 3]],
+  "xp": 210,
+  "drops": { "bone_dust": 2 },
+  "biome": "ruins"
+ },
+ "fen_harpies": {
+  "name": "Fen Harpies",
+  "enemies": ["harpy", "harpy", "harpy"],
+  "walls": [[2, 2], [3, 3], [5, 1], [5, 4]],
+  "xp": 130,
+  "drops": { "bogroot": 2 },
+  "biome": "marsh",
+  "zones": [[3, 2, "mire"], [4, 3, "mire"]]
+ },
+ "knights_vigil": {
+  "name": "Knights' Vigil",
+  "enemies": ["fallen_knight", "skeleton", "skeleton", "wraith"],
+  "walls": [[3, 1], [3, 4], [4, 2]],
+  "xp": 340,
+  "drops": { "ectoplasm": 2 },
+  "biome": "crypt"
  }
 }

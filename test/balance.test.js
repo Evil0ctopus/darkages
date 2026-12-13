@@ -29,6 +29,13 @@ describe("progression gates", () => {
     expect(wins("drake_roost", 6, "copper")).toBe(false);
     expect(wins("drake_roost", 8, "iron")).toBe(true);
   });
+
+  it("optional fights stay in their tier: easy early, elite late", () => {
+    expect(wins("crab_clan", 3, "none")).toBe(true);
+    expect(wins("bear_den", 3, "none")).toBe(true);
+    expect(wins("knights_vigil", 2, "none")).toBe(false);
+    expect(wins("knights_vigil", 4, "iron")).toBe(true);
+  });
 });
 
 describe("every job is playable", () => {

@@ -12,7 +12,7 @@ Time-based pixel-art tactical RPG for the browser. Travel, gather, craft and fig
 - **Quests, events, achievements and ascension** for long-term goals.
 - **Installable (PWA)** and playable offline after the first load. Saves live in `localStorage`; use Export / Import to back them up.
 
-Keyboard: keys `1`-`5` switch tabs.
+Keyboard: keys `1`-`6` switch tabs; battles are fully playable from the keyboard (arrows + Enter, `M`, `1`-`9`, `E`).
 
 ## Develop
 ```

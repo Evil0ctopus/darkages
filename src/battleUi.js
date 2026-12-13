@@ -18,6 +18,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   let timer = null;
   let shown = null; // last battle state rendered, used to diff for animations
   let fx = { units: new Map(), dead: [] };
+  let cursor = { x: 0, y: 0 }; // keyboard position on the grid
 
   // Compares two battle states to decide which tokens flash, lunge, float numbers or fade out.
   function diffFx(prev, next) {
@@ -120,7 +121,8 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
           tip = `${sk.type === "attack" ? `~${skillValue(me, sk, unit, b)} dmg, ` : ""}${flank} attack${tip ? `, ${tip}` : ""}`;
         }
         if (unit && unit.uid === active.uid && !b.result) cls.push("active");
-        cells += `<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}"${tip ? ` title="${tip}"` : ""}>${unit ? unitHtml(unit, unit.uid === active.uid) : ghostAt(x, y)}</div>`;
+        const label = [`Column ${x + 1}, row ${y + 1}`, unit && `${unit.name}, ${unit.side === "party" ? "ally" : "enemy"}, ${unit.hp} of ${unit.maxHp} HP`, !unit && cls.includes("wall") && "wall", reach.has(`${x},${y}`) && "can move here", unit && targets.has(unit.uid) && "valid target", tip].filter(Boolean).join(", ");
+        cells += `<div class="${cls.join(" ")}" role="gridcell" tabindex="${x === cursor.x && y === cursor.y ? 0 : -1}" aria-label="${label}" data-x="${x}" data-y="${y}"${tip ? ` title="${tip}"` : ""}>${unit ? unitHtml(unit, unit.uid === active.uid) : ghostAt(x, y)}</div>`;
       }
     }
 
@@ -143,10 +145,13 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
       controls = `<p>${active.name} is acting...</p>`;
     }
 
+    const hadFocus = root.contains(document.activeElement) && document.activeElement.classList.contains("cell");
     root.innerHTML = `<h2>${encounters[b.encounterId].name} <small>Round ${b.round}</small></h2>
-      <div class="grid biome-${encounters[b.encounterId].biome ?? "grass"}" style="grid-template-columns: repeat(${W}, 64px)">${cells}</div>
+      <div class="grid biome-${encounters[b.encounterId].biome ?? "grass"}" role="grid" aria-label="Battlefield" style="grid-template-columns: repeat(${W}, 64px)">${cells}</div>
       <div class="controls">${controls}</div>
-      <div class="log">${b.log.slice(-6).map((l) => `<div>${l}</div>`).join("")}</div>`;
+      <small class="note">Keys: arrows + Enter on the grid, M move, 1-9 skills, E end turn, Esc cancel.</small>
+      <div class="log" role="log" aria-live="polite">${b.log.slice(-6).map((l) => `<div>${l}</div>`).join("")}</div>`;
+    if (hadFocus) root.querySelector(`.cell[data-x="${cursor.x}"][data-y="${cursor.y}"]`)?.focus();
   }
 
   function stepEnemies() {
@@ -194,8 +199,13 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
       return;
     }
     const cell = e.target.closest(".cell");
-    if (!cell || !playerTurn()) return;
-    const x = Number(cell.dataset.x), y = Number(cell.dataset.y);
+    if (!cell) return;
+    cursor = { x: Number(cell.dataset.x), y: Number(cell.dataset.y) };
+    activateCell(cursor.x, cursor.y);
+  });
+
+  function activateCell(x, y) {
+    if (!playerTurn()) return;
     if (mode === "move") {
       b = moveUnit(b, x, y);
       mode = null;
@@ -204,6 +214,38 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
       if (target) b = act(b, mode, target.uid);
       mode = null;
     }
+    render();
+  }
+
+  const MOVES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  root.addEventListener("keydown", (e) => {
+    const cell = e.target.closest?.(".cell");
+    if (!b || !cell) return;
+    if (MOVES[e.key]) {
+      e.preventDefault();
+      cursor = { x: Math.max(0, Math.min(W - 1, cursor.x + MOVES[e.key][0])), y: Math.max(0, Math.min(H - 1, cursor.y + MOVES[e.key][1])) };
+      root.querySelector(`.cell[data-x="${cursor.x}"][data-y="${cursor.y}"]`)?.focus();
+      for (const c of root.querySelectorAll(".cell")) c.tabIndex = c.dataset.x == cursor.x && c.dataset.y == cursor.y ? 0 : -1;
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      activateCell(cursor.x, cursor.y);
+    }
+  });
+
+  // Hotkeys for the player's turn; ignored while typing or with modifier keys.
+  document.addEventListener("keydown", (e) => {
+    if (!playerTurn() || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    const u = activeUnit(b);
+    const key = e.key.toLowerCase();
+    if (key === "m" && !b.turnState.moved) mode = mode === "move" ? null : "move";
+    else if (/^[1-9]$/.test(key) && u.skills[Number(key) - 1] && !b.turnState.acted) mode = mode === Number(key) - 1 ? null : Number(key) - 1;
+    else if (key === "e") {
+      b = endTurn(b);
+      mode = null;
+      render();
+      return stepEnemies();
+    } else if (key === "escape") mode = null;
+    else return;
     render();
   });
 

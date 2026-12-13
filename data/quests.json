@@ -89,6 +89,36 @@
       "story": "The old quarry-master's ghost: \"My crystal sentinels never rested. Smash them, smith, and take the silver I could not.\"",
       "objectives": [{ "type": "skill", "skill": "smithing", "level": 6 }, { "type": "defeat", "encounter": "quarry_sentinels", "count": 1 }],
       "rewards": { "gold": 300, "items": { "silver_bar": 2 } }
+    },
+    "crab_cull": {
+      "name": "Claws on the Pier", "at": "harbor", "requires": ["muster"],
+      "story": "Bren: \"Crabs have taken over the lower pier and snap at every net. Clear them out before the next tide.\"",
+      "objectives": [{ "type": "defeat", "encounter": "crab_clan", "count": 1 }],
+      "rewards": { "gold": 40, "items": { "healing_potion": 1 } }
+    },
+    "bear_trouble": {
+      "name": "The Bear Beneath", "at": "forest", "requires": ["wolves"],
+      "story": "A trapper: \"A great bear has claimed a den off the wolf trail, and her wolves guard the mouth. Drive them out.\"",
+      "objectives": [{ "type": "defeat", "encounter": "bear_den", "count": 1 }],
+      "rewards": { "gold": 90, "items": { "ironbark_log": 2 } }
+    },
+    "gallery_haunting": {
+      "name": "The Haunted Gallery", "at": "ruins", "requires": ["ruin_tools"],
+      "story": "The scholar: \"Something walks the braced galleries at night. Lay the restless dead to rest so my crew can work.\"",
+      "objectives": [{ "type": "defeat", "encounter": "haunted_gallery", "count": 1 }],
+      "rewards": { "gold": 110, "items": { "bone_dust": 3 } }
+    },
+    "harpy_fen": {
+      "name": "Shrieks in the Fen", "at": "marsh", "requires": ["fen_whispers"],
+      "story": "The hermit: \"Harpies nest in the reeds and steal my herbs. Drive them off and the bogroot is yours.\"",
+      "objectives": [{ "type": "defeat", "encounter": "fen_harpies", "count": 1 }],
+      "rewards": { "gold": 100, "items": { "bogroot": 3 } }
+    },
+    "vigil_ends": {
+      "name": "The Last Vigil", "at": "crypt", "requires": ["bones_below"],
+      "story": "A pale voice: \"Knights who swore to guard the dead still stand their watch. Release them from the oath.\"",
+      "objectives": [{ "type": "defeat", "encounter": "knights_vigil", "count": 1 }],
+      "rewards": { "gold": 220, "items": { "ectoplasm": 3 } }
     }
   }
 }

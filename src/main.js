@@ -59,7 +59,7 @@ function travel(to) {
 }
 
 // ---- Shell ------------------------------------------------------------------------------
-const TABS = [["world", "🗺 World"], ["here", "📍 Location"], ["party", "👥 Party"], ["bag", "🎒 Bag"], ["quests", "📜 Quests"]];
+const TABS = [["world", "🗺 World"], ["here", "📍 Location"], ["party", "👥 Party"], ["bag", "🎒 Bag"], ["quests", "📜 Quests"], ["settings", "⚙ Settings"]];
 const panels = Object.fromEntries(TABS.map(([id]) => [id, $("p-" + id)]));
 
 function renderStatus() {
@@ -183,7 +183,7 @@ document.addEventListener("change", (e) => {
   saveState(state);
 });
 
-// Keys 1-5 switch tabs unless a field is focused, a modal is open or a battle is running.
+// Keys 1-6 switch tabs unless a field is focused, a modal is open or a battle is running.
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
   const tab = TABS[Number(e.key) - 1];
@@ -219,6 +219,19 @@ const syncNotify = () => { notifyBtn.textContent = notifyEnabled() ? "Alerts: on
 notifyBtn.hidden = !notifySupported();
 notifyBtn.onclick = async () => { await setNotify(!notifyEnabled()); syncNotify(); };
 syncNotify();
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $("install").hidden = false;
+});
+$("install").onclick = async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $("install").hidden = true;
+};
 $("export").onclick = async () => {
   const text = exportSave(state);
   try {

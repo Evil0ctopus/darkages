@@ -1,4 +1,4 @@
-// Caches the app shell and assets so the game opens offline. Stale-while-revalidate for same-origin GETs.
+// Caches the app shell and assets so the game opens offline. Navigations are network-first, other same-origin GETs cache-first.
 const CACHE = "darkages-v1";
 
 self.addEventListener("install", (e) => {
@@ -23,7 +23,8 @@ self.addEventListener("fetch", (e) => {
         if (res.ok) cache.put(req, res.clone());
         return res;
       }).catch(() => cached);
-      return cached ?? network;
+      // Pages go network-first so a new release is picked up immediately; assets are hashed, so cache-first is safe.
+      return req.mode === "navigate" ? network : cached ?? network;
     }),
   );
 });

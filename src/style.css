@@ -15,7 +15,7 @@ section { margin-top: 1rem; }
 .card .name { font-weight: bold; font-size: 15px; }
 .card .meta, .card .cost { opacity: 0.8; margin: 2px 0; }
 .card:not(.recruited) img { filter: grayscale(0.7) brightness(0.8); }
-#battle { background: #1f2236; border: 2px solid #0d0e15; padding: 10px; }
+#battle { background: #1f2236; border: 2px solid #0d0e15; padding: 10px; overflow-x: auto; }
 #battle h2 { margin: 0 0 8px; }
 #battle .grid { display: grid; width: max-content; border: 2px solid #0d0e15; }
 #battle .cell { position: relative; width: 64px; height: 64px; background: #2c5d4a; border: 1px solid #244a3b; box-sizing: border-box; }
@@ -209,6 +209,7 @@ details summary { cursor: pointer; }
 .row .info { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .row button { margin: 0 0 4px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
 .row button.stop { background: #b5532f; }
+button.danger { background: #b5532f; color: #fff; }
 .row button.fight { background: #c0392b; --btn-lite: #ff8a7a; --btn-dark: #6e1b12; }
 .stat { color: #9fe8a5; }
 .price { white-space: nowrap; }
@@ -287,7 +288,8 @@ main { max-width: 1240px; }
 #marker[hidden] { display: none; }
 @media (max-width: 700px) {
   .node { min-height: 36px; }
-  #tabs .tab { min-width: 0; font-size: 14px; padding: 10px 6px; }
+  #tabs .tab { min-width: 0; flex: 1 1 30%; font-size: 14px; padding: 10px 6px; white-space: normal; overflow-wrap: anywhere; }
+  button.small, .row button, .roster-item { min-height: 36px; }
   header { gap: 6px; }
   header button, select { min-height: 34px; }
 }
