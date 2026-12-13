@@ -3,6 +3,7 @@
  "locations": {
   "harbor": {
    "name": "Port Haven",
+   "biome": "coast",
    "desc": "A fog-wrapped fishing harbor and the only safe market in the lowlands. Cook your catch, trade, and take on the first threats.",
    "x": 14,
    "y": 55,
@@ -29,6 +30,7 @@
   },
   "forest": {
    "name": "Whisperwood",
+   "biome": "forest",
    "desc": "An old forest of oak and ironbark. Good for lumber and herbs, with a small workshop for bows, staves and potions. Wolves and bandits roam here.",
    "x": 46,
    "y": 22,
@@ -61,6 +63,7 @@
   },
   "ruins": {
    "name": "Sunken Ruins",
+   "biome": "ruins",
    "desc": "Flooded halls over rich ore veins. The best forge in the land is here, so bring ore and turn it into bars, weapons and armor.",
    "x": 52,
    "y": 80,
@@ -100,6 +103,7 @@
   },
   "keep": {
    "name": "Ashen Keep",
+   "biome": "keep",
    "desc": "A scorched fortress held by the curse. A garrison market operates behind its walls. Strong foes guard the gate.",
    "x": 87,
    "y": 18,
@@ -133,6 +137,7 @@
   },
   "marsh": {
    "name": "Gloomfen",
+   "biome": "marsh",
    "desc": "A murky marsh full of rare roots, fish and glowing fungus. Dangerous footing and stranger creatures.",
    "x": 32,
    "y": 42,
@@ -159,6 +164,7 @@
   },
   "crypt": {
    "name": "Hollow Crypt",
+   "biome": "crypt",
    "desc": "Burial halls beneath the marsh where the dead do not rest. Bone dust and ectoplasm drop here, as do the toughest fights.",
    "x": 75,
    "y": 45,
@@ -188,6 +194,7 @@
   },
   "gull": {
    "name": "Gull Point",
+   "biome": "coast",
    "desc": "A windswept lighthouse headland north of the harbor. Calm tide pools for fishing, a hearth for cooking, and the odd slime washed ashore.",
    "x": 9,
    "y": 13,
@@ -198,6 +205,7 @@
   },
   "skerry": {
    "name": "Skerry Isle",
+   "biome": "coast",
    "desc": "A lonely rock in the open sea, reached by boat once the ruin smiths mend your tackle. The deep water here holds salmon, pike and the occasional pearl.",
    "x": 18,
    "y": 84,
@@ -209,6 +217,7 @@
   },
   "falls": {
    "name": "Highwater Falls",
+   "biome": "falls",
    "desc": "A cold river tumbles through the northern woods. Ironbark grows thick here, and hunters hold the high ground.",
    "x": 56,
    "y": 8,
@@ -220,6 +229,7 @@
   },
   "pine": {
    "name": "Pine Ridge",
+   "biome": "forest",
    "desc": "A watchtower road skirting the eastern woods between the crypt and the keep. Deserters hold the camp and iron seams run beneath the roots.",
    "x": 93,
    "y": 58,
@@ -231,6 +241,7 @@
   },
   "quarry": {
    "name": "Cliffside Quarry",
+   "biome": "quarry",
    "desc": "Sea cliffs hewn open by old miners. The richest silver and iron seams in the land, guarded by the ruins' stone sentinels.",
    "x": 88,
    "y": 88,

@@ -102,6 +102,7 @@ function render() {
   ctx.state = state;
   const inBattle = battleUi.isActive();
   document.body.classList.toggle("in-battle", inBattle);
+  document.body.dataset.biome = world.locations[state.travel ? state.travel.to : state.location].biome ?? "";
   $("gold-chip").textContent = `${goldOf(state)}g`;
   const claimable = availableQuests(state).filter((id) => canClaim(state, id)).length;
   setHtml($("tabs"), TABS.map(([id, label]) => {
