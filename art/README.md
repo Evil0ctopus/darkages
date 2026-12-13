@@ -9,6 +9,24 @@
 
 All sheets are AI-generated drafts for iteration. Before shipping, review and redraw/clean them, and record any licensed assets below.
 
+## Pipeline (how art is made)
+
+1. **Generate** a sheet with an AI image model (original designs only; no traced/ripped/recolored sprites, no trademarked names - see PLAN.md legal rules). Style: chunky pixel art, bold dark outlines, saturated palette, front-facing standing sprites, StepCraft-like feel.
+2. **Sheet layouts** (keep prompts consistent with the slicers):
+   - Classes: 4 columns, each row = two classes as (front, back) pairs, on flat green `#00FF00` for chroma-key.
+   - Enemies: transparent background, grid sheet (v1: 5 enemies, v2: 2x2).
+   - Tiles: 3x3 per sheet, one biome per row = floor A, floor B, obstacle.
+   - World map: single painted image, shipped as `public/map.jpg`.
+3. **Save** the raw sheet in `art/sprites/` (or `art/concepts/`), versioned `-vN`.
+4. **Slice** with `tools/slice_sprites.py`, `tools/slice_enemies.py`, `tools/slice_tiles.py` (Pillow) into `public/sprites/` and `public/tiles/`. Never hand-edit outputs; rerun the tool.
+5. **Animate in code** (CSS/JS): idle bob, lunge, walk, hit flash, damage numbers, death fade.
+
+## Inspiration
+
+Gameplay loop and look: StepCraft (map, travel, gathering, crafting, combat; time replaces steps). Tactical combat and job system: classic job-system tile-tactics RPGs (mechanics only). All names, characters and art are original.
+
+TODO: the exact original generation prompts were not recorded in the repo; add them here when recovered.
+
 ## Licenses
 
 (none yet)
