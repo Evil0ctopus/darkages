@@ -2,7 +2,7 @@ import world from "../data/locations.json";
 import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
 import { startActivity, stopActivity } from "./gather.js";
-import { STARTERS, chooseHero, MAX_NAME, toggleSquad, battleParty, renameMember, recruit, learnSkill, learnPassive, spendParagon } from "./party.js";
+import { chooseHero, toggleSquad, battleParty, renameMember, recruit, learnSkill, learnPassive, spendParagon } from "./party.js";
 import { equip, unequip, setSecondary } from "./equip.js";
 import { enchant, reroll } from "./mystic.js";
 import { startCraft, stopCraft } from "./craft.js";
@@ -23,12 +23,13 @@ import { loadState, saveState, resetState, shareCode, importCode } from "./save.
 import { itemName } from "./items.js";
 import { maybeTrigger, eventDef, canChoose, chooseEvent, dismissEvent } from "./events.js";
 import { ctx } from "./ui/ctx.js";
-import { esc, sprite, setHtml } from "./ui/util.js";
+import { esc, setHtml } from "./ui/util.js";
 import { updateMarker, renderMap, renderLocInfo } from "./ui/world.js";
 import { renderHere } from "./ui/here.js";
 import { renderParty } from "./ui/party.js";
 import { renderBag } from "./ui/bag.js";
 import { renderQuests } from "./ui/quests.js";
+import { showHeroSelect } from "./ui/heroSelect.js";
 
 const loaded = loadState(world.start);
 const startedAt = Date.now();
@@ -309,40 +310,11 @@ $("reset").onclick = () => {
   location.reload();
 };
 
-const heroEl = $("hero-select");
-function showHeroSelect() {
-  let picked = null;
-  heroEl.innerHTML = `<div class="hero-window"><h2>Choose your first hero</h2>
-    <p>Every legend starts with one. More recruits join later.</p>
-    <div class="hero-grid"></div>
-    <label class="hero-name">Name <input maxlength="${MAX_NAME}" placeholder="Hero name" /></label>
-    <button class="go" disabled>Begin adventure</button></div>`;
-  const grid = heroEl.querySelector(".hero-grid");
-  const input = heroEl.querySelector("input");
-  const go = heroEl.querySelector(".go");
-  for (const cls of STARTERS) {
-    const b = document.createElement("button");
-    b.className = "hero";
-    b.innerHTML = `${sprite(cls.id)}<b>${cls.name}</b><span>${cls.role}</span><small>${cls.weapon}</small>
-      <small>HP ${cls.stats.hp} · ATK ${cls.stats.atk} · DEF ${cls.stats.def}</small>`;
-    b.onclick = () => {
-      picked = cls.id;
-      for (const x of grid.children) x.classList.toggle("selected", x === b);
-      input.placeholder = cls.name;
-      go.disabled = false;
-      play("click");
-    };
-    grid.append(b);
-  }
-  go.onclick = () => {
-    state = chooseHero(advance(state), picked, input.value);
-    heroEl.hidden = true;
-    render();
-    saveState(state);
-  };
-  heroEl.hidden = false;
-}
-if (!(state.party ?? []).length) showHeroSelect();
+if (!(state.party ?? []).length) showHeroSelect($("hero-select"), (picked, name) => {
+  state = chooseHero(advance(state), picked, name);
+  render();
+  saveState(state);
+});
 
 function toast(html) {
   const el = document.createElement("div");

@@ -3,8 +3,9 @@ import encounters from "../data/encounters.json";
 import enemies from "../data/enemies.json";
 import { describe, it, expect } from "vitest";
 import {
-  createBattle, activeUnit, reachable, moveUnit, act, endTurn, getUnit, aiTurn, applyRewards, livingUnits, effAtk, effDef, flankOf, skillValue, heightAt, JUMP,
+  createBattle, activeUnit, reachable, moveUnit, act, endTurn, getUnit, applyRewards, livingUnits, effAtk, effDef, flankOf, skillValue, heightAt, JUMP,
 } from "../src/battle.js";
+import { aiTurn } from "../src/battleAi.js";
 
 const party = (ids, xp = 0) => ids.map((id) => ({ id, xp, learned: classes.find((c) => c.id === id).skills.map((k) => k.name) }));
 
