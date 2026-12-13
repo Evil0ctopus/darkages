@@ -18,7 +18,7 @@ section { margin-top: 1rem; }
 #battle { background: #1f2236; border: 2px solid #0d0e15; padding: 10px; overflow-x: auto; }
 #battle h2 { margin: 0 0 8px; }
 #battle .grid { display: grid; width: max-content; border: 2px solid #0d0e15; }
-#battle .cell { position: relative; width: 64px; height: 64px; background: #2c5d4a; border: 1px solid #244a3b; box-sizing: border-box; }
+#battle .cell { position: relative; width: var(--cell, 64px); height: var(--cell, 64px); background: #2c5d4a; border: 1px solid #244a3b; box-sizing: border-box; }
 #battle .cell:nth-child(odd) { background: #306650; }
 #battle .cell.wall { background: #4a4a5c; }
 #battle .cell.reach { outline: 2px solid #4cc9f0; outline-offset: -3px; background: #3d7a8a; cursor: pointer; }
@@ -352,3 +352,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .ach.done { opacity: 1; border-color: var(--gold); }
 .badge.boss { background: #a3262a; color: #fff; }
 .ascend-box { margin: 12px 0; padding: 10px; border: 2px dashed var(--gold); }
+
+/* Shrink the battle grid to fit narrow screens (8 columns) */
+@media (max-width: 600px) { #battle { --cell: calc((100vw - 28px) / 8); } }
+/* Honour reduced motion everywhere, not just in battle */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
