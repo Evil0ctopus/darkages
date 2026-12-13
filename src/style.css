@@ -12,5 +12,14 @@ section { margin-top: 1rem; }
 #activities button, #crafting button { font: inherit; margin: 0 6px 6px 0; padding: 6px 10px; cursor: pointer; }
 #activities button.active, #crafting button.active { background: #d4a72c; }
 #activities button:disabled, #crafting button:disabled { opacity: 0.5; cursor: default; }
+#party { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.card { background: #272a3d; border: 2px solid #0d0e15; padding: 8px; text-align: center; font-size: 13px; }
+.card.recruited { border-color: #d4a72c; }
+.card img { width: 128px; height: 128px; image-rendering: pixelated; }
+.card .name { font-weight: bold; font-size: 15px; }
+.card .meta, .card .cost { opacity: 0.8; margin: 2px 0; }
+.card button { font: inherit; margin-top: 6px; padding: 4px 10px; cursor: pointer; }
+.card button:disabled { opacity: 0.5; cursor: default; }
+.card:not(.recruited) img { filter: grayscale(0.7) brightness(0.8); }
 .bar { height: 16px; background: #0d0e15; margin-top: 6px; }
 .bar > div { height: 100%; background: #4cc9f0; }

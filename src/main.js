@@ -2,6 +2,8 @@ import world from "../data/locations.json";
 import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
 import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
+import classData from "../data/classes.json";
+import { canRecruit, recruit, hasRecruited, isUnlocked, memberLevel } from "./party.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { loadState, saveState, resetState } from "./save.js";
@@ -102,6 +104,37 @@ function renderActivities() {
 function refreshButtons() {
   renderActivities();
   renderCrafting();
+  renderParty();
+}
+
+// Cards are built once and updated in place, like the other buttons.
+const partyEl = document.getElementById("party");
+const partyCards = classData.map((cls) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `<img alt="${cls.name}" src="/sprites/${cls.id}_front.png" />
+    <div class="name">${cls.name}</div><div class="meta">${cls.role} - ${cls.weapon}</div>
+    <div class="cost">Cost: ${costText(cls.cost)}</div><button></button>`;
+  const button = card.querySelector("button");
+  button.onclick = () => {
+    state = recruit(advance(state), cls.id);
+    refreshButtons();
+  };
+  partyEl.append(card);
+  return { cls, card, button };
+});
+
+function renderParty() {
+  for (const { cls, card, button } of partyCards) {
+    const member = (state.party ?? []).find((m) => m.id === cls.id);
+    card.classList.toggle("recruited", !!member);
+    const text = member ? `Recruited (Lv ${memberLevel(member)})`
+      : !isUnlocked(state, cls) ? `Locked: ${classData.find((c) => c.id === cls.unlock.class).name} Lv ${cls.unlock.level}`
+      : "Recruit";
+    if (button.textContent !== text) button.textContent = text;
+    const disabled = hasRecruited(state, cls.id) || !canRecruit(state, cls.id);
+    if (button.disabled !== disabled) button.disabled = disabled;
+  }
 }
 
 function renderPanels() {

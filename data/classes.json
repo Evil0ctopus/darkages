@@ -1,10 +1,10 @@
 [
-  { "id": "knight", "name": "Knight", "role": "tank", "weapon": "sword", "unlock": null },
-  { "id": "archer", "name": "Archer", "role": "ranged", "weapon": "bow", "unlock": null },
-  { "id": "monk", "name": "Monk", "role": "melee", "weapon": "fists", "unlock": null },
-  { "id": "thief", "name": "Thief", "role": "agile", "weapon": "dagger", "unlock": null },
-  { "id": "black_mage", "name": "Black Mage", "role": "caster", "weapon": "staff", "unlock": null },
-  { "id": "white_healer", "name": "White Healer", "role": "support", "weapon": "staff", "unlock": null },
-  { "id": "lancer", "name": "Lancer", "role": "melee", "weapon": "spear", "unlock": "knight:3" },
-  { "id": "alchemist", "name": "Alchemist", "role": "support", "weapon": "flask", "unlock": "white_healer:3" }
+  { "id": "knight", "name": "Knight", "role": "Tank", "weapon": "Sword & shield", "cost": { "copper_sword": 1 }, "unlock": null },
+  { "id": "archer", "name": "Archer", "role": "Ranged", "weapon": "Bow", "cost": { "oak_log": 10 }, "unlock": null },
+  { "id": "monk", "name": "Monk", "role": "Melee", "weapon": "Fists", "cost": { "cooked_minnow": 5 }, "unlock": null },
+  { "id": "thief", "name": "Thief", "role": "Agile", "weapon": "Daggers", "cost": { "herb": 5 }, "unlock": null },
+  { "id": "black_mage", "name": "Black Mage", "role": "Caster", "weapon": "Staff", "cost": { "herb": 10, "copper_ore": 3 }, "unlock": null },
+  { "id": "white_healer", "name": "White Healer", "role": "Support", "weapon": "Staff", "cost": { "healing_potion": 2 }, "unlock": null },
+  { "id": "lancer", "name": "Lancer", "role": "Melee", "weapon": "Spear", "cost": { "iron_bar": 2, "oak_log": 5 }, "unlock": { "class": "knight", "level": 3 } },
+  { "id": "alchemist", "name": "Alchemist", "role": "Support", "weapon": "Flasks", "cost": { "healing_potion": 3, "herb": 5 }, "unlock": { "class": "white_healer", "level": 3 } }
 ]
