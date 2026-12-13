@@ -107,6 +107,14 @@ section { margin-top: 1rem; }
 }
 body { font-family: "Pixelify Sans", "Courier New", monospace; font-size: 16px; color: var(--cream);
   background: radial-gradient(circle at 50% -10%, #2b2f6b, #0b0d24 70%) fixed #0b0d24; }
+body[data-biome="coast"] { background: radial-gradient(circle at 50% -10%, #2f6f8f, #0b2236 70%) fixed #0b2236; }
+body[data-biome="forest"] { background: radial-gradient(circle at 50% -10%, #2f6b3a, #0b2414 70%) fixed #0b2414; }
+body[data-biome="ruins"] { background: radial-gradient(circle at 50% -10%, #3a6a74, #0b2228 70%) fixed #0b2228; }
+body[data-biome="keep"] { background: radial-gradient(circle at 50% -10%, #7a3a2a, #240f0b 70%) fixed #240f0b; }
+body[data-biome="marsh"] { background: radial-gradient(circle at 50% -10%, #5a6b2f, #1a200b 70%) fixed #1a200b; }
+body[data-biome="crypt"] { background: radial-gradient(circle at 50% -10%, #4a3a6b, #130b24 70%) fixed #130b24; }
+body[data-biome="falls"] { background: radial-gradient(circle at 50% -10%, #3f8fb0, #0b2a3a 70%) fixed #0b2a3a; }
+body[data-biome="quarry"] { background: radial-gradient(circle at 50% -10%, #6b6558, #1e1c18 70%) fixed #1e1c18; }
 main { max-width: 900px; }
 h1 { margin: 0; font-size: 34px; letter-spacing: 2px; color: var(--gold); text-shadow: 0 3px 0 #7a3b0c, 0 0 14px #f2c14e66; }
 h2 { margin: 0 0 8px; font-size: 18px; color: var(--gold); text-shadow: 0 2px 0 var(--ink); letter-spacing: 1px; }
