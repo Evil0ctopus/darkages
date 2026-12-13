@@ -1,6 +1,6 @@
 import classData from "../../data/classes.json";
 import equipData from "../../data/equipment.json";
-import { MAX_PARTY, MAX_NAME, squadOf, canRecruit, hasRecruited, isUnlocked, memberLevel, canLearn, isInnate, knownSkills, classSkills, canLearnPassive, passivesFor } from "../party.js";
+import { MAX_PARTY, MAX_NAME, squadOf, canRecruit, hasRecruited, isUnlocked, memberLevel, canLearn, isInnate, knownSkills, classSkills, canLearnPassive, passivesFor, LEVEL_CAP, CAP_XP, PARAGON_XP, PARAGON_STATS, paragonLevel, paragonPoints, paragonBonus } from "../party.js";
 import { SLOTS, fitsJob, canSetSecondary, secondarySkills } from "../equip.js";
 import { memberStats } from "../battle.js";
 import { isDone, questDefs } from "../quests.js";
@@ -20,6 +20,14 @@ export function skillLine(k) {
   return bits.join(" · ");
 }
 
+function paragonRows(m) {
+  if (memberLevel(m) < LEVEL_CAP) return "";
+  const pts = paragonPoints(m);
+  const bonus = paragonBonus(m);
+  const buttons = Object.entries(PARAGON_STATS).map(([k, st]) => `<button class="small" data-act="paragon" data-stat="${k}" ${pts > 0 ? "" : "disabled"}>${st.label} +${st.per} <small>(now +${bonus[k]})</small></button>`).join(" ");
+  return `<div class="group"><h3>Paragon <small>${pts} point${pts === 1 ? "" : "s"} to spend</small></h3><div class="note">Keep earning XP past level ${LEVEL_CAP} for endless paragon levels.</div>${buttons}</div>`;
+}
+
 function setRows(m) {
   const rows = setBonuses(m).active.map((a) => {
     const tiers = Object.keys(SET_DEFS[a.id].bonuses).map((n) => `<small class="${a.tiers.includes(Number(n)) ? "plus" : "note"}">(${n}) ${esc(bonusText(SET_DEFS[a.id].bonuses[n]))}</small>`).join(" ");
@@ -32,9 +40,11 @@ export function renderMember(m) {
   const { state } = ctx;
   const cls = clsOf(m.id);
   const lv = memberLevel(m);
-  const lo = 50 * (lv - 1) ** 2;
-  const hi = 50 * lv * lv;
-  const stats = memberStats(m);
+  const pl = paragonLevel(m);
+  const atCap = lv >= LEVEL_CAP;
+  const lo = atCap ? CAP_XP + PARAGON_XP * pl * pl : 50 * (lv - 1) ** 2;
+  const hi = atCap ? CAP_XP + PARAGON_XP * (pl + 1) ** 2 : 50 * lv * lv;
+  const stats = memberStats({ ...m, asc: state.perks });
   const squad = squadOf(state);
   const inSquad = squad.includes(m.id);
   const squadLocked = (inSquad && squad.length === 1) || (!inSquad && squad.length >= MAX_PARTY);
@@ -86,14 +96,14 @@ export function renderMember(m) {
   return `<div class="member-head">${sprite(m.id, "portrait")}
     <div class="member-main"><label class="rename">Name <input data-change="rename" maxlength="${MAX_NAME}" placeholder="${esc(cls.name)}" value="${esc(m.name ?? "")}" /></label>
       <div><b class="job">${esc(cls.name)}</b> · ${esc(cls.role)} · ${esc(cls.weapon)}</div>
-      <div>Level ${lv} <small>(${m.xp ?? 0}/${hi} XP)</small></div>${bar((((m.xp ?? 0) - lo) / (hi - lo)))}
+      <div>Level ${lv}${atCap ? ` · Paragon ${pl}` : ""} <small>(${m.xp ?? 0}/${hi} XP)</small></div>${bar((((m.xp ?? 0) - lo) / (hi - lo)))}
       <div>JP: <b>${m.jp ?? 0}</b></div>
       <button data-act="squad" ${squadLocked ? "disabled" : ""}>${inSquad ? "In squad — move to bench" : "On bench — add to squad"}</button></div></div>
     <div class="cols">
       <div class="group"><h3>Stats</h3><table class="stats"><tr><th></th><th>Base</th><th>Gear</th><th>Perks</th><th>Total</th></tr>${statRows}</table>
         <h3>Second job</h3><select data-change="secondary">${secOpts}</select>
         <small class="note">${lent.length ? `Lends: ${esc(lent.map((k) => k.name).join(", "))}` : "Borrow skills from a job that has reached level 2."}</small></div>
-      <div class="group"><h3>Equipment</h3>${slots}${setRows(m)}</div>
+      ${paragonRows(m)}<div class="group"><h3>Equipment</h3>${slots}${setRows(m)}</div>
     </div>
     <div class="group"><h3>Skills</h3>${skills}</div>
     <div class="group"><h3>Passive skills</h3><small class="note">Permanent bonuses unlocked with JP. They apply whatever the job is doing.</small>${passives}</div>`;

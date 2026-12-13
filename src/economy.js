@@ -1,5 +1,6 @@
 import eco from "../data/economy.json";
 import { sellValue, baseId } from "./loot.js";
+import { perkValue } from "./perks.js";
 
 export const goldOf = (state) => state.gold ?? 0;
 export const isShopHere = (state) => !state.travel && eco.shopLocations.includes(state.location);
@@ -36,9 +37,10 @@ export function buyTool(state, id, defs = eco) {
   return { ...state, gold: goldOf(state) - t.gold, inventory, tools: [...(state.tools ?? []), id] };
 }
 
-// Best owned tool for the skill sets the duration multiplier (lower is faster).
+// Best owned tool for the skill sets the duration multiplier (lower is faster); the Gatherer perk stacks on top.
 export function toolMultiplier(state, skill, defs = eco) {
-  return Math.min(1, ...(state.tools ?? []).map((id) => (defs.tools[id]?.skill === skill ? defs.tools[id].speed : 1)));
+  const tool = Math.min(1, ...(state.tools ?? []).map((id) => (defs.tools[id]?.skill === skill ? defs.tools[id].speed : 1)));
+  return tool * (1 - perkValue(state.perks, "gatherer"));
 }
 
 // Rolled gear sells for its base price scaled by rarity.

@@ -2,7 +2,7 @@ import world from "../data/locations.json";
 import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
 import { startActivity, stopActivity } from "./gather.js";
-import { STARTERS, chooseHero, MAX_NAME, toggleSquad, battleParty, renameMember, recruit, learnSkill, learnPassive } from "./party.js";
+import { STARTERS, chooseHero, MAX_NAME, toggleSquad, battleParty, renameMember, recruit, learnSkill, learnPassive, spendParagon } from "./party.js";
 import { equip, unequip, setSecondary } from "./equip.js";
 import { enchant, reroll } from "./mystic.js";
 import { startCraft, stopCraft } from "./craft.js";
@@ -13,6 +13,7 @@ import { createBattleUi } from "./battleUi.js";
 import { summarizeAway, offlineWindow } from "./away.js";
 import { achievementDefs, checkAchievements } from "./achievements.js";
 import { canAscend, ascend } from "./prestige.js";
+import { buyPerk } from "./perks.js";
 import { sell, sellGear, buy, buyTool, goldOf, toolMultiplier } from "./economy.js";
 import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
@@ -151,6 +152,8 @@ const actions = {
     state = stopCraft(stopActivity(advance(state)));
     battleUi.start(battleParty(state), d.id);
   },
+  perk: sub((s, d) => buyPerk(s, d.id)),
+  paragon: sub((s, d) => spendParagon(s, memberId(), d.stat)),
   enchant: sub((s, d) => enchant(s, d.id, d.key)),
   reroll: sub((s, d) => reroll(s, d.id, d.key)),
   "rift-enter": sub((s) => enterRift(s)),
@@ -180,7 +183,7 @@ const actions = {
 };
 
 // Interface sounds by action; anything not listed gets a plain click.
-const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", enchant: "craft", reroll: "craft", claim: "quest", recruit: "levelup", ascend: "levelup" };
+const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", enchant: "craft", reroll: "craft", perk: "levelup", paragon: "levelup", claim: "quest", recruit: "levelup", ascend: "levelup" };
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]");

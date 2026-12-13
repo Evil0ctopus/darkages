@@ -47,5 +47,8 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the vision (StepCraft look + loop with 
 ## Maintenance
 Post-roadmap work: `main.js` split into `src/ui/*` view modules, save-storage, UI render and playthrough tests, installable PWA with offline cache, a Settings tab, keyboard play (tabs and battles), mobile tab fixes, and more events, achievements, optional fights and quests. Open work is tracked in GitHub issues.
 
+## Endgame
+Gear tiers (mithril, dragonbone, starforged), rolled rarity and affixes, rifts (scaling endless dungeon fed by boss keys), 2/3-piece sets, legendary powers, enchanting and the Mystic, paragon levels past level 30 and permanent ascension perks. All shipped; see the closed endgame issues.
+
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.

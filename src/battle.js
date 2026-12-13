@@ -5,6 +5,7 @@ import encounters from "../data/encounters.json";
 import { memberLevel, knownSkills, passiveTotals, MAX_PARTY } from "./party.js";
 import { recordWin } from "./quests.js";
 import { RIFT_KEY } from "./riftKey.js";
+import { perkValue } from "./perks.js";
 import { gearBonus, gearEffects, secondarySkills } from "./equip.js";
 
 export const W = 8;
@@ -71,7 +72,8 @@ export function memberStats(member, classDefs = classes) {
   const base = { hp: scale(s.hp, 0.12, lv), atk: scale(s.atk, 0.1, lv), def: scale(s.def, 0.08, lv), move: s.move, spd: s.spd };
   const gear = gearBonus(member);
   const perks = passiveTotals(member).bonus;
-  return { base, gear, perks, total: Object.fromEntries(Object.keys(base).map((k) => [k, base[k] + gear[k] + perks[k]])) };
+  const mult = { hp: 1 + perkValue(member.asc, "vigor"), atk: 1 + perkValue(member.asc, "might") };
+  return { base, gear, perks, total: Object.fromEntries(Object.keys(base).map((k) => [k, Math.round((base[k] + gear[k] + perks[k]) * (mult[k] ?? 1))])) };
 }
 
 function partyUnit(member, [x, y], defs, party) {
@@ -446,6 +448,6 @@ export function applyRewards(state, b, defs = DEFS) {
   const inventory = { ...(state.inventory ?? {}) };
   for (const [k, n] of Object.entries(enc.drops ?? {})) inventory[k] = (inventory[k] ?? 0) + n;
   if (enc.boss && !b.rift) inventory[RIFT_KEY] = (inventory[RIFT_KEY] ?? 0) + 1; // story bosses drop a rift key
-  const next = { ...state, party, inventory, gold: (state.gold ?? 0) + Math.round(goldReward(enc) * bonus) + firstClear };
+  const next = { ...state, party, inventory, gold: (state.gold ?? 0) + Math.round(goldReward(enc) * bonus * (1 + perkValue(state.perks, "fortune"))) + firstClear };
   return b.rift ? next : recordWin(next, b.encounterId);
 }

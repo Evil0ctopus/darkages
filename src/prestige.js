@@ -1,4 +1,5 @@
 import { newState } from "./save.js";
+import { perkValue } from "./perks.js";
 
 export const ASCEND_QUEST = "ember_drake";
 export const BONUS_PER_ASCENSION = 0.1;
@@ -16,5 +17,7 @@ export function ascend(state, startLocation, now = Date.now()) {
     speed: state.speed ?? 1,
     achievements: state.achievements ?? [],
     ascensions: (state.ascensions ?? 0) + 1,
+    perks: state.perks ?? {},
+    ...(perkValue(state.perks, "headstart") ? { gold: perkValue(state.perks, "headstart") } : {}),
   };
 }
