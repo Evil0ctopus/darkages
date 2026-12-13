@@ -1,4 +1,5 @@
 import { play } from "./audio.js";
+import { battleSounds } from "./battleSounds.js";
 import encounters from "../data/encounters.json";
 import { jpReward, goldReward, heightAt, zoneAt, facingOf, flankOf, skillValue, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
 
@@ -42,12 +43,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   }
 
   function playFx(prev, next) {
-    if (!prev || prev.encounterId !== next.encounterId) return;
-    if (next.result && !prev.result) return play(next.result === "win" ? "win" : next.result === "lose" ? "lose" : "click");
-    if (fx.dead.length) return play("death");
-    const texts = [...fx.units.values()].map((e) => e.cls);
-    if (texts.includes("hit")) play("hit");
-    else if (texts.includes("healed")) play("heal");
+    for (const [name, delay] of battleSounds(prev, next)) play(name, delay);
   }
 
   const playerTurn = () => b && !b.result && activeUnit(b).side === "party";
@@ -251,6 +247,8 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
 
   return {
     isActive: () => !!b,
+    // What the audio engine needs to pick music: whether a fight is on, if it is a boss, and if a result is showing.
+    sound: () => ({ battle: !!b, boss: !!(b && encounters[b.encounterId]?.boss), result: !!b?.result }),
     // Restores a saved battle; ignores one whose encounter no longer exists.
     resume(saved) {
       if (!saved || !encounters[saved.encounterId]) return false;
