@@ -74,7 +74,17 @@ function travel(to) {
 
 function renderMap() {
   const here = world.locations[state.location];
-  return Object.entries(world.locations).map(([id, loc]) => {
+  const seen = new Set();
+  const roads = Object.entries(world.locations).flatMap(([a, la]) => Object.keys(la.routes).map((b) => {
+    const key = [a, b].sort().join();
+    if (seen.has(key)) return "";
+    seen.add(key);
+    const lb = world.locations[b];
+    const on = a === state.location || b === state.location;
+    return `<line x1="${la.x}" y1="${la.y}" x2="${lb.x}" y2="${lb.y}" class="${on ? "road on" : "road"}"/>`;
+  })).join("");
+  const svg = `<svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none">${roads}</svg>`;
+  return svg + Object.entries(world.locations).map(([id, loc]) => {
     const dur = here.routes[id];
     const label = dur && !state.travel && routeOpen(state, id) ? ` (${formatDuration(dur)})` : "";
     const cls = ["node", id === state.location && "current", id === ui.sel && "selected", dur && !routeOpen(state, id) && "locked"].filter(Boolean).join(" ");

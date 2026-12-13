@@ -9,7 +9,9 @@
    "routes": {
     "forest": 30000,
     "ruins": 90000,
-    "marsh": 45000
+    "marsh": 45000,
+    "gull": 40000,
+    "skerry": 60000
    },
    "activities": [
     "fish_minnow",
@@ -33,7 +35,9 @@
     "harbor": 30000,
     "ruins": 60000,
     "keep": 120000,
-    "marsh": 50000
+    "marsh": 50000,
+    "gull": 70000,
+    "falls": 50000
    },
    "activities": [
     "chop_oak",
@@ -61,7 +65,9 @@
    "routes": {
     "harbor": 90000,
     "forest": 60000,
-    "crypt": 70000
+    "crypt": 70000,
+    "skerry": 80000,
+    "quarry": 100000
    },
    "activities": [
     "mine_copper",
@@ -96,7 +102,9 @@
    "y": 18,
    "routes": {
     "forest": 120000,
-    "crypt": 90000
+    "crypt": 90000,
+    "falls": 100000,
+    "pine": 80000
    },
    "activities": [
     "mine_iron",
@@ -153,7 +161,8 @@
    "routes": {
     "ruins": 70000,
     "marsh": 80000,
-    "keep": 90000
+    "keep": 90000,
+    "pine": 60000
    },
    "activities": [
     "mine_iron",
@@ -171,6 +180,60 @@
     "crypt_lord"
    ],
    "requires": "fen_whispers"
+  },
+  "gull": {
+   "name": "Gull Point",
+   "desc": "A windswept lighthouse headland north of the harbor. Calm tide pools for fishing, a hearth for cooking, and the odd slime washed ashore.",
+   "x": 9,
+   "y": 13,
+   "routes": { "harbor": 40000, "forest": 70000 },
+   "activities": ["fish_minnow", "fish_trout", "forage_herbs"],
+   "crafting": ["cook_minnow", "grill_trout", "brew_potion"],
+   "encounters": ["slime_swarm"]
+  },
+  "skerry": {
+   "name": "Skerry Isle",
+   "desc": "A lonely rock in the open sea, reached by boat once the ruin smiths mend your tackle. The deep water here holds salmon, pike and the occasional pearl.",
+   "x": 18,
+   "y": 84,
+   "routes": { "harbor": 60000, "ruins": 80000 },
+   "activities": ["fish_trout", "fish_salmon", "fish_pike", "fish_eel"],
+   "crafting": ["grill_trout", "grill_pike"],
+   "encounters": ["bat_swarm"],
+   "requires": "ruin_tools"
+  },
+  "falls": {
+   "name": "Highwater Falls",
+   "desc": "A cold river tumbles through the northern woods. Ironbark grows thick here, and hunters hold the high ground.",
+   "x": 56,
+   "y": 8,
+   "routes": { "forest": 50000, "keep": 100000 },
+   "activities": ["chop_ironbark", "forage_herbs", "forage_mushroom", "fish_trout"],
+   "crafting": ["brew_potion", "forge_ironbark_bow", "forge_ironbark_staff"],
+   "encounters": ["wolf_pack"],
+   "requires": "wolves"
+  },
+  "pine": {
+   "name": "Pine Ridge",
+   "desc": "A watchtower road skirting the eastern woods between the crypt and the keep. Deserters hold the camp and iron seams run beneath the roots.",
+   "x": 93,
+   "y": 58,
+   "routes": { "crypt": 60000, "keep": 80000, "quarry": 50000 },
+   "activities": ["chop_ironbark", "mine_iron", "forage_mushroom"],
+   "crafting": ["smelt_iron", "forge_iron_spear", "forge_ironbark_vest"],
+   "encounters": ["bandit_camp"],
+   "requires": "road_to_keep"
+  },
+  "quarry": {
+   "name": "Cliffside Quarry",
+   "desc": "Sea cliffs hewn open by old miners. The richest silver and iron seams in the land, guarded by the ruins' stone sentinels.",
+   "x": 88,
+   "y": 88,
+   "routes": { "ruins": 100000, "pine": 50000 },
+   "activities": ["mine_iron", "mine_silver", "mine_copper"],
+   "crafting": ["smelt_copper", "smelt_iron", "forge_iron_sword", "forge_iron_mail"],
+   "encounters": ["ruin_guardians"],
+   "requires": "bones_below"
   }
  }
 }
