@@ -64,7 +64,7 @@
     "unlock": null,
     "stats": {
       "hp": 26,
-      "atk": 8,
+      "atk": 9,
       "def": 3,
       "move": 3,
       "spd": 6
@@ -142,8 +142,8 @@
     },
     "unlock": null,
     "stats": {
-      "hp": 24,
-      "atk": 8,
+      "hp": 27,
+      "atk": 9,
       "def": 3,
       "move": 5,
       "spd": 9
@@ -153,7 +153,7 @@
         "name": "Backstab",
         "type": "attack",
         "range": 1,
-        "mult": 1.4
+        "mult": 1.5
       },
       {
         "name": "Smoke Bomb",
@@ -232,8 +232,8 @@
     },
     "unlock": null,
     "stats": {
-      "hp": 24,
-      "atk": 7,
+      "hp": 27,
+      "atk": 8,
       "def": 3,
       "move": 3,
       "spd": 5
@@ -249,7 +249,7 @@
         "name": "Smite",
         "type": "attack",
         "range": 2,
-        "mult": 1,
+        "mult": 1.2,
         "magic": true
       },
       {
@@ -1290,7 +1290,7 @@
       "level": 5
     },
     "stats": {
-      "hp": 26,
+      "hp": 29,
       "atk": 9,
       "def": 3,
       "move": 3,
@@ -1301,7 +1301,7 @@
         "name": "Spark Bomb",
         "type": "attack",
         "range": 3,
-        "mult": 0.9,
+        "mult": 1.0,
         "aoe": 1
       },
       {

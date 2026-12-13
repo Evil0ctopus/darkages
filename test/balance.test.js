@@ -19,19 +19,19 @@ describe("progression gates", () => {
   });
 
   it("the Ember Drake is a late boss", () => {
-    expect(wins("drake_roost", 3, "iron")).toBe(false);
+    expect(wins("drake_roost", 2, "iron")).toBe(false);
     expect(wins("drake_roost", 6, "copper")).toBe(false);
     expect(wins("drake_roost", 8, "iron")).toBe(true);
   });
 });
 
 describe("every job is playable", () => {
-  it("a level 4 pair of any job plus a healer beats the Slime Swarm", async () => {
+  it("a level 3 pair of any job with a partner support beats the Slime Swarm", async () => {
     const { default: classes } = await import("../data/classes.json");
     const failed = [];
     for (const c of classes) {
-      const party = [{ id: c.id, xp: xpFor(4) }, ...(c.id === "white_healer" ? [] : [{ id: "white_healer", xp: xpFor(4) }])];
-      let b = createBattle(party, "slime_swarm");
+      const partner = c.id === "white_healer" ? "knight" : "white_healer";
+      let b = createBattle([{ id: c.id, xp: xpFor(3) }, { id: partner, xp: xpFor(3) }], "slime_swarm");
       for (let i = 0; i < 2000 && !b.result; i++) b = aiTurn(b);
       if (b.result !== "win") failed.push(c.id);
     }

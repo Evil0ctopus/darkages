@@ -44,10 +44,10 @@ describe("tactical battle", () => {
     // atk 12 * 1.3 = 16, scaled by DEF_SCALE / (DEF_SCALE + floor(def 2 / 2)) = 8/9 -> 14
     expect(getUnit(out, "e0").hp).toBe(26 - 14);
     const hurt = structuredClone(b);
-    getUnit(hurt, "p:white_healer").hp = 23;
+    getUnit(hurt, "p:white_healer").hp = getUnit(hurt, "p:white_healer").maxHp - 1;
     hurt.order = ["p:white_healer", ...hurt.order.filter((u) => u !== "p:white_healer")];
     const heal = act(hurt, 0, "p:white_healer");
-    expect(getUnit(heal, "p:white_healer").hp).toBe(24);
+    expect(getUnit(heal, "p:white_healer").hp).toBe(getUnit(heal, "p:white_healer").maxHp);
   });
 
   it("rejects out-of-range targets and double actions", () => {
