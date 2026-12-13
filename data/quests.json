@@ -59,6 +59,36 @@
       "objectives": [{ "type": "defeat", "encounter": "drake_roost", "count": 1 }],
       "rewards": { "gold": 600, "items": { "raw_gem": 2 } },
       "ending": "The Ember Drake falls and the Ashen Curse fades from the land. Port Haven rings its bells for your company. Chapter 1 complete - the Darkages are yours to explore."
+    },
+    "tide_pools": {
+      "name": "Crabs at Gull Point", "at": "gull", "requires": ["muster"],
+      "story": "The lighthouse keeper: \"Giant crabs have taken the tide pools and my nets are in ribbons. Clear them out, will you?\"",
+      "objectives": [{ "type": "defeat", "encounter": "gull_tide", "count": 1 }],
+      "rewards": { "gold": 60, "items": { "healing_potion": 2 } }
+    },
+    "harpy_roost": {
+      "name": "The Harpy Roost", "at": "skerry", "requires": ["ruin_tools"],
+      "story": "A shivering pearl diver: \"Something screams over the rock at dusk and drags my boats under. Drive off the harpies and the pearls are yours to share.\"",
+      "objectives": [{ "type": "defeat", "encounter": "skerry_swarm", "count": 1 }],
+      "rewards": { "gold": 120, "items": { "pearl": 1 } }
+    },
+    "poachers": {
+      "name": "Poachers of the Falls", "at": "falls", "requires": ["wolves"],
+      "story": "A warden in a moss cloak: \"Poachers have baited a dire bear to guard their camp. Break them and the falls are safe again.\"",
+      "objectives": [{ "type": "defeat", "encounter": "falls_hunters", "count": 1 }],
+      "rewards": { "gold": 140, "items": { "ironbark_log": 4 } }
+    },
+    "deserters_road": {
+      "name": "The Deserters' Road", "at": "pine", "requires": ["road_to_keep"],
+      "story": "A traveling tinker: \"Knights who fled the keep hold the ridge road and tax every wagon. Cut them down and the trade routes reopen.\"",
+      "objectives": [{ "type": "defeat", "encounter": "pine_deserters", "count": 1 }],
+      "rewards": { "gold": 200, "items": { "iron_bar": 3 } }
+    },
+    "quarry_heart": {
+      "name": "Heart of the Quarry", "at": "quarry", "requires": ["bones_below"],
+      "story": "The old quarry-master's ghost: \"My crystal sentinels never rested. Smash them, smith, and take the silver I could not.\"",
+      "objectives": [{ "type": "skill", "skill": "smithing", "level": 6 }, { "type": "defeat", "encounter": "quarry_sentinels", "count": 1 }],
+      "rewards": { "gold": 300, "items": { "silver_bar": 2 } }
     }
   }
 }

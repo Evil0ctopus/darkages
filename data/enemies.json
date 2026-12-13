@@ -7,5 +7,10 @@
   "bat": {"ai": "assassin", "name": "Cave Bat", "glyph": "b", "color": "#7b4fa3", "hp": 18, "atk": 11, "def": 1, "move": 6, "spd": 10, "skills": [{"name": "Screech Bite", "type": "attack", "range": 1, "mult": 1}]},
   "skeleton": {"name": "Skeleton", "glyph": "K", "color": "#d8d2c0", "hp": 40, "atk": 18, "def": 6, "move": 3, "spd": 4, "skills": [{"name": "Rusty Slash", "type": "attack", "range": 1, "mult": 1}]},
   "wraith": {"ai": "sniper", "name": "Wraith", "glyph": "R", "color": "#2e7f86", "hp": 30, "atk": 19, "def": 1, "move": 4, "spd": 7, "skills": [{"name": "Soul Drain", "type": "attack", "range": 2, "mult": 1, "magic": true, "status": {"kind": "def_down", "turns": 2, "amount": 2}}]},
-  "drake": {"name": "Ember Drake", "glyph": "D", "color": "#b8322e", "hp": 240, "atk": 26, "def": 9, "move": 3, "spd": 6, "skills": [{"name": "Fire Breath", "type": "attack", "range": 3, "mult": 1, "magic": true}]}
+  "drake": {"name": "Ember Drake", "glyph": "D", "color": "#b8322e", "hp": 240, "atk": 26, "def": 9, "move": 3, "spd": 6, "skills": [{"name": "Fire Breath", "type": "attack", "range": 3, "mult": 1, "magic": true}]},
+  "crab": {"name": "Tidepool Crab", "glyph": "C", "color": "#2a8fa8", "hp": 34, "atk": 12, "def": 7, "move": 2, "spd": 3, "skills": [{"name": "Crushing Claw", "type": "attack", "range": 1, "mult": 1}]},
+  "harpy": {"ai": "assassin", "name": "Sea Harpy", "glyph": "H", "color": "#6b87b8", "hp": 26, "atk": 15, "def": 2, "move": 5, "spd": 9, "skills": [{"name": "Talon Dive", "type": "attack", "range": 2, "mult": 1}]},
+  "dire_bear": {"name": "Dire Bear", "glyph": "B", "color": "#7a4a22", "hp": 95, "atk": 20, "def": 5, "move": 3, "spd": 4, "skills": [{"name": "Maul", "type": "attack", "range": 1, "mult": 1.2}]},
+  "fallen_knight": {"name": "Fallen Knight", "glyph": "F", "color": "#8a3a3a", "hp": 62, "atk": 19, "def": 9, "move": 3, "spd": 5, "skills": [{"name": "Rusted Cleave", "type": "attack", "range": 1, "mult": 1.1}]},
+  "crystal_golem": {"ai": "guardian", "name": "Crystal Golem", "glyph": "X", "color": "#4fd0e8", "hp": 115, "atk": 20, "def": 12, "move": 2, "spd": 2, "skills": [{"name": "Shard Burst", "type": "attack", "range": 2, "mult": 1, "magic": true}]}
 }

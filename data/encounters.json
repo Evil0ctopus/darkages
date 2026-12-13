@@ -478,16 +478,16 @@
   ]
  },
  "gull_tide": {
-  "name": "Tidepool Slimes",
-  "enemies": ["slime", "slime", "slime", "slime"],
+  "name": "Tidepool Crabs",
+  "enemies": ["crab", "crab", "slime", "slime"],
   "walls": [[3, 2], [4, 3]],
-  "xp": 75,
+  "xp": 90,
   "drops": { "minnow": 3 },
   "biome": "grass"
  },
  "skerry_swarm": {
-  "name": "Skerry Bat Colony",
-  "enemies": ["bat", "bat", "bat", "bat", "bat"],
+  "name": "Skerry Harpy Roost",
+  "enemies": ["harpy", "harpy", "harpy", "bat", "bat"],
   "walls": [[3, 1], [3, 4], [4, 2]],
   "xp": 150,
   "drops": { "pearl": 1 },
@@ -495,7 +495,7 @@
  },
  "falls_hunters": {
   "name": "Falls Poachers",
-  "enemies": ["bandit_archer", "bandit_archer", "bandit_archer", "wolf", "wolf"],
+  "enemies": ["dire_bear", "bandit_archer", "bandit_archer", "wolf"],
   "walls": [[3, 1], [3, 4], [4, 2], [4, 3]],
   "xp": 200,
   "drops": { "ironbark_log": 3 },
@@ -503,7 +503,7 @@
  },
  "pine_deserters": {
   "name": "Pine Ridge Deserters",
-  "enemies": ["bandit", "bandit", "bandit", "bandit_archer", "bandit_archer"],
+  "enemies": ["fallen_knight", "fallen_knight", "bandit", "bandit_archer", "bandit_archer"],
   "walls": [[3, 2], [4, 2], [4, 3]],
   "xp": 260,
   "drops": { "iron_ore": 3 },
@@ -511,9 +511,9 @@
  },
  "quarry_sentinels": {
   "name": "Quarry Sentinels",
-  "enemies": ["golem", "golem", "slime", "slime"],
+  "enemies": ["crystal_golem", "crystal_golem", "golem"],
   "walls": [[3, 0], [3, 5], [4, 2], [4, 3]],
-  "xp": 340,
+  "xp": 420,
   "drops": { "silver_ore": 3 },
   "biome": "ruins"
  }
