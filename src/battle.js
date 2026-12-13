@@ -62,17 +62,24 @@ function addStatus(u, st) {
 }
 const scale = (v, per, level) => Math.round(v * (1 + per * (level - 1)));
 
+// Level-scaled base stats plus gear; shared by battles and the character screen.
+export function memberStats(member, classDefs = classes) {
+  const s = classDefs.find((c) => c.id === member.id).stats;
+  const lv = memberLevel(member);
+  const base = { hp: scale(s.hp, 0.12, lv), atk: scale(s.atk, 0.1, lv), def: scale(s.def, 0.08, lv), move: s.move, spd: s.spd };
+  const gear = gearBonus(member);
+  return { base, gear, total: Object.fromEntries(Object.keys(base).map((k) => [k, base[k] + gear[k]])) };
+}
+
 function partyUnit(member, [x, y], defs, party) {
   const cls = defs.classes.find((c) => c.id === member.id);
   const lv = memberLevel(member);
-  const s = cls.stats;
-  const gear = gearBonus(member);
-  const hp = scale(s.hp, 0.12, lv) + gear.hp;
+  const { total } = memberStats(member, defs.classes);
   const own = knownSkills(member, defs.classes);
   const known = new Set(own.map((k) => k.name));
   const skills = [...own, ...secondarySkills(member, party, defs.classes).filter((k) => !known.has(k.name))];
-  return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: member.name ?? cls.name, level: lv, x, y, hp, maxHp: hp, statuses: [], facing: [...DEFAULT_FACING.party], ai: "brute",
-    atk: scale(s.atk, 0.1, lv) + gear.atk, def: scale(s.def, 0.08, lv) + gear.def, move: s.move + gear.move, spd: s.spd + gear.spd, skills };
+  return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: member.name ?? cls.name, level: lv, x, y, hp: total.hp, maxHp: total.hp, statuses: [], facing: [...DEFAULT_FACING.party], ai: "brute",
+    atk: total.atk, def: total.def, move: total.move, spd: total.spd, skills };
 }
 
 function enemyUnit(id, index, [x, y], defs) {

@@ -14,6 +14,7 @@
     <main>
       <header>
         <h1>Darkages</h1>
+        <span class="gold-chip" title="Gold">🪙 <span id="gold-chip">0g</span></span>
         <label>Speed
           <select id="speed">
             <option value="1">x1</option>
@@ -25,21 +26,18 @@
         <button id="notify"></button>
         <button id="reset">Reset</button>
       </header>
-      <div id="map"></div>
       <section id="away" hidden></section>
       <section id="status"></section>
-      <section id="quests"><h2>Quests</h2><div id="ending"></div><div id="no-quests"></div><div id="quest-list"></div></section>
-      <section id="activities"></section>
-      <section id="crafting"></section>
-      <section id="shop" hidden><h2>Market <small id="gold"></small></h2><div id="shop-list"></div></section>
-      <section id="encounters"></section>
+      <nav id="tabs"></nav>
+      <div class="panel" id="p-world">
+        <div id="map"></div>
+        <section id="locinfo"></section>
+      </div>
+      <section class="panel" id="p-here" hidden></section>
+      <section class="panel" id="p-party" hidden></section>
+      <section class="panel" id="p-bag" hidden></section>
+      <section class="panel" id="p-quests" hidden></section>
       <section id="battle" hidden></section>
-      <section id="skills"></section>
-      <section id="inventory"></section>
-      <section>
-        <h2>Party &amp; Recruits</h2>
-        <div id="party"></div>
-      </section>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -3,6 +3,7 @@
  "locations": {
   "harbor": {
    "name": "Port Haven",
+   "desc": "A fog-wrapped fishing harbor and the only safe market in the lowlands. Cook your catch, trade, and take on the first threats.",
    "x": 14,
    "y": 55,
    "routes": {
@@ -25,6 +26,7 @@
   },
   "forest": {
    "name": "Whisperwood",
+   "desc": "An old forest of oak and ironbark. Good for lumber and herbs, with a small workshop for bows, staves and potions. Wolves and bandits roam here.",
    "x": 46,
    "y": 22,
    "routes": {
@@ -53,6 +55,7 @@
   },
   "ruins": {
    "name": "Sunken Ruins",
+   "desc": "Flooded halls over rich ore veins. The best forge in the land is here, so bring ore and turn it into bars, weapons and armor.",
    "x": 52,
    "y": 80,
    "routes": {
@@ -88,6 +91,7 @@
   },
   "keep": {
    "name": "Ashen Keep",
+   "desc": "A scorched fortress held by the curse. A garrison market operates behind its walls. Strong foes guard the gate.",
    "x": 87,
    "y": 18,
    "routes": {
@@ -118,6 +122,7 @@
   },
   "marsh": {
    "name": "Gloomfen",
+   "desc": "A murky marsh full of rare roots, fish and glowing fungus. Dangerous footing and stranger creatures.",
    "x": 32,
    "y": 42,
    "routes": {
@@ -142,6 +147,7 @@
   },
   "crypt": {
    "name": "Hollow Crypt",
+   "desc": "Burial halls beneath the marsh where the dead do not rest. Bone dust and ectoplasm drop here, as do the toughest fights.",
    "x": 75,
    "y": 45,
    "routes": {

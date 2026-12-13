@@ -1,363 +1,361 @@
 import world from "../data/locations.json";
 import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
-import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
 import classData from "../data/classes.json";
-import { STARTERS, chooseHero, MAX_PARTY, MAX_NAME, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate } from "./party.js";
 import equipData from "../data/equipment.json";
-import { SLOTS, fitsJob, equip, unequip, setSecondary, canSetSecondary } from "./equip.js";
+import encounterData from "../data/encounters.json";
+import enemyData from "../data/enemies.json";
+import eco from "../data/economy.json";
+import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
+import { STARTERS, chooseHero, MAX_PARTY, MAX_NAME, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate, knownSkills } from "./party.js";
+import { SLOTS, fitsJob, equip, unequip, setSecondary, canSetSecondary, secondarySkills } from "./equip.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
-import { applyRewards } from "./battle.js";
+import { applyRewards, memberStats } from "./battle.js";
 import { createBattleUi } from "./battleUi.js";
-import encounterData from "../data/encounters.json";
 import { summarizeAway } from "./away.js";
-import { sell, buy, canBuy, buyTool, canBuyTool, ownsTool, isShopHere, goldOf } from "./economy.js";
-import eco from "../data/economy.json";
+import { sell, buy, canBuy, buyTool, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "./economy.js";
 import { availableQuests, questProgress, canClaim, claim, isDone, questDefs, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted } from "./audio.js";
 import { arrivedAt, notifyArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState } from "./save.js";
+import { itemName, itemCategory, CATEGORIES, statText, gearKind } from "./items.js";
 
-const itemName = (k) => k.replace(/_/g, " ");
+const BASE = import.meta.env.BASE_URL;
 const loaded = loadState(world.start);
 let state = advance(loaded, Date.now(), { offlineGapMs: 0 }); // offline progress at 1x
 const awaySummary = summarizeAway(loaded, state, state.lastTick - loaded.lastTick);
-const mapEl = document.getElementById("map");
-const statusEl = document.getElementById("status");
-const speedEl = document.getElementById("speed");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const sprite = (id, cls = "") => `<img class="${cls}" alt="" src="${BASE}sprites/${id}_front.png" />`;
+const clsOf = (id) => classData.find((c) => c.id === id);
+const owned = (k) => state.inventory?.[k] ?? 0;
+const nameOf = (m) => m.name ?? clsOf(m.id).name;
+const gold = (n) => `<span class="gold">${n}g</span>`;
+
+const speedEl = $("speed");
 speedEl.value = String(state.speed);
 
-const battleUi = createBattleUi(document.getElementById("battle"), (finished) => {
+const battleUi = createBattleUi($("battle"), (finished) => {
   state = { ...applyRewards(advance(state), finished), battle: null };
-  renderMap();
-  refreshButtons();
+  render();
 }, (battle) => {
   state = { ...state, battle };
 });
-const busyKey = () => state.location + (state.travel ? "|travel" : "") + (battleUi.isActive() ? "|battle" : "");
+const busy = () => !!state.travel || battleUi.isActive();
 
+// ---- UI state ---------------------------------------------------------------------------
+const ui = { tab: "world", sub: null, sel: state.location, member: null, recruiting: false };
+
+// Panels are re-rendered from strings, but only touched when their HTML changes (and never while a field has focus).
+function setHtml(el, html) {
+  if (el._sig === html) return;
+  if (el.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;
+  el._sig = html;
+  el.innerHTML = html;
+}
+
+const chip = (have, need, label) => `<span class="chip ${have >= need ? "ok" : "no"}">${have}/${need} ${esc(label)}</span>`;
+const costChips = (o) => Object.entries(o).map(([k, n]) => chip(owned(k), n, itemName(k))).join("");
+const plain = (o) => Object.entries(o).map(([k, n]) => `${n} ${itemName(k)}`).join(", ");
+const levelOf = (skill) => skillLevel(state.skills?.[skill] ?? 0);
+const reqChip = (skill, lvl) => `<span class="chip ${levelOf(skill) >= lvl ? "ok" : "no"}">${esc(skillData.skills[skill])} Lv ${lvl}</span>`;
+const bar = (frac, cls = "") => `<div class="bar ${cls}"><div style="width:${Math.max(0, Math.min(1, frac)) * 100}%"></div></div>`;
+
+// ---- World ------------------------------------------------------------------------------
 function travel(to) {
-  if (!routeOpen(state, to)) return;
+  if (!routeOpen(state, to) || busy()) return;
   const duration = world.locations[state.location].routes[to];
+  if (!duration) return;
   state = startTrip(advance(state), to, duration);
-  renderMap();
-  refreshButtons();
+  ui.sel = to;
 }
 
 function renderMap() {
-  mapEl.innerHTML = "";
   const here = world.locations[state.location];
-  for (const [id, loc] of Object.entries(world.locations)) {
-    const b = document.createElement("button");
-    b.className = "node" + (id === state.location ? " current" : "");
-    b.style.left = loc.x + "%";
-    b.style.top = loc.y + "%";
+  return Object.entries(world.locations).map(([id, loc]) => {
     const dur = here.routes[id];
-    const open = routeOpen(state, id);
-    b.textContent = !open && dur ? `${loc.name} (locked)` : dur && !state.travel ? `${loc.name} (${formatDuration(dur)})` : loc.name;
-    b.disabled = !!state.travel || !dur || !open || battleUi.isActive();
-    b.onclick = () => travel(id);
-    mapEl.append(b);
-  }
+    const label = dur && !state.travel && routeOpen(state, id) ? ` (${formatDuration(dur)})` : "";
+    const cls = ["node", id === state.location && "current", id === ui.sel && "selected", dur && !routeOpen(state, id) && "locked"].filter(Boolean).join(" ");
+    return `<button class="${cls}" style="left:${loc.x}%;top:${loc.y}%" data-act="select" data-id="${id}">${esc(loc.name)}${label}${dur && !routeOpen(state, id) ? " 🔒" : ""}</button>`;
+  }).join("");
 }
 
-const activitiesEl = document.getElementById("activities");
-const skillsEl = document.getElementById("skills");
-const inventoryEl = document.getElementById("inventory");
+const enemyCounts = (ids) => {
+  const c = {};
+  for (const e of ids) c[e] = (c[e] ?? 0) + 1;
+  return Object.entries(c).map(([e, n]) => `${n}× ${enemyData[e].name}`).join(", ");
+};
 
-const craftingEl = document.getElementById("crafting");
-const questsEl = document.getElementById("quest-list");
-const endingEl = document.getElementById("ending");
-const noQuestEl = document.getElementById("no-quests");
-const shopEl = document.getElementById("shop");
-const shopListEl = document.getElementById("shop-list");
-const goldEl = document.getElementById("gold");
-const awayEl = document.getElementById("away");
-if (awaySummary) {
-  const list = (o, f) => Object.entries(o).map(([k, n]) => f(k, n)).join(", ");
-  awayEl.innerHTML = `<b>While you were away (${formatDuration(awaySummary.gapMs)}):</b> ` + [
-    awaySummary.arrived && `arrived at ${world.locations[awaySummary.arrived].name}`,
-    list(awaySummary.items, (k, n) => `${n > 0 ? "+" : ""}${n} ${itemName(k)}`),
-    list(awaySummary.xp, (k, n) => `+${n} ${skillData.skills[k]} xp`),
-  ].filter(Boolean).join("; ") + `. <button>Dismiss</button>`;
-  awayEl.querySelector("button").onclick = () => { awayEl.hidden = true; };
-  awayEl.hidden = false;
-}
-const encountersEl = document.getElementById("encounters");
-const costText = (inputs) => Object.entries(inputs).map(([k, n]) => `${n} ${itemName(k)}`).join(", ");
+function renderLocInfo() {
+  const id = ui.sel;
+  const loc = world.locations[id];
+  const here = id === state.location && !state.travel;
+  const dur = world.locations[state.location].routes[id];
+  const open = routeOpen(state, id);
+  let go;
+  if (state.travel?.to === id) go = `<span class="note">Travelling here…</span>`;
+  else if (here) go = `<button data-act="tab" data-tab="here">Open location actions ▸</button>`;
+  else if (!dur) go = `<span class="note">No direct road from ${esc(world.locations[state.location].name)}. Go via: ${Object.keys(world.locations[state.location].routes).map((r) => esc(world.locations[r].name)).join(", ")}.</span>`;
+  else if (!open) go = `<span class="note no">Locked — complete the quest “${esc(questDefs[loc.requires]?.name ?? loc.requires)}” first.</span>`;
+  else go = `<button class="go" data-act="travel" data-id="${id}" ${busy() ? "disabled" : ""}>Travel here (${formatDuration(dur)})</button>`;
 
-// Buttons are created once per location/travel change and then updated in place,
-// so clicks never land on a button that was just replaced.
-function syncButtons(container, structureKey, items) {
-  if (container.dataset.key !== structureKey) {
-    container.dataset.key = structureKey;
-    container.innerHTML = "";
-    for (const it of items) {
-      const b = document.createElement("button");
-      b.onclick = it.onClick;
-      container.append(b);
-    }
-  }
-  items.forEach((it, i) => {
-    const b = container.children[i];
-    if (b.textContent !== it.text) b.textContent = it.text;
-    if (b.disabled !== it.disabled) b.disabled = it.disabled;
-    b.classList.toggle("active", it.active);
-  });
+  const acts = (loc.activities ?? []).map((a) => skillData.activities[a]);
+  const recipes = (loc.crafting ?? []).map((r) => recipeData.recipes[r]);
+  const quests = Object.entries(questDefs).filter(([qid, q]) => q.at === id && !isDone(state, qid));
+  const shop = eco.shopLocations.includes(id);
+  const block = (icon, title, body) => `<div class="info-block"><h3>${icon} ${title}</h3>${body}</div>`;
+  const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+
+  const gather = acts.length ? block("⛏", "Gathering", list(acts.map((a) =>
+    `<b>${esc(a.name)}</b> → ${esc(plain(a.yields))}${a.rare ? ` <small>(rare: ${esc(itemName(a.rare.item))})</small>` : ""} ${reqChip(a.skill, a.levelReq)}`))) : "";
+  const craftOut = recipes.map((r) => `<b>${esc(r.name)}</b> → ${esc(plain(r.outputs))} ${reqChip(r.skill, r.levelReq)}`);
+  const craft = recipes.length ? block("🔨", "Crafting", `<details><summary>${plural(recipes.length, "recipe")} available</summary>${list(craftOut)}</details>`) : "";
+  const market = block("🛒", "Market", shop
+    ? `<p>Buy herbs, logs, ore, fish and potions. Sell anything you gather or craft. Buy tools to work faster.</p>`
+    : `<p class="note">No market here. Sell goods at ${eco.shopLocations.map((s) => esc(world.locations[s].name)).join(" or ")}.</p>`);
+  const fights = (loc.encounters ?? []).length ? block("⚔", "Battles", list(loc.encounters.map((e) => {
+    const en = encounterData[e];
+    return `<b>${esc(en.name)}</b>: ${esc(enemyCounts(en.enemies))}<br><small>Rewards: ${en.xp} XP${en.drops ? `, ${esc(plain(en.drops))}` : ""}</small>`;
+  }))) : "";
+  const qs = quests.length ? block("📜", "Quests", list(quests.map(([, q]) => `<b>${esc(q.name)}</b>${q.unlocks ? ` <small>(unlocks ${esc(q.unlocks)})</small>` : ""}`))) : "";
+
+  return `<div class="loc-head"><div><h2>${esc(loc.name)} ${here ? '<span class="badge">You are here</span>' : ""}</h2><p class="desc">${esc(loc.desc ?? "")}</p></div><div class="loc-go">${go}</div></div>
+    <div class="info-grid">${gather}${craft}${market}${fights}${qs}</div>`;
 }
 
-function renderCrafting() {
-  const ids = state.travel || battleUi.isActive() ? [] : world.locations[state.location].crafting ?? [];
-  syncButtons(craftingEl, busyKey(), ids.map((id) => {
-    const r = recipeData.recipes[id];
-    const running = state.craft?.id === id;
-    return {
-      text: running ? `Stop: ${r.name}` : `${r.name} [${costText(r.inputs)}] (${formatDuration(r.durationMs)})`,
-      disabled: !running && !canCraft(state, id),
-      active: running,
-      onClick: () => {
-        state = state.craft?.id === id ? stopCraft(advance(state)) : startCraft(advance(state), id);
-        refreshButtons();
-      },
-    };
-  }));
+// ---- Location actions -------------------------------------------------------------------
+function locationSubs() {
+  const loc = world.locations[state.location];
+  return [
+    (loc.activities ?? []).length && ["gather", "⛏ Gather"],
+    (loc.crafting ?? []).length && ["craft", "🔨 Craft"],
+    isShopHere(state) && ["market", "🛒 Market"],
+    (loc.encounters ?? []).length && ["battle", "⚔ Battle"],
+  ].filter(Boolean);
 }
 
-function renderActivities() {
-  const ids = state.travel || battleUi.isActive() ? [] : world.locations[state.location].activities ?? [];
-  syncButtons(activitiesEl, busyKey(), ids.map((id) => {
-    const a = skillData.activities[id];
-    const running = state.activity?.id === id;
-    const ok = canDo(state, id);
-    return {
-      text: ok ? `${running ? "Stop: " : ""}${a.name} (${formatDuration(a.durationMs)})`
-        : `${a.name} (needs ${skillData.skills[a.skill]} ${a.levelReq})`,
-      disabled: !ok,
-      active: running,
-      onClick: () => {
-        state = state.activity?.id === id ? stopActivity(advance(state)) : startActivity(advance(state), id);
-        refreshButtons();
-      },
-    };
-  }));
+function renderGather() {
+  const loc = world.locations[state.location];
+  const bySkill = {};
+  for (const id of loc.activities) (bySkill[skillData.activities[id].skill] ??= []).push(id);
+  return Object.entries(bySkill).map(([skill, ids]) => {
+    const xp = state.skills?.[skill] ?? 0;
+    const lv = skillLevel(xp);
+    const tool = toolMultiplier(state, skill) < 1 ? ` <span class="chip ok">tool: ${Math.round((1 - toolMultiplier(state, skill)) * 100)}% faster</span>` : "";
+    const rows = ids.map((id) => {
+      const a = skillData.activities[id];
+      const running = state.activity?.id === id;
+      const ok = canDo(state, id);
+      return `<div class="row ${running ? "active" : ""}"><div class="info"><b>${esc(a.name)}</b>
+        <small>Yields ${esc(plain(a.yields))}${a.rare ? ` · ${Math.round(a.rare.chance * 100)}% ${esc(itemName(a.rare.item))}` : ""} · ${a.xp} XP · ${formatDuration(a.durationMs * toolMultiplier(state, skill))}</small></div>
+        ${ok ? "" : reqChip(skill, a.levelReq)}
+        <button data-act="gather" data-id="${id}" ${ok ? "" : "disabled"} class="${running ? "stop" : ""}">${running ? "Stop" : "Start"}</button></div>`;
+    }).join("");
+    return `<div class="group"><h3>${esc(skillData.skills[skill])} <small>Lv ${lv}</small>${tool}</h3>${bar((xp - 50 * (lv - 1) ** 2) / (50 * lv * lv - 50 * (lv - 1) ** 2))}${rows}</div>`;
+  }).join("");
 }
 
-function renderEncounters() {
-  const ids = state.travel || battleUi.isActive() ? [] : world.locations[state.location].encounters ?? [];
+function renderCraft() {
+  const loc = world.locations[state.location];
+  const bySkill = {};
+  for (const id of loc.crafting) (bySkill[recipeData.recipes[id].skill] ??= []).push(id);
+  return Object.entries(bySkill).map(([skill, ids]) => {
+    const xp = state.skills?.[skill] ?? 0;
+    const lv = skillLevel(xp);
+    const rows = ids.map((id) => {
+      const r = recipeData.recipes[id];
+      const running = state.craft?.id === id;
+      const lvOk = lv >= r.levelReq;
+      const out = Object.keys(r.outputs).map((k) => `<b>${esc(itemName(k))}</b>${r.outputs[k] > 1 ? ` ×${r.outputs[k]}` : ""}${statText(k) ? ` <small class="stat">${esc(gearKind(k))} · ${esc(statText(k))}</small>` : ""}`).join(", ");
+      return `<div class="row ${running ? "active" : ""}"><div class="info">${out}
+        <div class="chips">${costChips(r.inputs)}</div><small>${formatDuration(r.durationMs)} · ${r.xp} XP</small></div>
+        ${lvOk ? "" : reqChip(skill, r.levelReq)}
+        <button data-act="craft" data-id="${id}" ${running || canCraft(state, id) ? "" : "disabled"} class="${running ? "stop" : ""}">${running ? "Stop" : "Craft"}</button></div>`;
+    }).join("");
+    return `<div class="group"><h3>${esc(skillData.skills[skill])} <small>Lv ${lv}</small></h3>${bar((xp - 50 * (lv - 1) ** 2) / (50 * lv * lv - 50 * (lv - 1) ** 2))}${rows}</div>`;
+  }).join("");
+}
+
+function renderMarket() {
+  const sellable = Object.entries(state.inventory ?? {}).filter(([k, n]) => n > 0 && eco.sell[k]);
+  const sellRows = sellable.length ? sellable.map(([k, n]) => `<div class="row"><div class="info"><b>${esc(itemName(k))}</b> <small>×${n}${statText(k) ? ` · ${esc(statText(k))}` : ""}</small></div>
+      <span class="price">${gold(eco.sell[k])} ea</span>
+      <button data-act="sell" data-id="${k}" data-qty="1">Sell 1</button>${n > 1 ? `<button data-act="sell" data-id="${k}" data-qty="all">All (${gold(n * eco.sell[k])})</button>` : ""}</div>`).join("")
+    : `<p class="note">Nothing to sell yet. Gather or craft something first.</p>`;
+  const buyRows = Object.entries(eco.buy).map(([k, p]) => `<div class="row"><div class="info"><b>${esc(itemName(k))}</b> <small>You own ${owned(k)}</small></div>
+      <span class="price">${gold(p)}</span><button data-act="buy" data-id="${k}" ${canBuy(state, k) ? "" : "disabled"}>Buy</button></div>`).join("");
+  const toolRows = Object.entries(eco.tools).map(([id, t]) => {
+    const has = ownsTool(state, id);
+    return `<div class="row ${has ? "active" : ""}"><div class="info"><b>${esc(t.name)}</b> <small>${Math.round((1 - t.speed) * 100)}% faster ${esc(skillData.skills[t.skill])}</small>
+      ${has ? "" : `<div class="chips"><span class="chip ${goldOf(state) >= t.gold ? "ok" : "no"}">${goldOf(state)}/${t.gold}g</span>${costChips(t.materials)}</div>`}</div>
+      <button data-act="tool" data-id="${id}" ${has || !canBuyTool(state, id) ? "disabled" : ""}>${has ? "Owned" : "Buy"}</button></div>`;
+  }).join("");
+  return `<div class="cols"><div class="group"><h3>Sell <small>your goods</small></h3>${sellRows}</div>
+    <div><div class="group"><h3>Buy <small>supplies</small></h3>${buyRows}</div><div class="group"><h3>Tools <small>work faster</small></h3>${toolRows}</div></div></div>`;
+}
+
+function renderBattleList() {
+  const loc = world.locations[state.location];
+  const squad = squadOf(state).map((id) => state.party.find((m) => m.id === id));
+  const roster = squad.length
+    ? `<div class="note">Your squad: ${squad.map((m) => `${esc(nameOf(m))} Lv ${memberLevel(m)}`).join(", ")}. <a href="#" data-act="tab" data-tab="party">Manage party</a></div>`
+    : `<div class="note no">You have no party yet. Recruit someone first.</div>`;
+  const rows = loc.encounters.map((e) => {
+    const en = encounterData[e];
+    const wins = state.stats?.wins?.[e] ?? 0;
+    return `<div class="row"><div class="info"><b>${esc(en.name)}</b> <small>${wins ? `won ${wins}×` : "not yet won"}</small>
+      <div>${esc(enemyCounts(en.enemies))}</div><small>Rewards: ${en.xp} XP${en.drops ? `, ${esc(plain(en.drops))}` : ""}</small></div>
+      <button class="fight" data-act="fight" data-id="${e}" ${squad.length ? "" : "disabled"}>Fight</button></div>`;
+  }).join("");
+  return `${roster}<div class="group">${rows}</div>`;
+}
+
+function renderHere() {
+  if (state.travel) return `<p class="note">You are on the road to ${esc(world.locations[state.travel.to].name)}. Actions are available once you arrive.</p>`;
+  const subs = locationSubs();
+  if (!subs.some(([id]) => id === ui.sub)) ui.sub = subs[0]?.[0] ?? null;
+  const nav = subs.map(([id, label]) => `<button class="subtab ${id === ui.sub ? "on" : ""}" data-act="sub" data-sub="${id}">${label}</button>`).join("");
+  const body = { gather: renderGather, craft: renderCraft, market: renderMarket, battle: renderBattleList }[ui.sub]?.() ?? "";
+  return `<div class="loc-title"><h2>${esc(world.locations[state.location].name)}</h2><span class="note">${esc(world.locations[state.location].desc ?? "")}</span></div><div class="subnav">${nav}</div>${body}`;
+}
+
+// ---- Party ------------------------------------------------------------------------------
+const STAT_ROWS = [["hp", "HP"], ["atk", "ATK"], ["def", "DEF"], ["move", "MOVE"], ["spd", "SPD"]];
+
+function skillLine(k) {
+  const bits = [k.type, `range ${k.range}`];
+  if (k.mult) bits.push(`×${k.mult}`);
+  if (k.aoe) bits.push("area");
+  if (k.magic) bits.push("magic");
+  if (k.status) bits.push(`${k.status.kind.replace("_", " ")} ${k.status.turns}t`);
+  return bits.join(" · ");
+}
+
+function renderMember(m) {
+  const cls = clsOf(m.id);
+  const lv = memberLevel(m);
+  const lo = 50 * (lv - 1) ** 2;
+  const hi = 50 * lv * lv;
+  const stats = memberStats(m);
   const squad = squadOf(state);
-  syncButtons(encountersEl, busyKey(), ids.map((id) => ({
-    text: squad.length ? `Fight: ${encounterData[id].name} (${encounterData[id].enemies.length} foes)` : `${encounterData[id].name} (recruit a party first)`,
-    disabled: !squad.length,
-    active: false,
-    onClick: () => {
-      state = stopCraft(stopActivity(advance(state)));
-      battleUi.start(battleParty(state), id);
-      renderMap();
-      refreshButtons();
-    },
-  })));
+  const inSquad = squad.includes(m.id);
+  const squadLocked = (inSquad && squad.length === 1) || (!inSquad && squad.length >= MAX_PARTY);
+  const statRows = STAT_ROWS.map(([k, label]) => `<tr><td>${label}</td><td>${stats.base[k]}</td><td class="${stats.gear[k] ? "plus" : ""}">${stats.gear[k] ? `+${stats.gear[k]}` : "–"}</td><td><b>${stats.total[k]}</b></td></tr>`).join("");
+
+  const slots = SLOTS.map((slot) => {
+    const cur = m.equip?.[slot];
+    const options = Object.keys(equipData).filter((k) => equipData[k].slot === slot && fitsJob(m.id, k) && owned(k) > 0 && k !== cur);
+    const optHtml = options.length
+      ? options.map((k) => `<button class="opt" data-act="equip" data-id="${k}"><b>${esc(itemName(k))}</b> ×${owned(k)}<small>${esc(statText(k))}</small></button>`).join("")
+      : `<small class="note">${slot === "weapon" ? `Nothing in your bag fits (${esc(cls.weaponTypes.join("/"))}). Craft one in the Location tab.` : "Nothing in your bag for this slot."}</small>`;
+    return `<div class="slot"><div class="slot-name">${slot}</div>
+      <div class="equipped ${cur ? "" : "empty"}">${cur ? `<b>${esc(itemName(cur))}</b> <small>${esc(statText(cur))}</small><button class="small" data-act="unequip" data-slot="${slot}">Remove</button>` : "Empty"}</div>
+      <div class="opts">${optHtml}</div></div>`;
+  }).join("");
+
+  const donors = classData.filter((c) => c.id !== m.id && canSetSecondary(state, m.id, c.id));
+  const secOpts = [`<option value="">none</option>`, ...donors.map((c) => `<option value="${c.id}" ${m.secondary === c.id ? "selected" : ""}>${esc(c.name)}</option>`)].join("");
+  const lent = secondarySkills(m, state.party);
+
+  const known = new Set(knownSkills(m).map((k) => k.name));
+  const skills = cls.skills.map((k) => {
+    const innate = isInnate(k);
+    const has = known.has(k.name);
+    const action = has ? `<span class="chip ok">${innate ? "Innate" : "Learned"}</span>`
+      : `<button class="small" data-act="learn" data-name="${esc(k.name)}" ${canLearn(state, m.id, k.name) ? "" : "disabled"}>Learn (${k.jp} JP)</button>`;
+    return `<div class="row"><div class="info"><b>${esc(k.name)}</b><small>${esc(skillLine(k))}</small></div>${action}</div>`;
+  }).join("");
+
+  return `<div class="member-head">${sprite(m.id, "portrait")}
+    <div class="member-main"><label class="rename">Name <input data-change="rename" maxlength="${MAX_NAME}" placeholder="${esc(cls.name)}" value="${esc(m.name ?? "")}" /></label>
+      <div><b class="job">${esc(cls.name)}</b> · ${esc(cls.role)} · ${esc(cls.weapon)}</div>
+      <div>Level ${lv} <small>(${m.xp ?? 0}/${hi} XP)</small></div>${bar((((m.xp ?? 0) - lo) / (hi - lo)))}
+      <div>JP: <b>${m.jp ?? 0}</b></div>
+      <button data-act="squad" ${squadLocked ? "disabled" : ""}>${inSquad ? "In squad — move to bench" : "On bench — add to squad"}</button></div></div>
+    <div class="cols">
+      <div class="group"><h3>Stats</h3><table class="stats"><tr><th></th><th>Base</th><th>Gear</th><th>Total</th></tr>${statRows}</table>
+        <h3>Second job</h3><select data-change="secondary">${secOpts}</select>
+        <small class="note">${lent.length ? `Lends: ${esc(lent.map((k) => k.name).join(", "))}` : "Borrow skills from a job that has reached level 2."}</small></div>
+      <div class="group"><h3>Equipment</h3>${slots}</div>
+    </div>
+    <div class="group"><h3>Skills</h3>${skills}</div>`;
 }
 
-let questsKey = "";
-let questRows = [];
-function renderQuests() {
-  const ids = availableQuests(state);
-  const key = ids.join();
-  if (key !== questsKey) {
-    questsKey = key;
-    questsEl.replaceChildren();
-    questRows = ids.map((id) => {
-      const q = questDefs[id];
-      const row = document.createElement("div");
-      row.className = "quest";
-      row.innerHTML = `<b>${q.name}</b> <small>(turn in at ${world.locations[q.at].name}${q.unlocks ? `; unlocks ${q.unlocks}` : ""})</small><div class="story"></div><ul></ul>`;
-      row.querySelector(".story").textContent = q.story;
-      const list = row.querySelector("ul");
-      const objs = q.objectives.map(() => list.appendChild(document.createElement("li")));
-      const btn = row.appendChild(document.createElement("button"));
-      btn.textContent = "Turn in";
-      btn.onclick = () => {
-        state = claim(advance(state), id);
-        renderMap();
-        refreshButtons();
-      };
-      questsEl.append(row);
-      return { id, objs, btn };
-    });
-  }
-  const ending = isDone(state, "ember_drake") ? questDefs.ember_drake.ending : "";
-  if (endingEl.textContent !== ending) endingEl.textContent = ending;
-  const intro = ids.length || ending ? "" : "No quests available right now.";
-  if (noQuestEl.textContent !== intro) noQuestEl.textContent = intro;
-  for (const { id, objs, btn } of questRows) {
-    questProgress(state, id).forEach((p, i) => {
-      const o = p.o;
-      const label = o.type === "deliver" ? `Deliver ${itemName(o.item)}` : o.type === "defeat" ? `Win: ${encounterData[o.encounter].name}`
-        : o.type === "party" ? "Recruits in party" : `${skillData.skills[o.skill]} level`;
-      const t = `${p.have >= p.need ? "[x]" : "[ ]"} ${label} ${p.have}/${p.need}`;
-      if (objs[i].textContent !== t) objs[i].textContent = t;
-    });
-    const ok = canClaim(state, id);
-    if (btn.disabled !== !ok) btn.disabled = !ok;
-  }
-}
-
-function renderShop() {
-  const here = !state.travel && !battleUi.isActive() && isShopHere(state);
-  shopEl.hidden = !here;
-  if (!here) return;
-  const owned = Object.entries(state.inventory ?? {}).filter(([k, n]) => n > 0 && eco.sell[k]);
-  const items = [
-    ...owned.map(([k, n]) => ({ text: `Sell all ${itemName(k)} x${n} (+${n * eco.sell[k]}g)`, disabled: false, active: false, onClick: () => { state = sell(state, k); refreshButtons(); } })),
-    ...Object.entries(eco.buy).map(([k, p]) => ({ text: `Buy ${itemName(k)} (${p}g)`, disabled: !canBuy(state, k), active: false, onClick: () => { state = buy(state, k); refreshButtons(); } })),
-    ...Object.entries(eco.tools).map(([id, t]) => ({
-      text: ownsTool(state, id) ? `${t.name} (owned)` : `${t.name} [${t.gold}g, ${costText(t.materials)}] ${Math.round((1 - t.speed) * 100)}% faster ${t.skill}`,
-      disabled: ownsTool(state, id) || !canBuyTool(state, id), active: ownsTool(state, id),
-      onClick: () => { state = buyTool(state, id); refreshButtons(); },
-    })),
-  ];
-  syncButtons(shopListEl, busyKey() + "|" + owned.map(([k]) => k).join(), items);
-  const g = `Gold: ${goldOf(state)}`;
-  if (goldEl.textContent !== g) goldEl.textContent = g;
-}
-
-function refreshButtons() {
-  renderQuests();
-  renderShop();
-  renderActivities();
-  renderCrafting();
-  renderEncounters();
-  renderParty();
-}
-
-// Cards are built once and updated in place, like the other buttons.
-const partyEl = document.getElementById("party");
-const partyCards = classData.map((cls) => {
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `<img alt="${cls.name}" src="${import.meta.env.BASE_URL}sprites/${cls.id}_front.png" />
-    <div class="name">${cls.name}</div><div class="meta">${cls.role} - ${cls.weapon}</div>
-    <div class="cost">Cost: ${costText(cls.cost)}</div><button></button><div class="roster" hidden><input class="nick" maxlength="${MAX_NAME}" placeholder="${cls.name}" aria-label="Name" /><button class="squad"></button></div><div class="gear" hidden></div><div class="learn" hidden></div>`;
-  const gearEl = card.querySelector(".gear");
-  const rosterEl = card.querySelector(".roster");
-  const nickEl = rosterEl.querySelector(".nick");
-  const squadBtn = rosterEl.querySelector(".squad");
-  nickEl.onchange = () => {
-    state = renameMember(state, cls.id, nickEl.value);
-    nickEl.value = (state.party.find((m) => m.id === cls.id)?.name) ?? "";
-  };
-  squadBtn.onclick = () => {
-    state = toggleSquad(state, cls.id);
-    refreshButtons();
-  };
-  const learnEl = card.querySelector(".learn");
-  const learnBtns = cls.skills.filter((k) => !isInnate(k)).map((k) => {
-    const b = document.createElement("button");
-    b.onclick = () => {
-      state = learnSkill(state, cls.id, k.name);
-      refreshButtons();
-    };
-    return { skill: k, b };
-  });
-  const jpEl = document.createElement("div");
-  jpEl.className = "jp";
-  learnEl.append(jpEl, ...learnBtns.map((x) => x.b));
-  const selects = {};
-  for (const slot of [...SLOTS, "secondary"]) {
-    const label = document.createElement("label");
-    label.textContent = slot === "secondary" ? "2nd job " : slot + " ";
-    const sel = document.createElement("select");
-    sel.dataset.slot = slot;
-    sel.onchange = () => {
-      const v = sel.value;
-      if (slot === "secondary") state = setSecondary(state, cls.id, v || null);
-      else state = v ? equip(state, cls.id, v) : unequip(state, cls.id, slot);
-      refreshButtons();
-    };
-    label.append(sel);
-    gearEl.append(label);
-    selects[slot] = { sel, key: null };
-  }
-  const button = card.querySelector("button");
-  button.onclick = () => {
-    state = recruit(advance(state), cls.id);
-    refreshButtons();
-  };
-  partyEl.append(card);
-  return { cls, card, button, gearEl, selects, learnEl, learnBtns, jpEl, rosterEl, nickEl, squadBtn };
-});
-
-function syncGear(member, selects) {
-  const locked = battleUi.isActive();
-  for (const slot of SLOTS) {
-    const cur = member.equip?.[slot] ?? "";
-    const owned = Object.keys(equipData).filter((k) => equipData[k].slot === slot && fitsJob(member.id, k) && ((state.inventory?.[k] ?? 0) > 0 || k === cur));
-    const opts = [["", "none"], ...owned.map((k) => [k, itemName(k)])];
-    setOptions(selects[slot], opts, cur, locked);
-  }
-  const donors = classData.filter((c) => c.id !== member.id && canSetSecondary(state, member.id, c.id));
-  const cur = member.secondary ?? "";
-  const opts = [["", "none"], ...donors.map((c) => [c.id, c.name])];
-  if (cur && !donors.some((c) => c.id === cur)) opts.push([cur, cur]);
-  setOptions(selects.secondary, opts, cur, locked);
-}
-
-function setOptions(entry, opts, value, disabled) {
-  const key = opts.map((o) => o[0]).join("|");
-  if (entry.key !== key) {
-    entry.key = key;
-    entry.sel.replaceChildren(...opts.map(([v, t]) => Object.assign(document.createElement("option"), { value: v, textContent: t })));
-  }
-  if (entry.sel.value !== value) entry.sel.value = value;
-  if (entry.sel.disabled !== disabled) entry.sel.disabled = disabled;
+function recruitCards() {
+  const rest = classData.filter((c) => !hasRecruited(state, c.id));
+  const rank = (c) => (canRecruit(state, c.id) ? 0 : isUnlocked(state, c) ? 1 : 2);
+  return [...rest].sort((a, b) => rank(a) - rank(b)).map((c) => {
+    let req = "";
+    if (!isUnlocked(state, c)) {
+      req = c.quest && !isDone(state, c.quest) ? `<span class="chip no">Quest: ${esc(questDefs[c.quest].name)}</span>` : "";
+      if (c.unlock && !(state.party ?? []).some((p) => p.id === c.unlock.class && memberLevel(p) >= c.unlock.level)) req += `<span class="chip no">${esc(clsOf(c.unlock.class).name)} Lv ${c.unlock.level}</span>`;
+    }
+    return `<div class="card ${isUnlocked(state, c) ? "" : "locked"}">${sprite(c.id)}<div class="name">${esc(c.name)}</div><div class="meta">${esc(c.role)} · ${esc(c.weapon)}</div>
+      <div class="meta">HP ${c.stats.hp} · ATK ${c.stats.atk} · DEF ${c.stats.def}</div>
+      <div class="chips">${req}${costChips(c.cost)}</div>
+      <button data-act="recruit" data-id="${c.id}" ${canRecruit(state, c.id) ? "" : "disabled"}>Recruit</button></div>`;
+  }).join("");
 }
 
 function renderParty() {
+  const members = state.party ?? [];
   const squad = squadOf(state);
-  for (const { cls, card, button, gearEl, selects, learnEl, learnBtns, jpEl, rosterEl, nickEl, squadBtn } of partyCards) {
-    const member = (state.party ?? []).find((m) => m.id === cls.id);
-    gearEl.hidden = !member;
-    rosterEl.hidden = !member;
-    if (member) {
-      const inSquad = squad.includes(cls.id);
-      const label = inSquad ? "In squad (click to bench)" : "Benched (click to add)";
-      if (squadBtn.textContent !== label) squadBtn.textContent = label;
-      const lock = battleUi.isActive() || (inSquad && squad.length === 1) || (!inSquad && squad.length >= MAX_PARTY);
-      if (squadBtn.disabled !== lock) squadBtn.disabled = lock;
-      if (nickEl.disabled !== battleUi.isActive()) nickEl.disabled = battleUi.isActive();
-      if (document.activeElement !== nickEl && nickEl.value !== (member.name ?? "")) nickEl.value = member.name ?? "";
-      card.classList.toggle("benched", !inSquad);
-    }
-    learnEl.hidden = !member || !learnBtns.length;
-    if (member) {
-      const jpText = `JP: ${member.jp ?? 0}`;
-      if (jpEl.textContent !== jpText) jpEl.textContent = jpText;
-      for (const { skill, b } of learnBtns) {
-        const known = (member.learned ?? []).includes(skill.name);
-        const text = known ? `${skill.name} (learned)` : `Learn ${skill.name} (${skill.jp} JP)`;
-        if (b.textContent !== text) b.textContent = text;
-        const disabled = known || !canLearn(state, cls.id, skill.name);
-        if (b.disabled !== disabled) b.disabled = disabled;
-      }
-    }
-    if (member) syncGear(member, selects);
-    card.classList.toggle("recruited", !!member);
-    const text = member ? `Recruited (Lv ${memberLevel(member)})`
-      : !isUnlocked(state, cls) ? (cls.quest && !isDone(state, cls.quest) ? `Locked: quest "${questDefs[cls.quest].name}"` : `Locked: ${classData.find((c) => c.id === cls.unlock.class).name} Lv ${cls.unlock.level}`)
-      : "Recruit";
-    if (button.textContent !== text) button.textContent = text;
-    const disabled = hasRecruited(state, cls.id) || !canRecruit(state, cls.id);
-    if (button.disabled !== disabled) button.disabled = disabled;
-  }
+  if (!ui.recruiting && !members.some((m) => m.id === ui.member)) ui.member = squad[0] ?? members[0]?.id ?? null;
+  const roster = members.map((m) => `<button class="roster-item ${!ui.recruiting && m.id === ui.member ? "on" : ""}" data-act="member" data-id="${m.id}">${sprite(m.id)}
+    <span><b>${esc(nameOf(m))}</b><small>${esc(clsOf(m.id).name)} · Lv ${memberLevel(m)}</small></span><em>${squad.includes(m.id) ? "SQUAD" : "bench"}</em></button>`).join("");
+  const avail = classData.filter((c) => canRecruit(state, c.id)).length;
+  const recruitBtn = `<button class="roster-item recruit ${ui.recruiting ? "on" : ""}" data-act="recruit-view"><span><b>＋ Recruit</b><small>${avail ? `${avail} available` : "browse jobs"}</small></span></button>`;
+  const member = members.find((m) => m.id === ui.member);
+  const main = ui.recruiting || !member ? `<h2>Recruit a job</h2><p class="note">Recruits cost materials. Higher jobs unlock when a base job reaches a level or a quest is done.</p><div class="recruit-grid">${recruitCards()}</div>` : renderMember(member);
+  return `<div class="party-layout"><div class="roster"><h3>Party <small>${squad.length}/${MAX_PARTY} in squad</small></h3>${roster}${recruitBtn}</div><div class="member">${main}</div></div>`;
 }
 
-function renderPanels() {
-  skillsEl.textContent = "Skills: " + Object.entries(skillData.skills)
-    .map(([id, name]) => `${name} ${skillLevel(state.skills?.[id] ?? 0)} (${state.skills?.[id] ?? 0} xp)`).join(" | ");
-  const items = Object.entries(state.inventory ?? {}).filter(([, v]) => v > 0).map(([k, v]) => `${itemName(k)} x${v}`);
-  inventoryEl.textContent = `Gold: ${goldOf(state)} | Inventory: ` + (items.join(", ") || "empty");
+// ---- Bag --------------------------------------------------------------------------------
+function renderBag() {
+  const items = Object.entries(state.inventory ?? {}).filter(([, n]) => n > 0);
+  const sections = CATEGORIES.map(([cat, title]) => {
+    const rows = items.filter(([k]) => itemCategory(k) === cat).sort(([a], [b]) => a.localeCompare(b));
+    if (!rows.length) return "";
+    return `<div class="group"><h3>${title}</h3><div class="bag-grid">${rows.map(([k, n]) => `<div class="bag-item"><b>${esc(itemName(k))}</b><span>×${n}</span>
+      <small>${statText(k) ? esc(`${gearKind(k)} · ${statText(k)}`) : eco.sell[k] ? `worth ${eco.sell[k]}g` : ""}</small></div>`).join("")}</div></div>`;
+  }).join("");
+  const tools = (state.tools ?? []).map((id) => `<span class="chip ok">${esc(eco.tools[id].name)}</span>`).join("");
+  const skills = Object.entries(skillData.skills).map(([id, name]) => {
+    const xp = state.skills?.[id] ?? 0;
+    const lv = skillLevel(xp);
+    return `<div class="skill"><b>${esc(name)}</b> <small>Lv ${lv}</small>${bar((xp - 50 * (lv - 1) ** 2) / (50 * lv * lv - 50 * (lv - 1) ** 2))}</div>`;
+  }).join("");
+  return `<div class="cols"><div><h2>Inventory</h2><p>Gold: ${gold(goldOf(state))}</p>${sections || `<p class="note">Your bag is empty. Gather something from the Location tab.</p>`}
+    ${tools ? `<div class="group"><h3>Tools</h3><div class="chips">${tools}</div></div>` : ""}
+    <p class="note">Equipped gear is shown on each character in the Party tab.</p></div>
+    <div><h2>Skills</h2><div class="skills-grid">${skills}</div></div></div>`;
 }
+
+// ---- Quests -----------------------------------------------------------------------------
+function renderQuests() {
+  const ids = availableQuests(state);
+  const ending = isDone(state, "ember_drake") ? `<div class="ending">${esc(questDefs.ember_drake.ending)}</div>` : "";
+  const rows = ids.map((id) => {
+    const q = questDefs[id];
+    const objs = questProgress(state, id).map((p) => {
+      const o = p.o;
+      const label = o.type === "deliver" ? `Deliver ${itemName(o.item)}` : o.type === "defeat" ? `Win: ${encounterData[o.encounter].name}` : o.type === "party" ? "Recruits in party" : `${skillData.skills[o.skill]} level`;
+      return `<li class="${p.have >= p.need ? "done" : ""}">${p.have >= p.need ? "✔" : "○"} ${esc(label)} ${p.have}/${p.need}</li>`;
+    }).join("");
+    const r = q.rewards ?? {};
+    const reward = [r.gold && `${r.gold}g`, r.items && plain(r.items), q.unlocks && `unlocks ${q.unlocks}`].filter(Boolean).join(", ");
+    return `<div class="quest"><h3>${esc(q.name)}</h3><div class="story">${esc(q.story)}</div><ul>${objs}</ul>
+      <div class="note">Turn in at <b>${esc(world.locations[q.at].name)}</b>${reward ? ` · Reward: ${esc(reward)}` : ""}</div>
+      <button data-act="claim" data-id="${id}" ${canClaim(state, id) ? "" : "disabled"}>Turn in</button></div>`;
+  }).join("");
+  return `<h2>Quests</h2>${ending}${rows || (ending ? "" : `<p class="note">No quests available right now.</p>`)}`;
+}
+
+// ---- Shell ------------------------------------------------------------------------------
+const TABS = [["world", "🗺 World"], ["here", "📍 Location"], ["party", "👥 Party"], ["bag", "🎒 Bag"], ["quests", "📜 Quests"]];
+const panels = Object.fromEntries(TABS.map(([id]) => [id, $("p-" + id)]));
 
 function renderStatus() {
   const p = travelProgress(state);
@@ -365,51 +363,121 @@ function renderStatus() {
     const act = state.activity && skillData.activities[state.activity.id];
     const cr = state.craft && recipeData.recipes[state.craft.id];
     const cur = act ?? cr;
-    const elapsed = (state.activity ?? state.craft)?.elapsed;
-    statusEl.innerHTML = `At ${world.locations[state.location].name}. ` + (cur
-      ? `${cur.name}...<div class="bar"><div style="width:${(elapsed / cur.durationMs) * 100}%"></div></div>`
-      : "Pick a destination, activity or recipe.");
+    const run = state.activity ?? state.craft;
+    const full = act && run ? act.durationMs * toolMultiplier(state, act.skill) : cr?.durationMs;
+    $("status").innerHTML = `<b>${esc(world.locations[state.location].name)}</b> · ` + (cur
+      ? `${esc(cur.name)}…<div class="bar"><div style="width:${Math.min(1, run.elapsed / full) * 100}%"></div></div>`
+      : "Idle. Pick a destination, activity or recipe.");
     return;
   }
-  statusEl.innerHTML = `Traveling to ${world.locations[state.travel.to].name} - ${formatDuration(p.remainingMs)} left
+  $("status").innerHTML = `Travelling to <b>${esc(world.locations[state.travel.to].name)}</b> — ${formatDuration(p.remainingMs)} left
     <div class="bar"><div style="width:${p.fraction * 100}%"></div></div>`;
 }
 
-let wasTraveling = !!state.travel;
-function frame() {
-  const prev = state;
-  state = advance(state);
-  const arrived = arrivedAt(prev, state);
-  if (arrived) {
-    play("arrive");
-    notifyArrival(world.locations[arrived].name);
-  }
-  if (wasTraveling !== !!state.travel) renderMap();
-  wasTraveling = !!state.travel;
+function render() {
+  const inBattle = battleUi.isActive();
+  document.body.classList.toggle("in-battle", inBattle);
+  $("gold-chip").textContent = `${goldOf(state)}g`;
+  const claimable = availableQuests(state).filter((id) => canClaim(state, id)).length;
+  setHtml($("tabs"), TABS.map(([id, label]) => {
+    const text = id === "here" ? `📍 ${esc(world.locations[state.travel ? state.travel.to : state.location].name)}` : id === "quests" && claimable ? `${label} (${claimable}!)` : label;
+    return `<button class="tab ${ui.tab === id ? "on" : ""}" data-act="tab" data-tab="${id}">${text}</button>`;
+  }).join(""));
+  for (const [id, el] of Object.entries(panels)) el.hidden = id !== ui.tab;
   renderStatus();
-  renderPanels();
-  refreshButtons();
+  if (inBattle) return;
+  switch (ui.tab) {
+    case "world":
+      setHtml($("map"), renderMap());
+      setHtml($("locinfo"), renderLocInfo());
+      break;
+    case "here": setHtml(panels.here, renderHere()); break;
+    case "party": setHtml(panels.party, renderParty()); break;
+    case "bag": setHtml(panels.bag, renderBag()); break;
+    case "quests": setHtml(panels.quests, renderQuests()); break;
+  }
+}
+
+// ---- Actions ----------------------------------------------------------------------------
+const mutate = (fn) => { state = fn(advance(state)); render(); saveState(state); };
+const sub = (f) => (d) => mutate((s) => f(s, d));
+const memberId = () => ui.member;
+
+const actions = {
+  tab: (d) => { ui.tab = d.tab; },
+  sub: (d) => { ui.sub = d.sub; },
+  select: (d) => { ui.sel = d.id; },
+  travel: (d) => travel(d.id),
+  gather: sub((s, d) => (s.activity?.id === d.id ? stopActivity(s) : startActivity(s, d.id))),
+  craft: sub((s, d) => (s.craft?.id === d.id ? stopCraft(s) : startCraft(s, d.id))),
+  sell: sub((s, d) => sell(s, d.id, d.qty === "all" ? Infinity : Number(d.qty))),
+  buy: sub((s, d) => buy(s, d.id)),
+  tool: sub((s, d) => buyTool(s, d.id)),
+  claim: sub((s, d) => claim(s, d.id)),
+  fight: (d) => {
+    state = stopCraft(stopActivity(advance(state)));
+    battleUi.start(battleParty(state), d.id);
+  },
+  member: (d) => { ui.member = d.id; ui.recruiting = false; },
+  "recruit-view": () => { ui.recruiting = true; },
+  recruit: (d) => { state = recruit(advance(state), d.id); ui.member = d.id; ui.recruiting = false; },
+  squad: sub((s) => toggleSquad(s, memberId())),
+  equip: sub((s, d) => equip(s, memberId(), d.id)),
+  unequip: sub((s, d) => unequip(s, memberId(), d.slot)),
+  learn: sub((s, d) => learnSkill(s, memberId(), d.name)),
+};
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-act]");
+  if (!t || t.disabled || !actions[t.dataset.act]) return;
+  e.preventDefault();
+  play("click");
+  actions[t.dataset.act](t.dataset);
+  render();
   saveState(state);
+});
+
+document.addEventListener("change", (e) => {
+  const t = e.target.closest("[data-change]");
+  if (!t) return;
+  if (t.dataset.change === "rename") state = renameMember(state, memberId(), t.value);
+  if (t.dataset.change === "secondary") state = setSecondary(state, memberId(), t.value || null);
+  render();
+  saveState(state);
+});
+
+// ---- Header / startup -------------------------------------------------------------------
+const awayEl = $("away");
+if (awaySummary) {
+  const list = (o, f) => Object.entries(o).map(([k, n]) => f(k, n)).join(", ");
+  awayEl.innerHTML = `<b>While you were away (${formatDuration(awaySummary.gapMs)}):</b> ` + [
+    awaySummary.arrived && `arrived at ${esc(world.locations[awaySummary.arrived].name)}`,
+    list(awaySummary.items, (k, n) => `${n > 0 ? "+" : ""}${n} ${itemName(k)}`),
+    list(awaySummary.xp, (k, n) => `+${n} ${skillData.skills[k]} xp`),
+  ].filter(Boolean).join("; ") + `. <button>Dismiss</button>`;
+  awayEl.querySelector("button").onclick = () => { awayEl.hidden = true; };
+  awayEl.hidden = false;
 }
 
 speedEl.onchange = () => {
   state = { ...advance(state), speed: Number(speedEl.value) };
 };
-const muteEl = document.getElementById("mute");
+const muteEl = $("mute");
 const syncMute = () => { muteEl.textContent = isMuted() ? "Sound: off" : "Sound: on"; };
 muteEl.onclick = () => { setMuted(!isMuted()); syncMute(); play("click"); };
 syncMute();
-const notifyBtn = document.getElementById("notify");
+const notifyBtn = $("notify");
 const syncNotify = () => { notifyBtn.textContent = notifyEnabled() ? "Alerts: on" : "Alerts: off"; };
 notifyBtn.hidden = !notifySupported();
 notifyBtn.onclick = async () => { await setNotify(!notifyEnabled()); syncNotify(); };
 syncNotify();
-document.getElementById("reset").onclick = () => {
+$("reset").onclick = () => {
+  if (!confirm("Delete your save and start over?")) return;
   resetState();
   location.reload();
 };
 
-const heroEl = document.getElementById("hero-select");
+const heroEl = $("hero-select");
 function showHeroSelect() {
   let picked = null;
   heroEl.innerHTML = `<div class="hero-window"><h2>Choose your first hero</h2>
@@ -423,7 +491,7 @@ function showHeroSelect() {
   for (const cls of STARTERS) {
     const b = document.createElement("button");
     b.className = "hero";
-    b.innerHTML = `<img alt="" src="${import.meta.env.BASE_URL}sprites/${cls.id}_front.png" /><b>${cls.name}</b><span>${cls.role}</span><small>${cls.weapon}</small>
+    b.innerHTML = `${sprite(cls.id)}<b>${cls.name}</b><span>${cls.role}</span><small>${cls.weapon}</small>
       <small>HP ${cls.stats.hp} · ATK ${cls.stats.atk} · DEF ${cls.stats.def}</small>`;
     b.onclick = () => {
       picked = cls.id;
@@ -437,15 +505,26 @@ function showHeroSelect() {
   go.onclick = () => {
     state = chooseHero(advance(state), picked, input.value);
     heroEl.hidden = true;
-    renderMap();
-    refreshButtons();
+    render();
     saveState(state);
   };
   heroEl.hidden = false;
 }
 if (!(state.party ?? []).length) showHeroSelect();
 
+function frame() {
+  const prev = state;
+  state = advance(state);
+  const arrived = arrivedAt(prev, state);
+  if (arrived) {
+    play("arrive");
+    notifyArrival(world.locations[arrived].name);
+    ui.sel = arrived;
+  }
+  render();
+  saveState(state);
+}
+
 if (state.battle && !battleUi.resume(state.battle)) state = { ...state, battle: null };
-renderMap();
 setInterval(frame, 250);
 frame();

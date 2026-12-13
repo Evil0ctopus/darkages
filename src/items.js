@@ -1,0 +1,24 @@
+import equipment from "../data/equipment.json";
+import recipes from "../data/recipes.json";
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export const itemName = (k) => cap(k.replace(/_/g, " "));
+export const isGear = (k) => !!equipment[k];
+
+const CONSUMABLE_SKILLS = new Set(["cooking", "alchemy"]);
+const consumables = new Set(
+  Object.values(recipes.recipes).filter((r) => CONSUMABLE_SKILLS.has(r.skill)).flatMap((r) => Object.keys(r.outputs)),
+);
+
+export const CATEGORIES = [["material", "Materials"], ["consumable", "Food & potions"], ["gear", "Gear"]];
+export const itemCategory = (k) => (isGear(k) ? "gear" : consumables.has(k) ? "consumable" : "material");
+
+const STAT_LABELS = { atk: "ATK", def: "DEF", hp: "HP", spd: "SPD", move: "MOVE" };
+
+export function statText(k, defs = equipment) {
+  const e = defs[k];
+  if (!e) return "";
+  return Object.keys(STAT_LABELS).filter((s) => e[s]).map((s) => `${STAT_LABELS[s]} ${e[s] > 0 ? "+" : ""}${e[s]}`).join(", ");
+}
+
+export const gearKind = (k, defs = equipment) => (defs[k] ? (defs[k].slot === "weapon" ? `${cap(defs[k].type)} weapon` : cap(defs[k].slot)) : "");
