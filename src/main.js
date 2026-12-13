@@ -4,6 +4,8 @@ import recipeData from "../data/recipes.json";
 import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
 import classData from "../data/classes.json";
 import { canRecruit, recruit, hasRecruited, isUnlocked, memberLevel } from "./party.js";
+import equipData from "../data/equipment.json";
+import { SLOTS, equip, unequip, setSecondary, canSetSecondary } from "./equip.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { applyRewards, MAX_PARTY } from "./battle.js";
@@ -142,19 +144,63 @@ const partyCards = classData.map((cls) => {
   card.className = "card";
   card.innerHTML = `<img alt="${cls.name}" src="/sprites/${cls.id}_front.png" />
     <div class="name">${cls.name}</div><div class="meta">${cls.role} - ${cls.weapon}</div>
-    <div class="cost">Cost: ${costText(cls.cost)}</div><button></button>`;
+    <div class="cost">Cost: ${costText(cls.cost)}</div><button></button><div class="gear" hidden></div>`;
+  const gearEl = card.querySelector(".gear");
+  const selects = {};
+  for (const slot of [...SLOTS, "secondary"]) {
+    const label = document.createElement("label");
+    label.textContent = slot === "secondary" ? "2nd job " : slot + " ";
+    const sel = document.createElement("select");
+    sel.dataset.slot = slot;
+    sel.onchange = () => {
+      const v = sel.value;
+      if (slot === "secondary") state = setSecondary(state, cls.id, v || null);
+      else state = v ? equip(state, cls.id, v) : unequip(state, cls.id, slot);
+      refreshButtons();
+    };
+    label.append(sel);
+    gearEl.append(label);
+    selects[slot] = { sel, key: null };
+  }
   const button = card.querySelector("button");
   button.onclick = () => {
     state = recruit(advance(state), cls.id);
     refreshButtons();
   };
   partyEl.append(card);
-  return { cls, card, button };
+  return { cls, card, button, gearEl, selects };
 });
 
+function syncGear(member, selects) {
+  const locked = battleUi.isActive();
+  for (const slot of SLOTS) {
+    const cur = member.equip?.[slot] ?? "";
+    const owned = Object.keys(equipData).filter((k) => equipData[k].slot === slot && ((state.inventory?.[k] ?? 0) > 0 || k === cur));
+    const opts = [["", "none"], ...owned.map((k) => [k, itemName(k)])];
+    setOptions(selects[slot], opts, cur, locked);
+  }
+  const donors = classData.filter((c) => c.id !== member.id && canSetSecondary(state, member.id, c.id));
+  const cur = member.secondary ?? "";
+  const opts = [["", "none"], ...donors.map((c) => [c.id, c.name])];
+  if (cur && !donors.some((c) => c.id === cur)) opts.push([cur, cur]);
+  setOptions(selects.secondary, opts, cur, locked);
+}
+
+function setOptions(entry, opts, value, disabled) {
+  const key = opts.map((o) => o[0]).join("|");
+  if (entry.key !== key) {
+    entry.key = key;
+    entry.sel.replaceChildren(...opts.map(([v, t]) => Object.assign(document.createElement("option"), { value: v, textContent: t })));
+  }
+  if (entry.sel.value !== value) entry.sel.value = value;
+  if (entry.sel.disabled !== disabled) entry.sel.disabled = disabled;
+}
+
 function renderParty() {
-  for (const { cls, card, button } of partyCards) {
+  for (const { cls, card, button, gearEl, selects } of partyCards) {
     const member = (state.party ?? []).find((m) => m.id === cls.id);
+    gearEl.hidden = !member;
+    if (member) syncGear(member, selects);
     card.classList.toggle("recruited", !!member);
     const text = member ? `Recruited (Lv ${memberLevel(member)})`
       : !isUnlocked(state, cls) ? `Locked: ${classData.find((c) => c.id === cls.unlock.class).name} Lv ${cls.unlock.level}`

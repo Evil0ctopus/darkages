@@ -2,6 +2,7 @@ import classes from "../data/classes.json";
 import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
 import { memberLevel } from "./party.js";
+import { gearBonus, secondarySkills } from "./equip.js";
 
 export const W = 8;
 export const H = 6;
@@ -19,9 +20,12 @@ function partyUnit(member, [x, y], defs) {
   const cls = defs.classes.find((c) => c.id === member.id);
   const lv = memberLevel(member);
   const s = cls.stats;
-  const hp = scale(s.hp, 0.12, lv);
+  const gear = gearBonus(member);
+  const hp = scale(s.hp, 0.12, lv) + gear.hp;
+  const known = new Set(cls.skills.map((k) => k.name));
+  const skills = [...cls.skills, ...secondarySkills(member, defs.classes).filter((k) => !known.has(k.name))];
   return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: cls.name, level: lv, x, y, hp, maxHp: hp,
-    atk: scale(s.atk, 0.1, lv), def: scale(s.def, 0.08, lv), move: s.move, spd: s.spd, skills: cls.skills };
+    atk: scale(s.atk, 0.1, lv) + gear.atk, def: scale(s.def, 0.08, lv) + gear.def, move: s.move, spd: s.spd, skills };
 }
 
 function enemyUnit(id, index, [x, y], defs) {
