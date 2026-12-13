@@ -41,8 +41,8 @@ describe("tactical battle", () => {
     b.order = ["p:black_mage", "p:white_healer", "e0", "e1", "e2"];
     b.turn = 0;
     const out = act(b, 0, "e0");
-    // atk 12 * 1.3 = 16 minus floor(def 2 / 2) = 15
-    expect(getUnit(out, "e0").hp).toBe(26 - 15);
+    // atk 12 * 1.3 = 16, scaled by DEF_SCALE / (DEF_SCALE + floor(def 2 / 2)) = 8/9 -> 14
+    expect(getUnit(out, "e0").hp).toBe(26 - 14);
     const hurt = structuredClone(b);
     getUnit(hurt, "p:white_healer").hp = 23;
     hurt.order = ["p:white_healer", ...hurt.order.filter((u) => u !== "p:white_healer")];

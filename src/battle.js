@@ -15,6 +15,7 @@ const DEFS = { classes, enemies, encounters };
 
 // Terrain: units climb at most JUMP height per step. Facing and height modify attack damage.
 export const JUMP = 1;
+export const DEF_SCALE = 8;
 export const ZONES = { mire: { damage: 2 }, flame: { damage: 3 }, spring: { heal: 3 } };
 export const FLANK_MULT = { front: 1, side: 1.15, back: 1.3 };
 const HEIGHT_STEP = 0.1;
@@ -143,7 +144,8 @@ export function skillValue(u, skill, target, b = null) {
   const raw = Math.round(effAtk(u) * skill.mult);
   if (skill.type === "heal") return raw;
   const def = effDef(target);
-  const base = Math.max(1, raw - (skill.magic ? Math.floor(def / 2) : def));
+  // Defense is a ratio, not a flat cut, so stacked gear can't reduce hits to 1 damage.
+  const base = Math.max(1, Math.round((raw * DEF_SCALE) / (DEF_SCALE + (skill.magic ? Math.floor(def / 2) : def))));
   return b ? Math.max(1, Math.round(base * attackModifier(b, u, target))) : base;
 }
 

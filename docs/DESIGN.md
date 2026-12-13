@@ -86,3 +86,6 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 ## Conventions
 - Content is data-first (JSON in `data/`); logic in `src/`; add tests in `test/` (`data.test.js` guards integrity).
 - Run `npm test` before every commit; keep PLAN.md milestones in sync.
+
+## Damage formula
+`damage = max(1, round(atk * mult * K / (K + def)))` with `K = DEF_SCALE` (8 in `src/battle.js`); magic uses `floor(def / 2)`. Ratio defense keeps gear useful without ever reducing hits to 1. Retune with AI-vs-AI simulations and keep `test/balance.test.js` passing.

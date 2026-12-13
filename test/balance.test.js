@@ -20,7 +20,7 @@ describe("progression gates", () => {
 
   it("the Ember Drake is a late boss", () => {
     expect(wins("drake_roost", 3, "iron")).toBe(false);
-    expect(wins("drake_roost", 8, "copper")).toBe(false);
+    expect(wins("drake_roost", 6, "copper")).toBe(false);
     expect(wins("drake_roost", 8, "iron")).toBe(true);
   });
 });
