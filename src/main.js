@@ -3,7 +3,7 @@ import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
 import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
 import classData from "../data/classes.json";
-import { MAX_PARTY, MAX_NAME, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate } from "./party.js";
+import { STARTERS, chooseHero, MAX_PARTY, MAX_NAME, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate } from "./party.js";
 import equipData from "../data/equipment.json";
 import { SLOTS, fitsJob, equip, unequip, setSecondary, canSetSecondary } from "./equip.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
@@ -408,6 +408,42 @@ document.getElementById("reset").onclick = () => {
   resetState();
   location.reload();
 };
+
+const heroEl = document.getElementById("hero-select");
+function showHeroSelect() {
+  let picked = null;
+  heroEl.innerHTML = `<div class="hero-window"><h2>Choose your first hero</h2>
+    <p>Every legend starts with one. More recruits join later.</p>
+    <div class="hero-grid"></div>
+    <label class="hero-name">Name <input maxlength="${MAX_NAME}" placeholder="Hero name" /></label>
+    <button class="go" disabled>Begin adventure</button></div>`;
+  const grid = heroEl.querySelector(".hero-grid");
+  const input = heroEl.querySelector("input");
+  const go = heroEl.querySelector(".go");
+  for (const cls of STARTERS) {
+    const b = document.createElement("button");
+    b.className = "hero";
+    b.innerHTML = `<img alt="" src="${import.meta.env.BASE_URL}sprites/${cls.id}_front.png" /><b>${cls.name}</b><span>${cls.role}</span><small>${cls.weapon}</small>
+      <small>HP ${cls.stats.hp} · ATK ${cls.stats.atk} · DEF ${cls.stats.def}</small>`;
+    b.onclick = () => {
+      picked = cls.id;
+      for (const x of grid.children) x.classList.toggle("selected", x === b);
+      input.placeholder = cls.name;
+      go.disabled = false;
+      play("click");
+    };
+    grid.append(b);
+  }
+  go.onclick = () => {
+    state = chooseHero(advance(state), picked, input.value);
+    heroEl.hidden = true;
+    renderMap();
+    refreshButtons();
+    saveState(state);
+  };
+  heroEl.hidden = false;
+}
+if (!(state.party ?? []).length) showHeroSelect();
 
 if (state.battle && !battleUi.resume(state.battle)) state = { ...state, battle: null };
 renderMap();

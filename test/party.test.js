@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, isUnlocked, learnSkill, canLearn, knownSkills } from "../src/party.js";
+import { chooseHero, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, isUnlocked, learnSkill, canLearn, knownSkills } from "../src/party.js";
 import { createBattle } from "../src/battle.js";
 import { setSecondary } from "../src/equip.js";
 import classes from "../data/classes.json";
@@ -7,6 +7,13 @@ import classes from "../data/classes.json";
 const base = { travel: null, inventory: { herb: 5 }, party: [] };
 
 describe("party", () => {
+  it("lets a new game pick a free named starter, but only once and only starters", () => {
+    const s = chooseHero({ ...base, inventory: {} }, "archer", "Robin");
+    expect(s.party).toEqual([{ id: "archer", xp: 0, name: "Robin" }]);
+    expect(chooseHero(s, "knight").party).toHaveLength(1);
+    expect(chooseHero(base, "lancer").party).toEqual([]);
+  });
+
   it("recruits a class and pays its cost", () => {
     const s = recruit(base, "thief");
     expect(s.party).toEqual([{ id: "thief", xp: 0 }]);

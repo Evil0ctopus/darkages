@@ -20,6 +20,16 @@ export function canRecruit(state, id, defs = classes) {
   return Object.entries(cls.cost).every(([k, n]) => (state.inventory?.[k] ?? 0) >= n);
 }
 
+export const STARTERS = classes.filter((c) => !c.unlock && !c.quest);
+
+// The first hero is free: pick any starter job when the party is empty.
+export function chooseHero(state, id, name = "", defs = classes) {
+  const cls = defs.find((c) => c.id === id);
+  if ((state.party ?? []).length || !cls || cls.unlock || cls.quest) return state;
+  const next = { ...state, party: [{ id, xp: 0 }] };
+  return renameMember(next, id, name);
+}
+
 export function recruit(state, id, defs = classes) {
   if (!canRecruit(state, id, defs)) return state;
   const cls = defs.find((c) => c.id === id);
