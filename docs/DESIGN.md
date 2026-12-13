@@ -44,7 +44,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 | Class selection limited to recruit | Roster management, party size, names, class change |
 
 ## Roadmap (ordered; each step is shippable with tests)
-1. **Skill system v2:** status effects (buff/debuff/poison/stun), AoE and self skills, new skill type handling in `battle.js` + AI; add 2-4 skills per job in `data/classes.json`.
+1. **Skill system v2 (DONE):** status effects (buff/debuff/poison/stun), AoE and self skills, new skill type handling in `battle.js` + AI; add 2-4 skills per job in `data/classes.json`.
 2. **Job points & skill learning:** earn JP in battle, learn skills per job, equip primary + secondary skill set.
 3. **Equipment depth:** accessory slot, more tiers/recipes (steel, bone, spirit), job weapon restrictions.
 4. **StepCraft economy:** tool upgrades (faster gathering), rare drops, shop/sell, offline "while you were away" summary, more activities per area.
@@ -52,6 +52,12 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 6. **Tactics depth:** terrain height, facing/back attacks, status zones, more enemy AI types.
 7. **More jobs:** Samurai, Time Mage, Summoner, Bard, Geomancer, Oracle (original names/skills).
 8. **Art & polish:** replace/clean AI art, walk/attack frames, audio, balancing pass, notifications for arrivals.
+
+## Skill data format (`data/classes.json`, `data/enemies.json`)
+`{ name, type: attack|heal|buff|debuff, range, mult?, magic?, aoe?, status?: { kind, turns, amount } }`
+- `range` 0 = self only; `aoe` N = also hits units within N tiles of the target (same side as target).
+- Status kinds: `atk_up/atk_down/def_up/def_down` (stat +/- amount), `poison` (dmg/turn), `regen` (heal/turn), `stun` (skip turn). Re-applying refreshes rather than stacks. Statuses tick down at the end of the afflicted unit's own turn (a self-buff of 3 lasts the casting turn plus 2 more).
+- Append new skills after existing ones; AI uses the first `attack` skill as its main attack and casts support skills only while approaching.
 
 ## Conventions
 - Content is data-first (JSON in `data/`); logic in `src/`; add tests in `test/` (`data.test.js` guards integrity).

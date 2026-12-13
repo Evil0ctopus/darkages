@@ -64,6 +64,20 @@ describe("game data integrity", () => {
     }
   });
 
+  it("every skill is well-formed", () => {
+    const kinds = ["atk_up", "atk_down", "def_up", "def_down", "poison", "regen", "stun"];
+    const all = [...classes.flatMap((c) => c.skills), ...Object.values(enemies).flatMap((e) => e.skills)];
+    for (const k of all) {
+      expect(["attack", "heal", "buff", "debuff"], k.name).toContain(k.type);
+      if (k.type === "attack" || k.type === "heal") expect(k.mult, k.name).toBeGreaterThan(0);
+      if (k.type === "buff" || k.type === "debuff") expect(k.status, k.name).toBeDefined();
+      if (k.status) {
+        expect(kinds, k.name).toContain(k.status.kind);
+        expect(k.status.turns, k.name).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("every encounter has a biome with tiles", () => {
     for (const [id, enc] of Object.entries(encounters))
       for (const v of ["a", "b", "wall"]) expect(existsSync(`public/tiles/${enc.biome}_${v}.png`), `${id} ${enc.biome}_${v}`).toBe(true);

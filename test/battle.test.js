@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  createBattle, activeUnit, reachable, moveUnit, act, endTurn, getUnit, aiTurn, applyRewards, livingUnits,
+  createBattle, activeUnit, reachable, moveUnit, act, endTurn, getUnit, aiTurn, applyRewards, livingUnits, effAtk, effDef,
 } from "../src/battle.js";
 
 const party = (ids, xp = 0) => ids.map((id) => ({ id, xp }));
@@ -108,5 +108,80 @@ describe("tactical battle", () => {
     const geared = ids.map((id) => ({ id, xp: 200, equip: { weapon: "iron_sword", armor: "iron_mail" } }));
     expect(simulate(createBattle(plain, "keep_gate")).result).toBe("lose");
     expect(simulate(createBattle(geared, "keep_gate")).result).toBe("win");
+  });
+});
+
+describe("skills v2: statuses and area skills", () => {
+  const setup = (ids, enc = "slime_swarm") => {
+    const b = createBattle(party(ids), enc);
+    b.order = [...ids.map((i) => `p:${i}`), ...b.units.filter((u) => u.side === "enemy").map((u) => u.uid)];
+    b.turn = 0;
+    return b;
+  };
+  const place = (b, uid, x, y) => Object.assign(getUnit(b, uid), { x, y });
+  const skillIdx = (b, name) => activeUnit(b).skills.findIndex((k) => k.name === name);
+
+  it("buffs shift effective stats and expire after the unit's turns", () => {
+    let b = setup(["knight"]);
+    const k = getUnit(b, "p:knight");
+    b = act(b, skillIdx(b, "Guard Up"), "p:knight");
+    expect(effDef(getUnit(b, "p:knight"))).toBe(k.def + 4);
+    for (let i = 0; i < 3; i++) {
+      b = endTurn(b);
+      while (activeUnit(b).side === "enemy") b = endTurn(b);
+    }
+    expect(effDef(getUnit(b, "p:knight"))).toBe(k.def);
+  });
+
+  it("debuffs refresh instead of stacking", () => {
+    let b = setup(["thief"]);
+    place(b, "e0", 2, 1);
+    const i = skillIdx(b, "Smoke Bomb");
+    b = act(b, i, "e0");
+    const atk = effAtk(getUnit(b, "e0"));
+    expect(atk).toBe(getUnit(b, "e0").atk - 3);
+    b.turnState.acted = false;
+    b = act(b, i, "e0");
+    expect(effAtk(getUnit(b, "e0"))).toBe(atk);
+  });
+
+  it("area skills hit every foe near the target, not allies", () => {
+    let b = setup(["black_mage", "knight"]);
+    place(b, "e0", 3, 1);
+    place(b, "e1", 4, 1);
+    place(b, "e2", 7, 5);
+    place(b, "p:knight", 3, 0);
+    const out = act(b, skillIdx(b, "Fire Burst"), "e0");
+    expect(getUnit(out, "e0").hp).toBeLessThan(26);
+    expect(getUnit(out, "e1").hp).toBeLessThan(26);
+    expect(getUnit(out, "e2").hp).toBe(26);
+    expect(getUnit(out, "p:knight").hp).toBe(getUnit(b, "p:knight").hp);
+  });
+
+  it("poison ticks at turn start and stun skips a turn", () => {
+    let b = setup(["archer"]);
+    place(b, "e0", 3, 1);
+    b = act(b, skillIdx(b, "Poison Arrow"), "e0");
+    const hp = getUnit(b, "e0").hp;
+    b = endTurn(b);
+    expect(getUnit(b, "e0").hp).toBe(hp - 3);
+
+    let s = setup(["knight"]);
+    place(s, "e0", 1, 1);
+    place(s, "p:knight", 0, 1);
+    s = act(s, skillIdx(s, "Shield Bash"), "e0");
+    s = endTurn(s);
+    expect(activeUnit(s).uid).toBe("e1"); // e0 skipped
+    expect(s.log.some((l) => l.includes("is stunned"))).toBe(true);
+  });
+
+  it("poison can finish the last enemy", () => {
+    let b = setup(["archer"], "slime_swarm");
+    for (const u of b.units.filter((u) => u.side === "enemy")) u.hp = 1;
+    place(b, "e0", 3, 1);
+    getUnit(b, "e1").hp = 0;
+    getUnit(b, "e2").hp = 0;
+    b = act(b, skillIdx(b, "Poison Arrow"), "e0");
+    expect(b.result).toBe("win");
   });
 });

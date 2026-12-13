@@ -14,6 +14,19 @@ const DEFS = { classes, enemies, encounters };
 
 const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const alive = (u) => u.hp > 0;
+
+// Status kinds: atk_up/atk_down/def_up/def_down shift a stat by `amount`; poison and regen tick at turn start; stun skips a turn.
+export const STAT_STATUS = { atk_up: ["atk", 1], atk_down: ["atk", -1], def_up: ["def", 1], def_down: ["def", -1] };
+const statBonus = (u, stat) => (u.statuses ?? []).reduce((n, s) => (STAT_STATUS[s.kind]?.[0] === stat ? n + STAT_STATUS[s.kind][1] * s.amount : n), 0);
+export const effAtk = (u) => Math.max(1, u.atk + statBonus(u, "atk"));
+export const effDef = (u) => Math.max(0, u.def + statBonus(u, "def"));
+export const hasStatus = (u, kind) => (u.statuses ?? []).some((s) => s.kind === kind);
+
+function addStatus(u, st) {
+  const cur = (u.statuses ??= []).find((s) => s.kind === st.kind);
+  if (cur) Object.assign(cur, { turns: Math.max(cur.turns, st.turns), amount: Math.max(cur.amount, st.amount ?? 0) }); // refresh, don't stack
+  else u.statuses.push({ kind: st.kind, turns: st.turns, amount: st.amount ?? 0 });
+}
 const scale = (v, per, level) => Math.round(v * (1 + per * (level - 1)));
 
 function partyUnit(member, [x, y], defs) {
@@ -24,13 +37,13 @@ function partyUnit(member, [x, y], defs) {
   const hp = scale(s.hp, 0.12, lv) + gear.hp;
   const known = new Set(cls.skills.map((k) => k.name));
   const skills = [...cls.skills, ...secondarySkills(member, defs.classes).filter((k) => !known.has(k.name))];
-  return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: cls.name, level: lv, x, y, hp, maxHp: hp,
+  return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: cls.name, level: lv, x, y, hp, maxHp: hp, statuses: [],
     atk: scale(s.atk, 0.1, lv) + gear.atk, def: scale(s.def, 0.08, lv) + gear.def, move: s.move, spd: s.spd, skills };
 }
 
 function enemyUnit(id, index, [x, y], defs) {
   const e = defs.enemies[id];
-  return { uid: `e${index}`, side: "enemy", id, name: e.name, level: 1, x, y, hp: e.hp, maxHp: e.hp,
+  return { uid: `e${index}`, side: "enemy", id, name: e.name, level: 1, x, y, hp: e.hp, maxHp: e.hp, statuses: [],
     atk: e.atk, def: e.def, move: e.move, spd: e.spd, skills: e.skills, glyph: e.glyph, color: e.color };
 }
 
@@ -81,16 +94,28 @@ export function reachable(b, uid) {
   return out;
 }
 
+// attack/debuff hit foes, heal targets hurt allies, buff targets any ally (range 0 = self only).
 export function targetsFor(b, uid, skill) {
   const u = getUnit(b, uid);
-  return b.units.filter((t) => alive(t) && dist(u, t) <= skill.range &&
-    (skill.type === "heal" ? t.side === u.side && t.hp < t.maxHp : t.side !== u.side));
+  const valid = (t) => {
+    if (skill.type === "buff") return t.side === u.side;
+    if (skill.type === "heal") return t.side === u.side && t.hp < t.maxHp;
+    return t.side !== u.side;
+  };
+  return b.units.filter((t) => alive(t) && dist(u, t) <= skill.range && valid(t));
 }
 
 export function skillValue(u, skill, target) {
-  const raw = Math.round(u.atk * skill.mult);
+  const raw = Math.round(effAtk(u) * skill.mult);
   if (skill.type === "heal") return raw;
-  return Math.max(1, raw - (skill.magic ? Math.floor(target.def / 2) : target.def));
+  const def = effDef(target);
+  return Math.max(1, raw - (skill.magic ? Math.floor(def / 2) : def));
+}
+
+// Units a skill lands on: the target plus, for aoe skills, foes (or allies for buffs) within `aoe` tiles of it.
+export function affected(b, user, skill, target) {
+  if (!skill.aoe) return [target];
+  return b.units.filter((t) => alive(t) && t.side === target.side && dist(t, target) <= skill.aoe);
 }
 
 function finish(b) {
@@ -117,15 +142,24 @@ export function act(b, skillIndex, targetUid) {
   const target = targetsFor(b, u.uid, skill).find((t) => t.uid === targetUid);
   if (!target) return b;
   const n = structuredClone(b);
-  const nt = getUnit(n, targetUid);
-  const value = skillValue(u, skill, target);
-  if (skill.type === "heal") {
-    const healed = Math.min(value, nt.maxHp - nt.hp);
-    nt.hp += healed;
-    n.log.push(`${u.name} uses ${skill.name}: ${nt.name} +${healed} HP`);
-  } else {
-    nt.hp = Math.max(0, nt.hp - value);
-    n.log.push(`${u.name} uses ${skill.name}: ${nt.name} -${value} HP${nt.hp ? "" : " (defeated)"}`);
+  const nu = activeUnit(n);
+  const hits = affected(n, nu, skill, getUnit(n, targetUid));
+  for (const nt of hits) {
+    const notes = [];
+    if (skill.type === "heal") {
+      const healed = Math.min(skillValue(nu, skill, nt), nt.maxHp - nt.hp);
+      nt.hp += healed;
+      notes.push(`+${healed} HP`);
+    } else if (skill.type === "attack") {
+      const value = skillValue(nu, skill, nt);
+      nt.hp = Math.max(0, nt.hp - value);
+      notes.push(`-${value} HP${nt.hp ? "" : " (defeated)"}`);
+    }
+    if (skill.status && alive(nt)) {
+      addStatus(nt, skill.status);
+      notes.push(skill.status.kind.replace("_", " "));
+    }
+    n.log.push(`${nu.name} uses ${skill.name}: ${nt.name} ${notes.join(", ")}`);
   }
   n.turnState.acted = true;
   return finish(n);
@@ -133,16 +167,46 @@ export function act(b, skillIndex, targetUid) {
 
 export const MAX_ROUNDS = 40;
 
+function tickDown(u) {
+  u.statuses = (u.statuses ?? []).map((st) => ({ ...st, turns: st.turns - 1 })).filter((st) => st.turns > 0);
+}
+
+// Start-of-turn effects. Returns true if the unit can't act (dead or stunned).
+function startTurn(n) {
+  const u = activeUnit(n);
+  for (const st of u.statuses ?? []) {
+    if (st.kind === "poison") {
+      u.hp = Math.max(0, u.hp - st.amount);
+      n.log.push(`${u.name} suffers ${st.amount} poison${u.hp ? "" : " (defeated)"}`);
+    } else if (st.kind === "regen") {
+      const g = Math.min(st.amount, u.maxHp - u.hp);
+      u.hp += g;
+      if (g) n.log.push(`${u.name} regenerates ${g} HP`);
+    }
+  }
+  if (!alive(u)) return true;
+  if (hasStatus(u, "stun")) {
+    n.log.push(`${u.name} is stunned`);
+    tickDown(u);
+    return true;
+  }
+  return false;
+}
+
 export function endTurn(b) {
   if (b.result) return b;
   const n = structuredClone(b);
+  tickDown(activeUnit(n));
   do {
     n.turn += 1;
     if (n.turn >= n.order.length) {
       n.turn = 0;
       n.round += 1;
     }
-  } while (!alive(activeUnit(n)));
+    if (finish(n).result) return n;
+  } while (!alive(activeUnit(n)) || startTurn(n));
+  finish(n);
+  if (n.result) return n;
   n.turnState = { moved: false, acted: false };
   // Safety net against stalemates: the party loses if the fight drags on.
   if (n.round > MAX_ROUNDS) {
@@ -192,6 +256,25 @@ function tryHeal(b, healIdx) {
   return target ? act(cur, healIdx, target.uid) : null;
 }
 
+// Buffs/debuffs: cast one that would land on a unit lacking the status.
+// Allies are buffed (self first); foes are debuffed (weakest first).
+function trySupport(b) {
+  const u = activeUnit(b);
+  const foes = livingUnits(b).filter((t) => t.side !== u.side);
+  const strike = u.skills.find((k) => k.type === "attack");
+  const reach = u.move + (strike?.range ?? 1);
+  // Only spend the action on support while approaching; once a foe can be struck, attack instead.
+  if (foes.some((f) => dist(u, f) <= reach) || !foes.some((f) => dist(u, f) <= reach + 6)) return null;
+  for (const [i, skill] of u.skills.entries()) {
+    if (!skill.status || skill.type === "heal") continue;
+    const target = targetsFor(b, u.uid, skill)
+      .filter((t) => !hasStatus(t, skill.status.kind))
+      .sort((a, c) => (a.uid === u.uid ? -1 : 0) - (c.uid === u.uid ? -1 : 0) || a.hp - c.hp)[0];
+    if (target && skill.type !== "attack") return act(b, i, target.uid);
+  }
+  return null;
+}
+
 // Simple AI: heal if a heal skill is available and needed, otherwise attack the weakest foe in range,
 // moving toward the closest foe first.
 export function aiTurn(b) {
@@ -202,9 +285,12 @@ export function aiTurn(b) {
     const healed = tryHeal(b, healIdx);
     if (healed) return endTurn(healed);
   }
+  const supported = trySupport(b);
+  if (supported) return endTurn(supported);
   const foes = livingUnits(b).filter((t) => t.side !== u.side);
   const attackIdx = u.skills.findIndex((s) => s.type === "attack");
   const skill = u.skills[attackIdx];
+  if (!skill) return endTurn(b);
   const pickTarget = (state) => {
     const me = activeUnit(state);
     return targetsFor(state, me.uid, skill).sort((a, c) => a.hp - c.hp || dist(me, a) - dist(me, c))[0];

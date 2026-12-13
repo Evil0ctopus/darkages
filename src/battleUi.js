@@ -1,7 +1,11 @@
 import encounters from "../data/encounters.json";
-import { createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, W, H } from "./battle.js";
+import { createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
 
 const ENEMY_DELAY_MS = 450;
+
+const STATUS_ICON = { atk_up: "ATK+", atk_down: "ATK-", def_up: "DEF+", def_down: "DEF-", poison: "PSN", regen: "RGN", stun: "STN" };
+const skillLabel = (s) => [{ heal: "heal", buff: "buff", debuff: "debuff" }[s.type] ?? "atk", s.aoe && "area", s.status && s.type === "attack" && s.status.kind.replace("_", " ")].filter(Boolean).join(", ");
+const badges = (u) => (u.statuses ?? []).map((st) => `<i class="st ${st.kind}">${STATUS_ICON[st.kind]}${st.turns}</i>`).join("");
 
 // Renders and drives one battle inside `root`. Calls onFinish(battle) once the player dismisses the result.
 export function createBattleUi(root, onFinish, onChange = () => {}) {
@@ -51,7 +55,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     const classes = ["token", u.side, e.cls, e.lunge && `lunge-${e.lunge}`, e.walk && "walk", isActive && !b.result && "bob"].filter(Boolean).join(" ");
     const pct = Math.max(0, (u.hp / u.maxHp) * 100);
     const float = e.text ? `<span class="float ${e.cls}">${e.text}</span>` : "";
-    return `<img class="${classes}" alt="${u.name}" src="${src}"${e.walk ? ` style="${e.walk}"` : ""} />${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div>`;
+    return `<img class="${classes}" alt="${u.name}" src="${src}"${e.walk ? ` style="${e.walk}"` : ""} />${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div><div class="sts">${badges(u)}</div>`;
   }
 
   function ghostHtml(u) {
@@ -103,9 +107,9 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
       controls = `<p class="result ${b.result}">${msg}</p><button data-do="done">Continue</button>`;
     } else if (playerTurn()) {
       const skillButtons = active.skills
-        .map((s, i) => `<button data-do="skill" data-skill="${i}" class="${mode === i ? "active" : ""}" ${b.turnState.acted ? "disabled" : ""}>${s.name} (${s.type === "heal" ? "heal" : "atk"}, rng ${s.range})</button>`)
+        .map((s, i) => `<button data-do="skill" data-skill="${i}" class="${mode === i ? "active" : ""}" ${b.turnState.acted ? "disabled" : ""}>${s.name} (${skillLabel(s)}, rng ${s.range})</button>`)
         .join("");
-      controls = `<p><b>${active.name}</b> Lv ${active.level} - HP ${active.hp}/${active.maxHp} | ATK ${active.atk} DEF ${active.def} MOV ${active.move}</p>
+      controls = `<p><b>${active.name}</b> Lv ${active.level} - HP ${active.hp}/${active.maxHp} | ATK ${effAtk(active)} DEF ${effDef(active)} MOV ${active.move} ${badges(active)}</p>
         <button data-do="move" class="${mode === "move" ? "active" : ""}" ${b.turnState.moved ? "disabled" : ""}>Move</button>
         ${skillButtons}
         <button data-do="end">End turn</button> <button data-do="flee">Flee</button>`;

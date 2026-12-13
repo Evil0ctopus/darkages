@@ -1,11 +1,11 @@
 {
-  "slime": {"name": "Slime", "glyph": "S", "color": "#4cc95a", "hp": 26, "atk": 8, "def": 2, "move": 2, "spd": 3, "skills": [{"name": "Splat", "type": "attack", "range": 1, "mult": 1}]},
+  "slime": {"name": "Slime", "glyph": "S", "color": "#4cc95a", "hp": 26, "atk": 8, "def": 2, "move": 2, "spd": 3, "skills": [{"name": "Toxic Splat", "type": "attack", "range": 1, "mult": 1, "status": {"kind": "poison", "turns": 2, "amount": 2}}]},
   "wolf": {"name": "Wolf", "glyph": "W", "color": "#9aa0a6", "hp": 24, "atk": 11, "def": 2, "move": 5, "spd": 8, "skills": [{"name": "Bite", "type": "attack", "range": 1, "mult": 1}]},
   "bandit": {"name": "Bandit", "glyph": "B", "color": "#b5532f", "hp": 36, "atk": 12, "def": 4, "move": 3, "spd": 5, "skills": [{"name": "Cutlass", "type": "attack", "range": 1, "mult": 1}]},
   "bandit_archer": {"name": "Bandit Archer", "glyph": "A", "color": "#c98a3c", "hp": 22, "atk": 11, "def": 2, "move": 3, "spd": 5, "skills": [{"name": "Shortbow", "type": "attack", "range": 3, "mult": 1}]},
   "golem": {"name": "Stone Golem", "glyph": "G", "color": "#6b6f85", "hp": 80, "atk": 15, "def": 7, "move": 2, "spd": 2, "skills": [{"name": "Smash", "type": "attack", "range": 1, "mult": 1.2}]},
   "bat": {"name": "Cave Bat", "glyph": "b", "color": "#7b4fa3", "hp": 16, "atk": 9, "def": 1, "move": 6, "spd": 10, "skills": [{"name": "Screech Bite", "type": "attack", "range": 1, "mult": 1}]},
   "skeleton": {"name": "Skeleton", "glyph": "K", "color": "#d8d2c0", "hp": 32, "atk": 12, "def": 5, "move": 3, "spd": 4, "skills": [{"name": "Rusty Slash", "type": "attack", "range": 1, "mult": 1}]},
-  "wraith": {"name": "Wraith", "glyph": "R", "color": "#2e7f86", "hp": 28, "atk": 14, "def": 1, "move": 4, "spd": 7, "skills": [{"name": "Soul Drain", "type": "attack", "range": 2, "mult": 1, "magic": true}]},
+  "wraith": {"name": "Wraith", "glyph": "R", "color": "#2e7f86", "hp": 28, "atk": 14, "def": 1, "move": 4, "spd": 7, "skills": [{"name": "Soul Drain", "type": "attack", "range": 2, "mult": 1, "magic": true, "status": {"kind": "def_down", "turns": 2, "amount": 2}}]},
   "drake": {"name": "Ember Drake", "glyph": "D", "color": "#b8322e", "hp": 200, "atk": 22, "def": 9, "move": 3, "spd": 6, "skills": [{"name": "Fire Breath", "type": "attack", "range": 3, "mult": 1, "magic": true}]}
 }
