@@ -8,6 +8,9 @@
     "brew_potion": {"name": "Brew healing potion", "skill": "alchemy", "levelReq": 1, "durationMs": 8000, "xp": 10, "inputs": {"herb": 3}, "outputs": {"healing_potion": 1}},
     "forge_iron_sword": {"name": "Forge iron sword", "skill": "smithing", "levelReq": 4, "durationMs": 30000, "xp": 70, "inputs": {"iron_bar": 3, "oak_log": 1}, "outputs": {"iron_sword": 1}},
     "forge_copper_mail": {"name": "Forge copper mail", "skill": "smithing", "levelReq": 2, "durationMs": 24000, "xp": 50, "inputs": {"copper_bar": 4}, "outputs": {"copper_mail": 1}},
-    "forge_iron_mail": {"name": "Forge iron mail", "skill": "smithing", "levelReq": 4, "durationMs": 36000, "xp": 90, "inputs": {"iron_bar": 4}, "outputs": {"iron_mail": 1}}
+    "forge_iron_mail": {"name": "Forge iron mail", "skill": "smithing", "levelReq": 4, "durationMs": 36000, "xp": 90, "inputs": {"iron_bar": 4}, "outputs": {"iron_mail": 1}},
+    "grill_pike": {"name": "Grill pike", "skill": "cooking", "levelReq": 5, "durationMs": 14000, "xp": 50, "inputs": {"pike": 1}, "outputs": {"grilled_pike": 1}},
+    "forge_bone_blade": {"name": "Forge bone blade", "skill": "smithing", "levelReq": 5, "durationMs": 36000, "xp": 110, "inputs": {"iron_bar": 2, "bone_dust": 3}, "outputs": {"bone_blade": 1}},
+    "forge_spirit_cloak": {"name": "Weave spirit cloak", "skill": "smithing", "levelReq": 6, "durationMs": 40000, "xp": 130, "inputs": {"iron_bar": 2, "ectoplasm": 3, "bogroot": 2}, "outputs": {"spirit_cloak": 1}}
   }
 }

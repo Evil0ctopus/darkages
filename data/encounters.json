@@ -1,7 +1,12 @@
 {
-  "slime_swarm": { "name": "Slime Swarm", "enemies": ["slime", "slime", "slime"], "walls": [[3, 2], [3, 3], [4, 1]], "xp": 60, "drops": { "herb": 2 } },
-  "wolf_pack": { "name": "Wolf Pack", "enemies": ["wolf", "wolf", "wolf", "wolf"], "walls": [[3, 1], [3, 4], [4, 2], [4, 3]], "xp": 90, "drops": { "oak_log": 2 } },
-  "bandit_camp": { "name": "Bandit Camp", "enemies": ["bandit", "bandit", "bandit_archer", "bandit_archer"], "walls": [[3, 2], [4, 2], [4, 3]], "xp": 130, "drops": { "copper_ore": 2 } },
-  "ruin_guardians": { "name": "Ruin Guardians", "enemies": ["golem", "slime", "slime", "slime"], "walls": [[3, 0], [3, 5], [4, 2], [4, 3]], "xp": 180, "drops": { "iron_ore": 2 } },
-  "keep_gate": { "name": "Keep Gate", "enemies": ["bandit", "bandit", "bandit_archer", "bandit_archer", "golem", "golem"], "walls": [[3, 1], [3, 4], [4, 2], [4, 3]], "xp": 320, "drops": { "iron_bar": 1 } }
+  "slime_swarm": {"name": "Slime Swarm", "enemies": ["slime", "slime", "slime"], "walls": [[3, 2], [3, 3], [4, 1]], "xp": 60, "drops": {"herb": 2}},
+  "wolf_pack": {"name": "Wolf Pack", "enemies": ["wolf", "wolf", "wolf", "wolf"], "walls": [[3, 1], [3, 4], [4, 2], [4, 3]], "xp": 90, "drops": {"oak_log": 2}},
+  "bandit_camp": {"name": "Bandit Camp", "enemies": ["bandit", "bandit", "bandit_archer", "bandit_archer"], "walls": [[3, 2], [4, 2], [4, 3]], "xp": 130, "drops": {"copper_ore": 2}},
+  "ruin_guardians": {"name": "Ruin Guardians", "enemies": ["golem", "slime", "slime", "slime"], "walls": [[3, 0], [3, 5], [4, 2], [4, 3]], "xp": 180, "drops": {"iron_ore": 2}},
+  "keep_gate": {"name": "Keep Gate", "enemies": ["bandit", "bandit", "bandit_archer", "bandit_archer", "golem", "golem"], "walls": [[3, 1], [3, 4], [4, 2], [4, 3]], "xp": 320, "drops": {"iron_bar": 1}},
+  "bat_swarm": {"name": "Bat Swarm", "enemies": ["bat", "bat", "bat", "bat"], "walls": [[3, 2], [4, 3]], "xp": 80, "drops": {"herb": 3}},
+  "fen_ambush": {"name": "Fen Ambush", "enemies": ["wolf", "wolf", "bandit", "bandit_archer"], "walls": [[2, 2], [3, 3], [5, 1], [5, 4]], "xp": 150, "drops": {"trout": 2}},
+  "skeleton_patrol": {"name": "Skeleton Patrol", "enemies": ["skeleton", "skeleton", "skeleton", "wraith"], "walls": [[3, 1], [3, 4], [4, 2]], "xp": 210, "drops": {"bone_dust": 2}},
+  "crypt_lord": {"name": "Crypt Lord's Court", "enemies": ["skeleton", "skeleton", "wraith", "wraith", "golem"], "walls": [[3, 0], [3, 5], [4, 2], [4, 3]], "xp": 300, "drops": {"bone_dust": 2, "ectoplasm": 2}},
+  "drake_roost": {"name": "Ember Drake's Roost", "enemies": ["drake", "bandit", "bandit", "bandit_archer", "bandit_archer"], "walls": [[3, 2], [3, 3], [5, 0], [5, 5]], "xp": 500, "drops": {"iron_bar": 2, "ectoplasm": 1}}
 }

@@ -1,6 +1,8 @@
 {
-  "copper_sword": { "slot": "weapon", "atk": 3 },
-  "iron_sword": { "slot": "weapon", "atk": 5 },
-  "copper_mail": { "slot": "armor", "def": 2, "hp": 4 },
-  "iron_mail": { "slot": "armor", "def": 4, "hp": 8 }
+  "copper_sword": {"slot": "weapon", "atk": 3},
+  "iron_sword": {"slot": "weapon", "atk": 5},
+  "copper_mail": {"slot": "armor", "def": 2, "hp": 4},
+  "iron_mail": {"slot": "armor", "def": 4, "hp": 8},
+  "bone_blade": {"slot": "weapon", "atk": 7},
+  "spirit_cloak": {"slot": "armor", "def": 5, "hp": 10}
 }

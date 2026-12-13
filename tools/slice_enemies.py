@@ -1,4 +1,4 @@
-"""Slice art/sprites/enemies-sheet-v1.png (transparent or white background) into public/sprites/enemies/{id}.png.
+"""Slice the art/sprites/enemies-sheet-v*.png sheets (transparent or white background) into public/sprites/enemies/{id}.png.
 
 Usage: python3 tools/slice_enemies.py   (requires Pillow)
 """
@@ -6,15 +6,22 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SHEET = ROOT / "art/sprites/enemies-sheet-v1.png"
 OUT = ROOT / "public/sprites"
 # Hand-picked crop boxes (x0, y0, x1, y1) on the 1536x1024 sheet; sprites overlap the even 3x2 grid lines.
-BOXES = {
-    "slime": (40, 120, 460, 480),
-    "wolf": (460, 60, 1030, 470),
-    "bandit": (1030, 40, 1500, 500),
-    "bandit_archer": (0, 520, 470, 1000),
-    "golem": (490, 500, 1040, 1010),
+SHEETS = {
+    "enemies-sheet-v1.png": {
+        "slime": (40, 120, 460, 480),
+        "wolf": (460, 60, 1030, 470),
+        "bandit": (1030, 40, 1500, 500),
+        "bandit_archer": (0, 520, 470, 1000),
+        "golem": (490, 500, 1040, 1010),
+    },
+    "enemies-sheet-v2.png": {  # 1024x1024
+        "bat": (20, 80, 500, 370),
+        "skeleton": (520, 60, 970, 480),
+        "wraith": (10, 480, 450, 1010),
+        "drake": (430, 500, 1020, 1010),
+    },
 }
 OUT_SIZE = 256
 
@@ -46,17 +53,18 @@ def key_out(img):
 
 
 def main():
-    sheet = Image.open(SHEET).convert("RGBA")
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, box in BOXES.items():
-        cell = key_out(sheet.crop(box))
-        cell = cell.crop(cell.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox())
-        scale = (OUT_SIZE - 16) / max(cell.size)
-        cell = cell.resize((max(1, round(cell.width * scale)), max(1, round(cell.height * scale))), Image.NEAREST)
-        canvas = Image.new("RGBA", (OUT_SIZE, OUT_SIZE), (0, 0, 0, 0))
-        canvas.paste(cell, ((OUT_SIZE - cell.width) // 2, OUT_SIZE - 8 - cell.height), cell)
-        canvas.save(OUT / f"{name}_enemy.png")
-        print("wrote", f"{name}_enemy.png")
+    for sheet_name, boxes in SHEETS.items():
+        sheet = Image.open(ROOT / "art/sprites" / sheet_name).convert("RGBA")
+        for name, box in boxes.items():
+            cell = key_out(sheet.crop(box))
+            cell = cell.crop(cell.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox())
+            scale = (OUT_SIZE - 16) / max(cell.size)
+            cell = cell.resize((max(1, round(cell.width * scale)), max(1, round(cell.height * scale))), Image.NEAREST)
+            canvas = Image.new("RGBA", (OUT_SIZE, OUT_SIZE), (0, 0, 0, 0))
+            canvas.paste(cell, ((OUT_SIZE - cell.width) // 2, OUT_SIZE - 8 - cell.height), cell)
+            canvas.save(OUT / f"{name}_enemy.png")
+            print("wrote", f"{name}_enemy.png")
 
 
 main()

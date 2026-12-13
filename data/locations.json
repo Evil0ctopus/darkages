@@ -1,9 +1,11 @@
 {
   "start": "harbor",
   "locations": {
-    "harbor": { "name": "Port Haven", "x": 15, "y": 70, "routes": { "forest": 30000, "ruins": 90000 }, "activities": ["fish_minnow", "fish_trout"], "crafting": ["cook_minnow", "grill_trout"], "encounters": ["slime_swarm"] },
-    "forest": { "name": "Whisperwood", "x": 45, "y": 30, "routes": { "harbor": 30000, "ruins": 60000, "keep": 120000 }, "activities": ["chop_oak", "chop_ironbark", "forage_herbs"], "crafting": ["brew_potion"], "encounters": ["wolf_pack", "bandit_camp"] },
-    "ruins": { "name": "Sunken Ruins", "x": 50, "y": 80, "routes": { "harbor": 90000, "forest": 60000 }, "activities": ["mine_copper", "mine_iron"], "crafting": ["smelt_copper", "smelt_iron", "forge_copper_sword"], "encounters": ["ruin_guardians"] },
-    "keep": { "name": "Ashen Keep", "x": 85, "y": 25, "routes": { "forest": 120000 }, "activities": ["mine_iron"], "encounters": ["keep_gate"] }
+    "harbor": {"name": "Port Haven", "x": 15, "y": 70, "routes": {"forest": 30000, "ruins": 90000, "marsh": 45000}, "activities": ["fish_minnow", "fish_trout"], "crafting": ["cook_minnow", "grill_trout"], "encounters": ["slime_swarm"]},
+    "forest": {"name": "Whisperwood", "x": 45, "y": 30, "routes": {"harbor": 30000, "ruins": 60000, "keep": 120000, "marsh": 50000}, "activities": ["chop_oak", "chop_ironbark", "forage_herbs"], "crafting": ["brew_potion"], "encounters": ["wolf_pack", "bandit_camp"]},
+    "ruins": {"name": "Sunken Ruins", "x": 50, "y": 80, "routes": {"harbor": 90000, "forest": 60000, "crypt": 70000}, "activities": ["mine_copper", "mine_iron"], "crafting": ["smelt_copper", "smelt_iron", "forge_copper_sword", "forge_copper_mail", "forge_iron_sword", "forge_iron_mail"], "encounters": ["ruin_guardians"]},
+    "keep": {"name": "Ashen Keep", "x": 85, "y": 25, "routes": {"forest": 120000, "crypt": 90000}, "activities": ["mine_iron"], "encounters": ["keep_gate", "drake_roost"], "crafting": ["smelt_iron", "forge_iron_sword", "forge_iron_mail"]},
+    "marsh": {"name": "Gloomfen", "x": 28, "y": 52, "routes": {"harbor": 45000, "forest": 50000, "crypt": 80000}, "activities": ["fish_pike", "forage_bogroot"], "crafting": ["brew_potion", "grill_pike"], "encounters": ["bat_swarm", "fen_ambush"]},
+    "crypt": {"name": "Hollow Crypt", "x": 70, "y": 58, "routes": {"ruins": 70000, "marsh": 80000, "keep": 90000}, "activities": ["mine_iron", "mine_bone"], "crafting": ["smelt_iron", "forge_bone_blade", "forge_spirit_cloak"], "encounters": ["skeleton_patrol", "crypt_lord"]}
   }
 }

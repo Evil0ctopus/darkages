@@ -36,7 +36,9 @@ Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage save
 4. Skills: gathering + inventory (done); crafting (done)
 5. Tactical combat (done: 8x6 grid, speed turn order, move+skill, AI, XP/loot) and job unlocks (Lancer/Alchemist unlock at Lv 3 via XP)
 5b. Done: equipment (forged weapons/armor, stat bonuses), secondary jobs (donor class Lv2 lends skills), enemy sprites, hit/lunge/walk/death/float-number animations, battle state saved/resumed on reload, healer AI, keep_gate rebalanced (6 foes; needs forged iron gear or ~Lv9)
-6. Final art, balancing, polish (remaining: hand-drawn walk/attack sprite frames, replacing AI-generated art, more encounters)
+6. Final art, balancing, polish 
+5c. Done: Gloomfen + Hollow Crypt, 4 new enemies (bat, skeleton, wraith, drake), 5 encounters incl. Ember Drake boss, bone blade / spirit cloak gear, data-integrity tests
+(remaining: hand-drawn replacement for all AI-generated art, hand-drawn walk/attack frames, terrain tiles, more classes/jobs)
 
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.
