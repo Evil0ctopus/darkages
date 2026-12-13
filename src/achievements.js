@@ -19,6 +19,7 @@ export function achievementProgress(state, a) {
     case "quests": return { have: Math.min(a.count, doneQuests(state).length), need: a.count };
     case "quest": return { have: doneQuests(state).includes(a.quest) ? 1 : 0, need: 1 };
     case "ascend": return { have: Math.min(a.count, state.ascensions ?? 0), need: a.count };
+    case "rift": return { have: Math.min(a.floor, state.riftBest ?? 0), need: a.floor };
     default: return { have: 0, need: 1 };
   }
 }

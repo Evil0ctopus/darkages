@@ -7,6 +7,7 @@ import { equip, unequip, setSecondary } from "./equip.js";
 import { startCraft, stopCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { applyRewards } from "./battle.js";
+import { enterRift, leaveRift, afterRiftBattle, createRiftBattle, riftFloor } from "./rift.js";
 import { createBattleUi } from "./battleUi.js";
 import { summarizeAway, offlineWindow } from "./away.js";
 import { achievementDefs, checkAchievements } from "./achievements.js";
@@ -37,7 +38,7 @@ const speedEl = $("speed");
 speedEl.value = String(state.speed);
 
 const battleUi = createBattleUi($("battle"), (finished) => {
-  state = { ...applyRewards(advance(state), finished), battle: null };
+  state = { ...afterRiftBattle(applyRewards(advance(state), finished), finished), battle: null };
   render();
 }, (battle) => {
   state = { ...state, battle };
@@ -148,6 +149,13 @@ const actions = {
   fight: (d) => {
     state = stopCraft(stopActivity(advance(state)));
     battleUi.start(battleParty(state), d.id);
+  },
+  "rift-enter": sub((s) => enterRift(s)),
+  "rift-leave": sub((s) => leaveRift(s)),
+  "rift-descend": () => {
+    state = stopCraft(stopActivity(advance(state)));
+    if (!riftFloor(state)) return;
+    battleUi.start(null, null, createRiftBattle(battleParty(state), riftFloor(state)));
   },
   member: (d) => { ui.member = d.id; ui.recruiting = false; },
   "recruit-view": () => { ui.recruiting = true; },

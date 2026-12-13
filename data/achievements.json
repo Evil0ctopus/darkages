@@ -14,5 +14,9 @@
   "chronicler": { "name": "Chronicler", "desc": "Complete 10 quests.", "type": "quests", "count": 10, "gold": 250 },
   "completionist": { "name": "Completionist", "desc": "Complete 20 quests.", "type": "quests", "count": 20, "gold": 600 },
   "gauntlet_breaker": { "name": "Gauntlet Breaker", "desc": "Finish The Ashen Gauntlet.", "type": "quest", "quest": "ashen_end", "gold": 400 },
-  "thrice_born": { "name": "Thrice Born", "desc": "Ascend 3 times.", "type": "ascend", "count": 3, "gold": 1000 }
+  "thrice_born": { "name": "Thrice Born", "desc": "Ascend 3 times.", "type": "ascend", "count": 3, "gold": 1000 },
+  "rift_walker": { "name": "Rift Walker", "desc": "Clear floor 5 of a rift.", "type": "rift", "floor": 5, "gold": 300 },
+  "rift_delver": { "name": "Rift Delver", "desc": "Clear floor 10 of a rift.", "type": "rift", "floor": 10, "gold": 800 },
+  "rift_master": { "name": "Rift Master", "desc": "Clear floor 20 of a rift.", "type": "rift", "floor": 20, "gold": 2500 },
+  "rift_sovereign": { "name": "Rift Sovereign", "desc": "Clear floor 30 of a rift.", "type": "rift", "floor": 30, "gold": 6000 }
 }
