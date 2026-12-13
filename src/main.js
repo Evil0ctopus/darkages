@@ -236,7 +236,7 @@ const partyEl = document.getElementById("party");
 const partyCards = classData.map((cls) => {
   const card = document.createElement("div");
   card.className = "card";
-  card.innerHTML = `<img alt="${cls.name}" src="/sprites/${cls.id}_front.png" />
+  card.innerHTML = `<img alt="${cls.name}" src="${import.meta.env.BASE_URL}sprites/${cls.id}_front.png" />
     <div class="name">${cls.name}</div><div class="meta">${cls.role} - ${cls.weapon}</div>
     <div class="cost">Cost: ${costText(cls.cost)}</div><button></button><div class="roster" hidden><input class="nick" maxlength="${MAX_NAME}" placeholder="${cls.name}" aria-label="Name" /><button class="squad"></button></div><div class="gear" hidden></div><div class="learn" hidden></div>`;
   const gearEl = card.querySelector(".gear");

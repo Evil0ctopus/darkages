@@ -65,7 +65,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   function unitHtml(u, isActive) {
     const e = fx.units.get(u.uid) ?? {};
     const pose = e.lunge && ATTACK_ART.has(u.id) ? "attack" : "front";
-    const src = u.side === "party" ? `/sprites/${u.id}_${pose}.png` : `/sprites/${u.id}_enemy.png`;
+    const src = u.side === "party" ? `${import.meta.env.BASE_URL}sprites/${u.id}_${pose}.png` : `${import.meta.env.BASE_URL}sprites/${u.id}_enemy.png`;
     const classes = ["token", u.side, e.cls, e.lunge && `lunge-${e.lunge}`, e.walk && "walk", isActive && !b.result && "bob"].filter(Boolean).join(" ");
     const pct = Math.max(0, (u.hp / u.maxHp) * 100);
     const float = e.text ? `<span class="float ${e.cls}">${e.text}</span>` : "";
@@ -73,7 +73,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   }
 
   function ghostHtml(u) {
-    const src = u.side === "party" ? `/sprites/${u.id}_front.png` : `/sprites/${u.id}_enemy.png`;
+    const src = u.side === "party" ? `${import.meta.env.BASE_URL}sprites/${u.id}_front.png` : `${import.meta.env.BASE_URL}sprites/${u.id}_enemy.png`;
     const e = fx.units.get(u.uid);
     return `<img class="token dying" alt="" src="${src}" /><span class="float hit">${e.text}</span>`;
   }
