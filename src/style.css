@@ -116,17 +116,15 @@ body[data-biome="crypt"] { background: radial-gradient(circle at 50% -10%, #4a3a
 body[data-biome="falls"] { background: radial-gradient(circle at 50% -10%, #3f8fb0, #0b2a3a 70%) fixed #0b2a3a; }
 body[data-biome="quarry"] { background: radial-gradient(circle at 50% -10%, #6b6558, #1e1c18 70%) fixed #1e1c18; }
 
-/* Animated ambience per biome: drifting fog (::before) and floating particles (::after), behind all content. */
-body[data-biome]::before, body[data-biome]::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+/* Animated ambience per biome: AI-generated scene (::before) slowly panning and zooming, plus floating particles (::after), behind all content. */
+body[data-biome]::before, body[data-biome]::after { content: ""; position: fixed; z-index: -1; pointer-events: none; }
 body[data-biome]::before {
-  background:
-    radial-gradient(ellipse 40% 18% at 20% 30%, var(--fog, transparent), transparent),
-    radial-gradient(ellipse 45% 20% at 75% 55%, var(--fog, transparent), transparent),
-    radial-gradient(ellipse 35% 16% at 45% 85%, var(--fog, transparent), transparent);
-  background-size: 200% 100%;
-  animation: fog-drift var(--fog-speed, 60s) linear infinite;
+  inset: -6%;
+  background: linear-gradient(rgba(8, 8, 18, 0.35), rgba(8, 8, 18, 0.5)) center / cover, var(--scene) center / cover no-repeat;
+  animation: scene-pan var(--fog-speed, 60s) ease-in-out infinite alternate;
 }
 body[data-biome]::after {
+  inset: 0;
   background-image:
     radial-gradient(circle 2px at 20px 30px, var(--dot, transparent), transparent),
     radial-gradient(circle 1.5px at 90px 110px, var(--dot, transparent), transparent),
@@ -136,15 +134,15 @@ body[data-biome]::after {
   background-size: 260px 260px;
   animation: dots-float var(--dot-speed, 30s) linear infinite;
 }
-body[data-biome="coast"] { --fog: rgba(190, 225, 240, 0.16); --fog-speed: 70s; --dot: rgba(255, 255, 255, 0.35); --dot-speed: 40s; --dy: 0; --dx: 260px; }
-body[data-biome="falls"] { --fog: rgba(200, 235, 255, 0.2); --fog-speed: 40s; --dot: rgba(220, 245, 255, 0.5); --dot-speed: 12s; --dy: 260px; --dx: 0; }
-body[data-biome="forest"] { --fog: rgba(150, 210, 150, 0.1); --fog-speed: 90s; --dot: rgba(220, 255, 120, 0.6); --dot-speed: 35s; --dy: -260px; --dx: 40px; }
-body[data-biome="marsh"] { --fog: rgba(170, 200, 110, 0.18); --fog-speed: 55s; --dot: rgba(190, 255, 140, 0.5); --dot-speed: 28s; --dy: -260px; --dx: -40px; }
-body[data-biome="ruins"] { --fog: rgba(170, 210, 215, 0.1); --fog-speed: 80s; --dot: rgba(210, 230, 230, 0.3); --dot-speed: 45s; --dy: 0; --dx: 260px; }
-body[data-biome="quarry"] { --fog: rgba(200, 190, 170, 0.12); --fog-speed: 65s; --dot: rgba(230, 215, 180, 0.35); --dot-speed: 25s; --dy: 60px; --dx: 260px; }
-body[data-biome="keep"] { --fog: rgba(255, 120, 70, 0.1); --fog-speed: 75s; --dot: rgba(255, 150, 60, 0.75); --dot-speed: 18s; --dy: -260px; --dx: 30px; }
-body[data-biome="crypt"] { --fog: rgba(150, 120, 220, 0.14); --fog-speed: 50s; --dot: rgba(200, 170, 255, 0.55); --dot-speed: 24s; --dy: -260px; --dx: 0; }
-@keyframes fog-drift { from { background-position: 0 0; } to { background-position: 200% 0; } }
+body[data-biome="coast"] { --scene: url(/backgrounds/coast.webp); --fog: rgba(190, 225, 240, 0.16); --fog-speed: 70s; --dot: rgba(255, 255, 255, 0.35); --dot-speed: 40s; --dy: 0; --dx: 260px; }
+body[data-biome="falls"] { --scene: url(/backgrounds/falls.webp); --fog: rgba(200, 235, 255, 0.2); --fog-speed: 40s; --dot: rgba(220, 245, 255, 0.5); --dot-speed: 12s; --dy: 260px; --dx: 0; }
+body[data-biome="forest"] { --scene: url(/backgrounds/forest.webp); --fog: rgba(150, 210, 150, 0.1); --fog-speed: 90s; --dot: rgba(220, 255, 120, 0.6); --dot-speed: 35s; --dy: -260px; --dx: 40px; }
+body[data-biome="marsh"] { --scene: url(/backgrounds/marsh.webp); --fog: rgba(170, 200, 110, 0.18); --fog-speed: 55s; --dot: rgba(190, 255, 140, 0.5); --dot-speed: 28s; --dy: -260px; --dx: -40px; }
+body[data-biome="ruins"] { --scene: url(/backgrounds/ruins.webp); --fog: rgba(170, 210, 215, 0.1); --fog-speed: 80s; --dot: rgba(210, 230, 230, 0.3); --dot-speed: 45s; --dy: 0; --dx: 260px; }
+body[data-biome="quarry"] { --scene: url(/backgrounds/quarry.webp); --fog: rgba(200, 190, 170, 0.12); --fog-speed: 65s; --dot: rgba(230, 215, 180, 0.35); --dot-speed: 25s; --dy: 60px; --dx: 260px; }
+body[data-biome="keep"] { --scene: url(/backgrounds/keep.webp); --fog: rgba(255, 120, 70, 0.1); --fog-speed: 75s; --dot: rgba(255, 150, 60, 0.75); --dot-speed: 18s; --dy: -260px; --dx: 30px; }
+body[data-biome="crypt"] { --scene: url(/backgrounds/crypt.webp); --fog: rgba(150, 120, 220, 0.14); --fog-speed: 50s; --dot: rgba(200, 170, 255, 0.55); --dot-speed: 24s; --dy: -260px; --dx: 0; }
+@keyframes scene-pan { from { transform: scale(1) translate(-2%, -1%); } to { transform: scale(1.1) translate(2%, 1%); } }
 @keyframes dots-float { from { background-position: 0 0; } to { background-position: var(--dx, 0) var(--dy, -260px); } }
 @media (prefers-reduced-motion: reduce) { body[data-biome]::before, body[data-biome]::after { animation: none; } }
 main { max-width: 900px; }
