@@ -14,7 +14,7 @@ All sheets are AI-generated drafts for iteration. Before shipping, review and re
 
 1. **Generate** a sheet with an AI image model (original designs only; no traced/ripped/recolored sprites, no trademarked names - see PLAN.md legal rules). Style: chunky pixel art, bold dark outlines, saturated palette, front-facing standing sprites, StepCraft-like feel.
 2. **Sheet layouts** (keep prompts consistent with the slicers):
-   - Classes: 4 columns, each row = two classes as (front, back) pairs, on flat green `#00FF00` for chroma-key.
+   - Classes (preferred, used for v3): 4 columns x N rows on a transparent background; each row = two classes as (front, back) pairs. Generate with the previous class sheet (e.g. `classes-sheet-v2.png`) as the style reference so the new jobs match. Older sheets (v1/v2) use flat green `#00FF00`; the slicer handles both.
    - Enemies: transparent background, grid sheet (v1: 5 enemies, v2: 2x2).
    - Tiles: 3x3 per sheet, one biome per row = floor A, floor B, obstacle.
    - World map: single painted image, shipped as `public/map.jpg`.
@@ -30,4 +30,4 @@ TODO: the exact original generation prompts were not recorded in the repo; add t
 
 ## Licenses
 
-(none yet)
+See [LICENSES.md](LICENSES.md) for the asset provenance record.
