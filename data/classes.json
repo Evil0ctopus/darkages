@@ -1,0 +1,10 @@
+[
+  { "id": "knight", "name": "Knight", "role": "tank", "weapon": "sword", "unlock": null },
+  { "id": "archer", "name": "Archer", "role": "ranged", "weapon": "bow", "unlock": null },
+  { "id": "monk", "name": "Monk", "role": "melee", "weapon": "fists", "unlock": null },
+  { "id": "thief", "name": "Thief", "role": "agile", "weapon": "dagger", "unlock": null },
+  { "id": "black_mage", "name": "Black Mage", "role": "caster", "weapon": "staff", "unlock": null },
+  { "id": "white_healer", "name": "White Healer", "role": "support", "weapon": "staff", "unlock": null },
+  { "id": "lancer", "name": "Lancer", "role": "melee", "weapon": "spear", "unlock": "knight:3" },
+  { "id": "alchemist", "name": "Alchemist", "role": "support", "weapon": "flask", "unlock": "white_healer:3" }
+]

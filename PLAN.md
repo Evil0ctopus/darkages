@@ -1,0 +1,41 @@
+# Darkages – Project Plan
+
+A browser, time-based idle/tactical RPG. Heavily inspired by StepCraft's gameplay loop and pixel-art style, and by tactical job-system RPGs, but with original names, characters, art and world.
+
+## Core idea
+- StepCraft-style loop: map locations, travel, gathering, crafting, combat, skills.
+- Real-world steps are replaced by **time**. Travel and actions take X minutes.
+- Tactical RPG job/class system (original classes, carry-over skills, unlock tree).
+
+## Time system
+- Store `startTime` and `duration`; compute progress from `Date.now()`. Never use `setInterval` ticks (background tabs get throttled).
+- Works offline / with closed tabs.
+- Clock cheating is accepted (single-player). Provide an official **speed multiplier** (x1 / x2 / x10) as a setting or consumable: `progress = (now - startTime) * multiplier`.
+- Optional: Notifications API / service worker for arrival alerts.
+
+## Legal / IP rules
+- Game mechanics (job systems, tile tactics, turn order) are fine to draw on.
+- Do NOT use: named characters, trademarked creatures/names (Chocobo, Moogle, Cid, etc.), exact skill names, or any traced/ripped/recolored sprites.
+- Use generic or original names (e.g. "Recruit", not "Squire").
+- All art must be original or properly licensed (Kenney, OpenGameArt, itch.io, commissions). Keep license records in `art/LICENSES.md`.
+
+## Classes (initial 8)
+Knight, Archer, Monk, Thief, Black Mage, White Healer, Lancer, Alchemist. Later: Ninja, Samurai, Time Mage, Summoner, Bard, Geomancer, Oracle. See `data/classes.json`.
+Concept sheet: `art/concepts/classes-v1.png`.
+
+## Art direction
+Chunky pixel art, bold dark outlines, saturated palette, front-facing standing sprites (StepCraft-like feel, original designs).
+
+## Tech
+Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage saves.
+
+## Milestones
+1. Concept art for classes (done: v1 sheet)
+2. Scaffold: Vite + Phaser, map with locations
+3. Timestamp-based travel + speed multiplier + save/load
+4. Skills: gathering, crafting, inventory
+5. Tactical combat, job system and unlocks
+6. Final art, balancing, polish
+
+## Effort estimate
+Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.
