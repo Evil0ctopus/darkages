@@ -1,5 +1,6 @@
 import equipment from "../data/equipment.json";
 import recipes from "../data/recipes.json";
+import { baseId, statsOf, affixText } from "./loot.js";
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const itemName = (k) => cap(k.replace(/_/g, " "));
@@ -28,3 +29,12 @@ export function statText(k, defs = equipment) {
 }
 
 export const gearKind = (k, defs = equipment) => (defs[k] ? (defs[k].slot === "weapon" ? `${cap(defs[k].type)} weapon` : cap(defs[k].slot)) : "");
+
+// Stat line for a plain id or a rolled piece, including its affixes.
+export function gearText(ref, defs = equipment) {
+  const stats = statsOf(baseId(ref), defs);
+  const base = Object.keys(STAT_LABELS).filter((s) => stats[s]).map((s) => `${STAT_LABELS[s]} ${stats[s] > 0 ? "+" : ""}${stats[s]}`).join(", ");
+  const extra = affixText(ref);
+  return [base, extra].filter(Boolean).join(" · ");
+}
+export const refName = (ref) => itemName(baseId(ref));

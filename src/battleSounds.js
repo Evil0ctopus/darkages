@@ -24,7 +24,7 @@ export function battleSounds(prev, next) {
     const attacker = prev.units.find((u) => u.uid === prev.order[prev.turn]);
     const skill = attacker?.skills?.find((s) => used.includes(` uses ${s.name}: `));
     if (skill) out.push([skillSound(skill), 0]);
-    if (next.units.some((u) => u.hp < (hpOf(prev, u.uid) ?? 0))) out.push([/\((back|side) hit\)/.test(used) ? "crit" : "hit", 0.08]);
+    if (next.units.some((u) => u.hp < (hpOf(prev, u.uid) ?? 0))) out.push([/\((back hit|side hit|critical)\)/.test(used) ? "crit" : "hit", 0.08]);
     if (/stun/.test(used)) out.push(["stun", 0.2]);
     else if (/poison/.test(used)) out.push(["poison", 0.2]);
   } else if (newLog.some((l) => / suffers \d+ poison/.test(l) || /hurt by the ground/.test(l))) {

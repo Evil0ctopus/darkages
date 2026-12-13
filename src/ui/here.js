@@ -8,9 +8,10 @@ import { squadOf, memberLevel } from "../party.js";
 import { canCraft } from "../craft.js";
 import { formatDuration } from "../time.js";
 import { canBuy, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "../economy.js";
+import { sellValue } from "../loot.js";
 import { itemName, statText, gearKind } from "../items.js";
 import { ctx } from "./ctx.js";
-import { esc, owned, nameOf, gold, costChips, plain, reqChip, bar, itemIcon } from "./util.js";
+import { esc, owned, nameOf, gold, costChips, plain, reqChip, bar, itemIcon, gearLabel, gearText } from "./util.js";
 import { bossBadge, enemyCounts } from "./world.js";
 
 export function locationSubs() {
@@ -71,7 +72,9 @@ export function renderCraft() {
 export function renderMarket() {
   const { state } = ctx;
   const sellable = Object.entries(state.inventory ?? {}).filter(([k, n]) => n > 0 && eco.sell[k]);
-  const sellRows = sellable.length ? sellable.map(([k, n]) => `<div class="row"><div class="info"><b>${itemIcon(k)}${esc(itemName(k))}</b> <small>×${n}${statText(k) ? ` · ${esc(statText(k))}` : ""}</small></div>
+  const rolledRows = (state.gear ?? []).filter((g) => eco.sell[g.base]).map((g) => `<div class="row"><div class="info"><b>${gearLabel(g)}</b> <small>${esc(gearText(g))}</small></div>
+      <span class="price">${gold(sellValue(g, eco.sell[g.base]))}</span><button data-act="sell-gear" data-id="${g.uid}">Sell</button></div>`).join("");
+  const sellRows = sellable.length || rolledRows ? rolledRows + sellable.map(([k, n]) => `<div class="row"><div class="info"><b>${itemIcon(k)}${esc(itemName(k))}</b> <small>×${n}${statText(k) ? ` · ${esc(statText(k))}` : ""}</small></div>
       <span class="price">${gold(eco.sell[k])} ea</span>
       <button data-act="sell" data-id="${k}" data-qty="1">Sell 1</button>${n > 1 ? `<button data-act="sell" data-id="${k}" data-qty="all">All (${gold(n * eco.sell[k])})</button>` : ""}</div>`).join("")
     : `<p class="note">Nothing to sell yet. Gather or craft something first.</p>`;

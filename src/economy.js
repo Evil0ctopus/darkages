@@ -1,4 +1,5 @@
 import eco from "../data/economy.json";
+import { sellValue, baseId } from "./loot.js";
 
 export const goldOf = (state) => state.gold ?? 0;
 export const isShopHere = (state) => !state.travel && eco.shopLocations.includes(state.location);
@@ -38,4 +39,12 @@ export function buyTool(state, id, defs = eco) {
 // Best owned tool for the skill sets the duration multiplier (lower is faster).
 export function toolMultiplier(state, skill, defs = eco) {
   return Math.min(1, ...(state.tools ?? []).map((id) => (defs.tools[id]?.skill === skill ? defs.tools[id].speed : 1)));
+}
+
+// Rolled gear sells for its base price scaled by rarity.
+export function sellGear(state, uid, defs = eco) {
+  const piece = (state.gear ?? []).find((g) => g.uid === uid);
+  const price = piece && defs.sell[baseId(piece)];
+  if (!isShopHere(state) || !price) return state;
+  return { ...state, gold: goldOf(state) + sellValue(piece, price), gear: state.gear.filter((g) => g.uid !== uid) };
 }

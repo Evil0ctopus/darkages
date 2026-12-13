@@ -1,5 +1,7 @@
 import data from "../data/recipes.json";
+import equipment from "../data/equipment.json";
 import { skillLevel } from "./gather.js";
+import { addGear } from "./loot.js";
 
 const hasInputs = (inv, r) => Object.entries(r.inputs).every(([k, n]) => (inv?.[k] ?? 0) >= n);
 
@@ -24,19 +26,23 @@ export function stopCraft(state) {
   return { ...state, craft: null };
 }
 
-export function progressCraft(state, scaledMs, defs = data.recipes) {
+// Gear outputs are rolled into rolled pieces (state.gear); everything else stacks in the inventory.
+export function progressCraft(state, scaledMs, defs = data.recipes, rng = Math.random) {
   const c = state.craft;
   if (!c || !defs[c.id]) return state;
   const r = defs[c.id];
-  let { inventory = {}, skills = {} } = state;
+  let cur = { ...state, inventory: state.inventory ?? {}, skills: state.skills ?? {} };
   let elapsed = c.elapsed + scaledMs;
   while (elapsed >= r.durationMs) {
     elapsed -= r.durationMs;
-    inventory = { ...inventory };
-    for (const [k, n] of Object.entries(r.outputs)) inventory[k] = (inventory[k] ?? 0) + n;
-    skills = { ...skills, [r.skill]: (skills[r.skill] ?? 0) + r.xp };
-    if (!hasInputs(inventory, r)) return { ...state, inventory, skills, craft: null };
-    inventory = consume(inventory, r);
+    cur = { ...cur, inventory: { ...cur.inventory } };
+    for (const [k, n] of Object.entries(r.outputs)) {
+      if (equipment[k]) for (let i = 0; i < n; i++) cur = addGear(cur, k, rng).state;
+      else cur.inventory[k] = (cur.inventory[k] ?? 0) + n;
+    }
+    cur.skills = { ...cur.skills, [r.skill]: (cur.skills[r.skill] ?? 0) + r.xp };
+    if (!hasInputs(cur.inventory, r)) return { ...cur, craft: null };
+    cur.inventory = consume(cur.inventory, r);
   }
-  return { ...state, inventory, skills, craft: { ...c, elapsed } };
+  return { ...cur, craft: { ...c, elapsed } };
 }
