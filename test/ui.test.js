@@ -1,0 +1,67 @@
+import { describe, it, expect } from "vitest";
+import world from "../data/locations.json";
+import classes from "../data/classes.json";
+import equipment from "../data/equipment.json";
+import { newState } from "../src/save.js";
+import { ctx } from "../src/ui/ctx.js";
+import { renderMap, renderLocInfo } from "../src/ui/world.js";
+import { renderHere } from "../src/ui/here.js";
+import { renderParty } from "../src/ui/party.js";
+import { renderBag } from "../src/ui/bag.js";
+import { renderQuests } from "../src/ui/quests.js";
+
+const inventory = Object.fromEntries(["herb", "oak_log", "iron_ore", "iron_bar", "trout", "healing_potion", ...Object.keys(equipment)].map((k) => [k, 3]));
+const full = () => ({
+  ...newState(world.start),
+  gold: 500,
+  inventory,
+  party: classes.map((c) => ({ id: c.id, xp: 5000, jp: 500 })),
+  quests: { done: [] },
+});
+
+const clean = (html) => {
+  expect(html).toBeTypeOf("string");
+  expect(html.length).toBeGreaterThan(0);
+  expect(html).not.toMatch(/undefined|NaN|\[object/);
+};
+
+describe("view modules", () => {
+  it("renders the world map and every location's info", () => {
+    ctx.state = full();
+    ctx.ui = { tab: "world", sub: null, sel: world.start, member: null, recruiting: false };
+    ctx.busy = () => false;
+    clean(renderMap());
+    for (const id of Object.keys(world.locations)) {
+      ctx.ui.sel = id;
+      clean(renderLocInfo());
+    }
+  });
+
+  it("renders every location action tab", () => {
+    for (const id of Object.keys(world.locations)) {
+      ctx.state = { ...full(), location: id };
+      for (const sub of ["gather", "craft", "market", "battle"]) {
+        ctx.ui = { tab: "here", sub, sel: id, member: null, recruiting: false };
+        clean(renderHere());
+      }
+    }
+  });
+
+  it("renders the sheet for every job and the recruit list", () => {
+    ctx.state = full();
+    for (const c of classes) {
+      ctx.ui = { tab: "party", sub: null, sel: world.start, member: c.id, recruiting: false };
+      clean(renderParty());
+    }
+    ctx.ui.recruiting = true;
+    clean(renderParty());
+  });
+
+  it("renders bag and quests, including empty saves", () => {
+    for (const state of [full(), newState(world.start)]) {
+      ctx.state = state;
+      clean(renderBag());
+      clean(renderQuests());
+    }
+  });
+});

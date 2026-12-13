@@ -109,6 +109,36 @@
         { "label": "Chip some free", "text": "An easy bounty.", "items": { "silver_ore": 2 } },
         { "label": "Mark it and move on", "text": "Perhaps another day." }
       ]
+    },
+    "stranded_angler": {
+      "title": "The Stranded Angler",
+      "text": "An old angler sits beside a snapped rod, a bucket of fish at his feet. \"Take the catch if you'll share your bread,\" he says.",
+      "weight": 3,
+      "at": ["harbor", "gull", "skerry"],
+      "choices": [
+        { "label": "Share a meal (5g)", "cost": 5, "text": "He is delighted, and presses the whole bucket on you.", "items": { "salmon": 2, "trout": 2 } },
+        { "label": "Wish him luck", "text": "He nods and returns to his knots." }
+      ]
+    },
+    "fungus_ring": {
+      "title": "A Ring of Mushrooms",
+      "text": "Pale mushrooms grow in a perfect circle. The air smells sweet and faintly wrong.",
+      "weight": 2,
+      "at": ["forest", "marsh", "pine"],
+      "choices": [
+        { "label": "Harvest carefully", "chance": 0.6, "text": "You gather a basket of prime caps.", "items": { "mushroom": 3 }, "failText": "The spores make you dizzy and you drop your purse.", "failGold": -10 },
+        { "label": "Step around it", "text": "Some circles are better left whole." }
+      ]
+    },
+    "toll_of_bones": {
+      "title": "Toll of Bones",
+      "text": "A skeletal hand rises from the floor, palm up, as if waiting for payment.",
+      "weight": 2,
+      "at": ["crypt"],
+      "choices": [
+        { "label": "Drop in a coin (10g)", "cost": 10, "text": "The hand sinks away and leaves a pinch of bone dust.", "items": { "bone_dust": 3 } },
+        { "label": "Smash it", "chance": 0.5, "text": "The bones scatter and a few old coins roll free.", "gold": 30, "failText": "It grabs your wrist and takes its toll anyway.", "failGold": -25 }
+      ]
     }
   }
 }

@@ -1,11 +1,30 @@
-# darkages
+# Darkages
 
-Time-based pixel-art tactical RPG for the browser. See [PLAN.md](PLAN.md).
+Time-based pixel-art tactical RPG for the browser. Travel, gather, craft and fight tile-based battles while the clock runs, even with the tab closed.
 
-## Run
+**Play:** https://evil0ctopus.github.io/darkages/
 
+## Features
+- **Time, not steps:** trips, gathering and crafting use timestamps, so progress continues offline (credited for up to 12 h) with a "while you were away" summary. Speed x1 / x2 / x10.
+- **Tactical battles:** grid combat with speed-based turns, terrain height, facing, status effects and enemy AI types.
+- **24 jobs:** recruit, level and unlock jobs, learn skills with job points, borrow a secondary job's skills, unlock passives.
+- **Economy and crafting:** gathering skills, tool upgrades, forged gear, shops, rare drops.
+- **Quests, events, achievements and ascension** for long-term goals.
+- **Installable (PWA)** and playable offline after the first load. Saves live in `localStorage`; use Export / Import to back them up.
+
+Keyboard: keys `1`-`5` switch tabs.
+
+## Develop
 ```
 npm install
-npm run dev
-npm test
+npm run dev      # local dev server
+npm test         # vitest
+npm run build    # production build into dist/
 ```
+
+Source layout: `src/` game logic, `src/ui/` view modules (string renderers sharing state via `src/ui/ctx.js`), `data/` JSON content (locations, classes, enemies, quests, events, ...), `test/` vitest suites. Pushes to `main` run tests and deploy to GitHub Pages.
+
+See [PLAN.md](PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md) for the roadmap and design. Art provenance is in [art/LICENSES.md](art/LICENSES.md).
+
+## License
+MIT, see [LICENSE](LICENSE).

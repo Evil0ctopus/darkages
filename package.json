@@ -1,7 +1,7 @@
 {
   "name": "darkages",
   "version": "1.0.0",
-  "description": "Time-based pixel-art tactical RPG for the browser. See [PLAN.md](PLAN.md).",
+  "description": "Time-based pixel-art tactical RPG for the browser.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -13,7 +13,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "bugs": {
     "url": "https://github.com/Evil0ctopus/darkages/issues"
