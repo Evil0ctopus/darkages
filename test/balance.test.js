@@ -18,6 +18,12 @@ describe("progression gates", () => {
     expect(wins("keep_gate", 4, "iron")).toBe(true);
   });
 
+  it("the Crypt Lord's Court punishes an underprepared party", () => {
+    expect(wins("crypt_lord", 3, "none")).toBe(false);
+    expect(wins("crypt_lord", 4, "none")).toBe(false);
+    expect(wins("crypt_lord", 5, "iron")).toBe(true);
+  });
+
   it("the Ember Drake is a late boss", () => {
     expect(wins("drake_roost", 2, "iron")).toBe(false);
     expect(wins("drake_roost", 6, "copper")).toBe(false);

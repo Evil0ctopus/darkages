@@ -334,7 +334,8 @@
    "skeleton",
    "skeleton",
    "skeleton",
-   "wraith"
+   "wraith",
+   "bat"
   ],
   "walls": [
    [
@@ -350,7 +351,7 @@
     2
    ]
   ],
-  "xp": 210,
+  "xp": 250,
   "drops": {
    "bone_dust": 2
   },
@@ -363,6 +364,7 @@
    "skeleton",
    "wraith",
    "wraith",
+   "golem",
    "golem"
   ],
   "walls": [
@@ -383,7 +385,7 @@
     3
    ]
   ],
-  "xp": 300,
+  "xp": 380,
   "drops": {
    "bone_dust": 2,
    "ectoplasm": 2
