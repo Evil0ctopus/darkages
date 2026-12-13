@@ -6,6 +6,7 @@ import { memberStats } from "../battle.js";
 import { isDone, questDefs } from "../quests.js";
 import { itemName, statText } from "../items.js";
 import { ctx } from "./ctx.js";
+import { setBonuses, bonusText, SET_DEFS } from "../sets.js";
 import { esc, sprite, clsOf, owned, nameOf, costChips, bar, itemIcon, gearLabel, gearText } from "./util.js";
 
 export const STAT_ROWS = [["hp", "HP"], ["atk", "ATK"], ["def", "DEF"], ["move", "MOVE"], ["spd", "SPD"]];
@@ -17,6 +18,14 @@ export function skillLine(k) {
   if (k.magic) bits.push("magic");
   if (k.status) bits.push(`${k.status.kind.replace("_", " ")} ${k.status.turns}t`);
   return bits.join(" · ");
+}
+
+function setRows(m) {
+  const rows = setBonuses(m).active.map((a) => {
+    const tiers = Object.keys(SET_DEFS[a.id].bonuses).map((n) => `<small class="${a.tiers.includes(Number(n)) ? "plus" : "note"}">(${n}) ${esc(bonusText(SET_DEFS[a.id].bonuses[n]))}</small>`).join(" ");
+    return `<div class="row"><div class="info"><b>${esc(a.name)}</b> <small>${a.count}/${a.total} pieces</small><div>${tiers}</div></div></div>`;
+  }).join("");
+  return rows ? `<h3>Set bonuses</h3>${rows}` : "";
 }
 
 export function renderMember(m) {
@@ -84,7 +93,7 @@ export function renderMember(m) {
       <div class="group"><h3>Stats</h3><table class="stats"><tr><th></th><th>Base</th><th>Gear</th><th>Perks</th><th>Total</th></tr>${statRows}</table>
         <h3>Second job</h3><select data-change="secondary">${secOpts}</select>
         <small class="note">${lent.length ? `Lends: ${esc(lent.map((k) => k.name).join(", "))}` : "Borrow skills from a job that has reached level 2."}</small></div>
-      <div class="group"><h3>Equipment</h3>${slots}</div>
+      <div class="group"><h3>Equipment</h3>${slots}${setRows(m)}</div>
     </div>
     <div class="group"><h3>Skills</h3>${skills}</div>
     <div class="group"><h3>Passive skills</h3><small class="note">Permanent bonuses unlocked with JP. They apply whatever the job is doing.</small>${passives}</div>`;

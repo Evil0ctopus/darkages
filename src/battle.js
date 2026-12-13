@@ -204,8 +204,19 @@ export function act(b, skillIndex, targetUid, rng = Math.random) {
       const flank = flankOf(nu, nt);
       const crit = nu.fx?.crit && rng() * 100 < nu.fx.crit;
       if (crit) value = Math.round(value * 1.5);
+      const execute = nu.fx?.execute && nt.hp / nt.maxHp < 0.3;
+      if (execute) value = Math.round(value * 1.5);
+      if (nt.fx?.bulwark) value = Math.max(1, Math.round(value * 0.85));
       nt.hp = Math.max(0, nt.hp - value);
-      notes.push(`-${value} HP${flank === "front" ? "" : ` (${flank} hit)`}${crit ? " (critical)" : ""}${nt.hp ? "" : " (defeated)"}`);
+      notes.push(`-${value} HP${flank === "front" ? "" : ` (${flank} hit)`}${crit ? " (critical)" : ""}${execute ? " (execute)" : ""}${nt.hp ? "" : " (defeated)"}`);
+      if (nu.fx?.tempest) {
+        const splash = Math.max(1, Math.round(value / 2));
+        for (const o of n.units) {
+          if (!alive(o) || o.side !== nt.side || o.uid === nt.uid || dist(o, nt) > 1 || hits.some((h) => h.uid === o.uid)) continue;
+          o.hp = Math.max(0, o.hp - splash);
+          notes.push(`${o.name} takes ${splash} splash${o.hp ? "" : " (defeated)"}`);
+        }
+      }
       const drain = nu.fx?.lifesteal ? Math.min(Math.max(1, Math.round((value * nu.fx.lifesteal) / 100)), nu.maxHp - nu.hp) : 0;
       if (drain > 0) {
         nu.hp += drain;
@@ -217,6 +228,7 @@ export function act(b, skillIndex, targetUid, rng = Math.random) {
         notes.push(`${nt.name}'s thorns hit for ${reflect}${nu.hp ? "" : " (defeated)"}`);
       }
       if (nu.fx?.venom && alive(nt)) addStatus(nt, { kind: "poison", turns: 3, amount: nu.fx.venom });
+      if (nu.fx?.rend && alive(nt)) addStatus(nt, { kind: "def_down", turns: 2, amount: 2 });
       const back = alive(nt) && skill.range <= 1 && nt.perk?.counter ? Math.max(1, Math.round((value * nt.perk.counter) / 100)) : 0;
       if (back) {
         nu.hp = Math.max(0, nu.hp - back);
@@ -252,6 +264,11 @@ function startTurn(n) {
       u.hp += g;
       if (g) n.log.push(`${u.name} regenerates ${g} HP`);
     }
+  }
+  if (u.fx?.ward && alive(u) && u.hp < u.maxHp) {
+    const g = Math.min(Math.max(1, Math.round(u.maxHp * 0.06)), u.maxHp - u.hp);
+    u.hp += g;
+    n.log.push(`${u.name}'s ward restores ${g} HP`);
   }
   if (u.perk?.regen && alive(u) && u.hp < u.maxHp) {
     const g = Math.min(Math.max(1, Math.round((u.maxHp * u.perk.regen) / 100)), u.maxHp - u.hp);

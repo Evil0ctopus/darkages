@@ -1,0 +1,22 @@
+{
+  "silver_guard": {
+    "name": "Silver Guard",
+    "pieces": ["silver_sword", "silver_mail", "silver_ring"],
+    "bonuses": { "2": { "atk": 2, "def": 2 }, "3": { "hp": 15, "fx": { "thorns": 15 } } }
+  },
+  "mithril_regalia": {
+    "name": "Mithril Regalia",
+    "pieces": ["mithril_sword", "mithril_knuckles", "mithril_dagger", "mithril_bow", "mithril_staff", "mithril_spear", "mithril_mail", "mithril_ring"],
+    "bonuses": { "2": { "atk": 2, "hp": 8 }, "3": { "def": 3, "fx": { "crit": 10 } } }
+  },
+  "drake_set": {
+    "name": "Drake Panoply",
+    "pieces": ["dragonbone_blade", "dragonbone_mail", "dragon_fang"],
+    "bonuses": { "2": { "atk": 4, "def": 2 }, "3": { "hp": 30, "fx": { "lifesteal": 12 } } }
+  },
+  "starforged": {
+    "name": "Starforged Raiment",
+    "pieces": ["starforged_blade", "starforged_plate", "star_pendant"],
+    "bonuses": { "2": { "atk": 6, "spd": 2 }, "3": { "def": 6, "hp": 40, "fx": { "crit": 15, "venom": 3 } } }
+  }
+}

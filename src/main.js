@@ -4,6 +4,7 @@ import recipeData from "../data/recipes.json";
 import { startActivity, stopActivity } from "./gather.js";
 import { STARTERS, chooseHero, MAX_NAME, toggleSquad, battleParty, renameMember, recruit, learnSkill, learnPassive } from "./party.js";
 import { equip, unequip, setSecondary } from "./equip.js";
+import { enchant, reroll } from "./mystic.js";
 import { startCraft, stopCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { applyRewards } from "./battle.js";
@@ -150,6 +151,8 @@ const actions = {
     state = stopCraft(stopActivity(advance(state)));
     battleUi.start(battleParty(state), d.id);
   },
+  enchant: sub((s, d) => enchant(s, d.id, d.key)),
+  reroll: sub((s, d) => reroll(s, d.id, d.key)),
   "rift-enter": sub((s) => enterRift(s)),
   "rift-leave": sub((s) => leaveRift(s)),
   "rift-descend": () => {
@@ -177,7 +180,7 @@ const actions = {
 };
 
 // Interface sounds by action; anything not listed gets a plain click.
-const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", claim: "quest", recruit: "levelup", ascend: "levelup" };
+const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", enchant: "craft", reroll: "craft", claim: "quest", recruit: "levelup", ascend: "levelup" };
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]");

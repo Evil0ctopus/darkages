@@ -1,6 +1,7 @@
 import equipment from "../data/equipment.json";
 import classes from "../data/classes.json";
 import { memberLevel, knownSkills } from "./party.js";
+import { setBonuses } from "./sets.js";
 import { baseId, statsOf, effectsOf, findGear } from "./loot.js";
 
 export const SLOTS = ["weapon", "armor", "accessory"];
@@ -18,13 +19,16 @@ export function gearBonus(member, defs = equipment) {
     const e = statsOf(item, defs);
     for (const k of Object.keys(total)) total[k] += e[k];
   }
+  const set = setBonuses(member).stats;
+  for (const k of Object.keys(total)) total[k] += set[k];
   return total;
 }
 
-// Battle effects (crit, lifesteal, thorns, venom) summed over equipped rolled gear.
+// Battle effects (crit, lifesteal, thorns, venom, legendary powers) summed over equipped rolled gear and set bonuses.
 export function gearEffects(member) {
   const total = {};
   for (const item of Object.values(member.equip ?? {})) for (const [k, v] of Object.entries(effectsOf(item))) total[k] = (total[k] ?? 0) + v;
+  for (const [k, v] of Object.entries(setBonuses(member).fx)) total[k] = (total[k] ?? 0) + v;
   return total;
 }
 

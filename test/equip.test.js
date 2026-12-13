@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { equip, unequip, setSecondary, gearBonus, gearEffects, fitsJob } from "../src/equip.js";
-import { rollRarity, rollGear, AFFIXES } from "../src/loot.js";
+import { rollRarity, rollGear, AFFIXES, POWERS, effectsOf } from "../src/loot.js";
+import equipment from "../data/equipment.json";
+import { setBonuses } from "../src/sets.js";
+import { enchant, reroll, enchantCost, findPiece } from "../src/mystic.js";
 import { sellGear } from "../src/economy.js";
 import { createBattle, act, getUnit } from "../src/battle.js";
 
@@ -115,5 +118,52 @@ describe("rolled gear", () => {
     expect(nf.statuses.some((x) => x.kind === "poison")).toBe(true);
     expect(getUnit(n, "p:knight").hp).toBeGreaterThan(1);
     expect(n.log.at(-1)).toContain("thorns");
+  });
+});
+
+describe("sets, powers and the Mystic", () => {
+  it("applies 2 and 3 piece set bonuses to stats and battle effects", () => {
+    const worn = (...ids) => ({ id: "knight", xp: 0, equip: Object.fromEntries(ids.map((id) => [equipment[id].slot, id])) });
+    const two = setBonuses(worn("dragonbone_blade", "dragonbone_mail"));
+    expect(two.stats).toMatchObject({ atk: 4, def: 2, hp: 0 });
+    const three = worn("dragonbone_blade", "dragonbone_mail", "dragon_fang");
+    expect(setBonuses(three).stats.hp).toBe(30);
+    expect(gearEffects(three).lifesteal).toBe(12);
+    expect(gearBonus(three).atk).toBe(equipment.dragonbone_blade.atk + equipment.dragon_fang.atk + 4);
+    expect(setBonuses(worn("dragonbone_blade", "iron_mail")).active).toHaveLength(1);
+  });
+
+  it("only legendary pieces roll a power, matching their slot", () => {
+    const rngFor = (rarityRoll) => { let i = 0; return () => (i++ === 0 ? rarityRoll : 0); };
+    expect(rollGear("iron_sword", "g1", rngFor(0)).power).toBeUndefined();
+    const leg = rollGear("iron_sword", "g2", rngFor(0.999));
+    expect(leg.rarity).toBe("legendary");
+    expect(POWERS[leg.power].slots).toContain("weapon");
+    expect(effectsOf(leg)[leg.power]).toBe(1);
+  });
+
+  const shop = { location: "keep", gold: 5000, inventory: { mithril_bar: 20, star_shard: 10, drake_scale: 5 }, party: [{ id: "knight", xp: 0 }],
+    gear: [{ uid: "g1", base: "iron_sword", rarity: "rare", affixes: { atk: 4, crit: 10 } }] };
+
+  it("enchants a bagged or worn piece up to the limit and charges the cost", () => {
+    let s = enchant(shop, "g1", "atk");
+    expect(s.gear[0]).toMatchObject({ ench: 1, affixes: { atk: 5, crit: 10 } });
+    expect(s.gold).toBe(5000 - enchantCost(shop.gear[0]).gold);
+    s = equip(s, "knight", "g1");
+    s = enchant(enchant(s, "g1", "crit"), "g1", "crit");
+    expect(findPiece(s, "g1").inst.ench).toBe(3);
+    expect(s.party[0].equip.weapon.ench).toBe(3);
+    expect(enchant(s, "g1", "atk")).toBe(s);
+    expect(enchant({ ...shop, location: "village" }, "g1", "atk")).not.toHaveProperty("gear.0.ench");
+  });
+
+  it("rerolls one affix into a different valid one", () => {
+    const s = reroll(shop, "g1", "crit", () => 0.5);
+    const keys = Object.keys(s.gear[0].affixes);
+    expect(keys).toContain("atk");
+    expect(keys).not.toContain("crit");
+    expect(keys).toHaveLength(2);
+    expect(s.inventory.star_shard).toBe(9);
+    expect(reroll({ ...shop, gold: 0 }, "g1", "crit")).toEqual({ ...shop, gold: 0 });
   });
 });

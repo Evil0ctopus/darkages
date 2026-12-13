@@ -6,10 +6,11 @@ import eco from "../../data/economy.json";
 import { canDo, skillLevel } from "../gather.js";
 import { squadOf, memberLevel } from "../party.js";
 import { canCraft } from "../craft.js";
+import { allPieces, pieceAffixes, enchantCost, rerollCost, canEnchant, canReroll, MAX_ENCHANT } from "../mystic.js";
 import { keysOf, riftFloor, riftBest, riftEncounter, canEnterRift, canDescend, roundLimit, floorScale } from "../rift.js";
 import { formatDuration } from "../time.js";
 import { canBuy, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "../economy.js";
-import { sellValue } from "../loot.js";
+import { sellValue, RARITIES } from "../loot.js";
 import { itemName, statText, gearKind } from "../items.js";
 import { ctx } from "./ctx.js";
 import { esc, owned, nameOf, gold, costChips, plain, reqChip, bar, itemIcon, gearLabel, gearText } from "./util.js";
@@ -22,6 +23,7 @@ export function locationSubs() {
     (loc.activities ?? []).length && ["gather", "⛏ Gather"],
     (loc.crafting ?? []).length && ["craft", "🔨 Craft"],
     isShopHere(state) && ["market", "🛒 Market"],
+    isShopHere(state) && ["mystic", "🔮 Mystic"],
     (loc.encounters ?? []).length && ["battle", "⚔ Battle"],
   ].filter(Boolean);
 }
@@ -91,6 +93,23 @@ export function renderMarket() {
     <div><div class="group"><h3>Buy <small>supplies</small></h3>${buyRows}</div><div class="group"><h3>Tools <small>work faster</small></h3>${toolRows}</div></div></div>`;
 }
 
+export function renderMystic() {
+  const { state } = ctx;
+  const pieces = allPieces(state);
+  const cost = (c) => `${gold(c.gold)} ${costChips(c.items)}`;
+  const rows = pieces.map(({ inst, worn }) => {
+    const owner = worn ? state.party.find((m) => m.id === worn) : null;
+    const ench = inst.ench ?? 0;
+    const affixes = pieceAffixes(inst).map((a) => `<div class="row"><div class="info"><b>+${a.value}${a.unit} ${esc(a.label)}</b></div>
+      <button data-act="enchant" data-id="${inst.uid}" data-key="${a.key}" ${canEnchant(state, inst.uid, a.key) ? "" : "disabled"}>Enchant</button>
+      <button data-act="reroll" data-id="${inst.uid}" data-key="${a.key}" ${canReroll(state, inst.uid, a.key) ? "" : "disabled"}>Reroll</button></div>`).join("");
+    return `<div class="group"><h3>${gearLabel(inst)} <small>${esc(RARITIES[inst.rarity].label)} · enchanted ${ench}/${MAX_ENCHANT}${owner ? ` · worn by ${esc(nameOf(owner))}` : ""}</small></h3>
+      ${inst.power ? `<small class="note">${esc(gearText(inst).split(", ").pop())}</small>` : ""}${affixes}
+      <small class="note">Enchant: ${ench < MAX_ENCHANT ? cost(enchantCost(inst)) : "maxed"} · Reroll: ${cost(rerollCost(inst))}</small></div>`;
+  }).join("");
+  return `<p class="note">The Mystic raises an affix by about a quarter (up to ${MAX_ENCHANT} times per piece) or swaps it for a new one. Worn gear works too.</p>${rows || `<p class="note">No gear with affixes yet. Craft magic, rare or legendary pieces.</p>`}`;
+}
+
 export function renderRift() {
   const { state } = ctx;
   const floor = riftFloor(state);
@@ -130,6 +149,6 @@ export function renderHere() {
   const subs = locationSubs();
   if (!subs.some(([id]) => id === ui.sub)) ui.sub = subs[0]?.[0] ?? null;
   const nav = subs.map(([id, label]) => `<button class="subtab ${id === ui.sub ? "on" : ""}" data-act="sub" data-sub="${id}">${label}</button>`).join("");
-  const body = { gather: renderGather, craft: renderCraft, market: renderMarket, battle: renderBattleList }[ui.sub]?.() ?? "";
+  const body = { gather: renderGather, craft: renderCraft, market: renderMarket, mystic: renderMystic, battle: renderBattleList }[ui.sub]?.() ?? "";
   return `<div class="loc-title"><h2>${esc(world.locations[state.location].name)}</h2><span class="note">${esc(world.locations[state.location].desc ?? "")}</span></div><div class="subnav">${nav}</div>${body}`;
 }
