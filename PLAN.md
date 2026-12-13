@@ -41,5 +41,8 @@ Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage save
 5d. Done: 4 more classes (Paladin, Ninja, Berserker, Sage; unlock at Lv 4 of their base class), per-biome battle terrain tiles (6 biomes), painted world map
 (remaining: replace AI-generated art with artist or licensed art if desired, hand-drawn walk/attack frames, more jobs/skills such as buffs, story/quests)
 
+## Direction
+See [docs/DESIGN.md](docs/DESIGN.md) for the vision (StepCraft look + loop with time instead of steps, merged with a tactics-style job system), current-state audit, gaps and the ordered roadmap (skill system v2 is next).
+
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.

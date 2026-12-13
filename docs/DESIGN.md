@@ -1,0 +1,58 @@
+# Darkages – Design & Reference Guide
+
+Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipeline in [art/README.md](../art/README.md).
+
+## Vision
+**StepCraft's RPG loop + a tactics job system, driven by time instead of steps.**
+- From StepCraft (Android): world map of towns/areas, travel between them, idle gathering skills (woodcutting, mining, fishing, foraging), crafting (smithing, cooking, alchemy), inventory, skill levels, and its chunky colorful pixel-art look. Steps are replaced by **real time**: travel and actions take minutes and keep progressing while the tab is closed.
+- From Final Fantasy Tactics (mechanics/feel only): recruitable characters with **jobs/classes**, tile-grid battles with speed-based turn order, move + act, job unlock tree (reach level X in a base job), secondary jobs lending skills, equipment.
+- **Merged loop:** gather/craft with idle timers -> forge gear and brew items -> recruit & level jobs -> travel to harder areas -> tactical battles -> loot feeds crafting.
+
+## Pillars
+1. **Time is the currency.** Timestamps (`startTime` + `duration`), never `setInterval` ticks. Speed multiplier x1/x2/x10 is official.
+2. **Crafting matters in combat.** Class recruit costs, gear and potions come from gathered materials; battles drop materials.
+3. **Jobs are the progression spine.** Unlocks, secondary jobs and (later) skill learning.
+4. **Short sessions, deep planning.** Check in, queue actions/travel, run a tactical fight, leave.
+5. **Original IP only.** Mechanics are fair game; no named characters, creatures, skill names or traced/recolored art. ("Recruit", not "Squire".)
+
+## Art style guide (reference: `art/sprites/*.png`, `art/concepts/*.png`)
+- Chunky pixel art, bold dark outlines, saturated palette, readable silhouettes, front-facing standing poses plus back view for battle.
+- Class sprites: one dominant color/identity per job (Knight blue+gold armor, Archer green hood, Monk orange gi, Thief purple hood, Black Mage purple wizard hat, White Healer white+gold, Lancer silver+blue plume, Alchemist goggles+potions). New jobs must be distinguishable by silhouette and palette at 64px.
+- Enemies: transparent background, one clear creature per cell. Tiles: 128px, 3 per biome (floor A, floor B, obstacle); biomes: grass, forest, marsh, ruins, keep, crypt.
+- Pipeline: generate sheet -> `art/sprites/*-vN.png` -> slice with `tools/*.py` -> `public/`. Sheet layouts are in `art/README.md`. All art is AI-generated drafts; keep `art/LICENSES.md`-style records for anything licensed.
+
+## Current state (what exists)
+- **Stack:** Vite + plain DOM/JS, vitest, JSON-driven data (`data/`), localStorage saves. Modules in `src/`: `time`, `gather`, `craft`, `equip`, `party`, `battle`, `battleUi`, `save`, `main`.
+- **World (6 locations):** Port Haven, Whisperwood, Sunken Ruins, Ashen Keep, Gloomfen (marsh), Hollow Crypt; timed routes, painted map.
+- **Skills (7):** woodcutting, mining, fishing, foraging, smithing, cooking, alchemy; tiered activities with level reqs.
+- **Jobs (12):** Knight, Archer, Monk, Thief, Black Mage, White Healer (start); Lancer (Knight 3), Alchemist (White Healer 3); Paladin (Knight 4), Ninja (Thief 4), Berserker (Monk 4), Sage (Black Mage 4). Each has 1-2 skills.
+- **Combat:** 8x6 grid, speed turn order, move + skill, enemy and healer AI, walls per encounter, XP/loot, battle save/resume, animations (idle bob, lunge, walk, hit flash, damage numbers, death fade).
+- **Enemies (9) / encounters (10):** slime, wolf, bandit, bandit archer, golem, bat, skeleton, wraith, drake (Ember Drake boss).
+- **Gear:** weapon + armor slots, 6 items (copper/iron/bone/spirit). Secondary job lends donor skills at Lv2.
+
+## Gaps vs. the vision (what to build)
+| Gap | Why it matters |
+|---|---|
+| Only 1-2 skills per job, all damage/heal | FFT-style jobs need skill variety: buffs/debuffs, status, AoE, reactions |
+| Skills are fixed, not learned | Job points / learn-by-use makes jobs and secondary jobs meaningful |
+| Few gear slots/items | Need accessory slot, per-job weapon types, more tiers |
+| No terrain height/facing/line of sight | Core tactics depth (optional, later) |
+| No story/quests/goals | Direction for the idle loop |
+| Little StepCraft-style progression | Gathering tiers per location, shops/market, daily-style tasks, offline summary |
+| Only 4 gathering activity types per area | More resources, rare finds, tools affecting speed |
+| Art is AI drafts, no walk/attack frames | Polish phase |
+| Class selection limited to recruit | Roster management, party size, names, class change |
+
+## Roadmap (ordered; each step is shippable with tests)
+1. **Skill system v2:** status effects (buff/debuff/poison/stun), AoE and self skills, new skill type handling in `battle.js` + AI; add 2-4 skills per job in `data/classes.json`.
+2. **Job points & skill learning:** earn JP in battle, learn skills per job, equip primary + secondary skill set.
+3. **Equipment depth:** accessory slot, more tiers/recipes (steel, bone, spirit), job weapon restrictions.
+4. **StepCraft economy:** tool upgrades (faster gathering), rare drops, shop/sell, offline "while you were away" summary, more activities per area.
+5. **Quests & story:** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
+6. **Tactics depth:** terrain height, facing/back attacks, status zones, more enemy AI types.
+7. **More jobs:** Samurai, Time Mage, Summoner, Bard, Geomancer, Oracle (original names/skills).
+8. **Art & polish:** replace/clean AI art, walk/attack frames, audio, balancing pass, notifications for arrivals.
+
+## Conventions
+- Content is data-first (JSON in `data/`); logic in `src/`; add tests in `test/` (`data.test.js` guards integrity).
+- Run `npm test` before every commit; keep PLAN.md milestones in sync.
