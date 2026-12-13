@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canRecruit, recruit, isUnlocked, learnSkill, canLearn, knownSkills } from "../src/party.js";
+import { squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, isUnlocked, learnSkill, canLearn, knownSkills } from "../src/party.js";
 import { createBattle } from "../src/battle.js";
 import { setSecondary } from "../src/equip.js";
 import classes from "../data/classes.json";
@@ -37,5 +37,37 @@ describe("party", () => {
     const s = { party: [{ id: "knight", xp: 0 }, { id: "archer", xp: 0, learned: ["Poison Arrow"] }] };
     const k = createBattle(setSecondary({ ...s, party: [{ ...s.party[0] }, { ...s.party[1], xp: 200 }] }, "knight", "archer").party, "slime_swarm").units[0];
     expect(k.skills.map((x) => x.name)).toEqual(["Slash", "Aimed Shot", "Poison Arrow"]);
+  });
+
+  describe("roster", () => {
+    const six = { party: ["knight", "archer", "monk", "thief", "lancer", "alchemist"].map((id) => ({ id, xp: 0 })) };
+
+    it("fights with the first four recruits until a squad is chosen, and keeps at least one", () => {
+      expect(squadOf(six)).toEqual(["knight", "archer", "monk", "thief"]);
+      expect(toggleSquad(six, "lancer")).toBe(six); // full
+      let s = toggleSquad(six, "thief");
+      s = toggleSquad(s, "lancer");
+      expect(squadOf(s)).toEqual(["knight", "archer", "monk", "lancer"]);
+      const solo = { party: [{ id: "knight", xp: 0 }], squad: ["knight"] };
+      expect(toggleSquad(solo, "knight")).toBe(solo);
+    });
+
+    it("puts the squad first in battle and lets benched members still lend skills", () => {
+      const s = toggleSquad(toggleSquad(six, "thief"), "lancer");
+      const party = battleParty(s);
+      expect(party.map((m) => m.id).slice(0, 4)).toEqual(["knight", "archer", "monk", "lancer"]);
+      expect(party).toHaveLength(6);
+      const b = createBattle(party, "slime_swarm");
+      expect(b.units.filter((u) => u.side === "party").map((u) => u.id)).toEqual(["knight", "archer", "monk", "lancer"]);
+    });
+
+    it("recruits into a free squad slot and renames safely", () => {
+      const s = recruit({ ...base, squad: ["knight"], party: [{ id: "knight", xp: 0 }] }, "thief");
+      expect(s.squad).toEqual(["knight", "thief"]);
+      const named = renameMember(s, "thief", '  <b>"Sly" Fox the Great Indeed ');
+      expect(named.party[1].name).toBe("bSly Fox the Gre");
+      expect(createBattle(battleParty(named), "slime_swarm").units.find((u) => u.id === "thief").name).toBe("bSly Fox the Gre");
+      expect(renameMember(named, "thief", "  ").party[1].name).toBeUndefined();
+    });
   });
 });

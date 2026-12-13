@@ -116,3 +116,6 @@ section { margin-top: 1rem; }
 #battle .cell.zone-flame::after { background: radial-gradient(#ff6a1a77, transparent 70%); }
 #battle .cell.zone-spring::after { background: radial-gradient(#4ccfff66, transparent 70%); }
 #battle .face { position: absolute; right: 2px; top: 0; font: bold 10px monospace; color: #fff; text-shadow: 0 0 2px #000; pointer-events: none; }
+.card .roster { margin-top: 6px; }
+.card .nick { width: 90%; font: inherit; box-sizing: border-box; margin-bottom: 4px; text-align: center; }
+.card.benched img { opacity: 0.6; }

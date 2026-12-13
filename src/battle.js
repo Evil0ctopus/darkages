@@ -1,13 +1,13 @@
 import classes from "../data/classes.json";
 import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
-import { memberLevel, knownSkills } from "./party.js";
+import { memberLevel, knownSkills, MAX_PARTY } from "./party.js";
 import { recordWin } from "./quests.js";
 import { gearBonus, secondarySkills } from "./equip.js";
 
 export const W = 8;
 export const H = 6;
-export const MAX_PARTY = 4;
+export { MAX_PARTY };
 
 const PARTY_SPAWNS = [[0, 1], [0, 3], [1, 2], [1, 4]];
 const ENEMY_SPAWNS = [[7, 1], [7, 3], [6, 2], [6, 4], [7, 2], [7, 4]];
@@ -71,7 +71,7 @@ function partyUnit(member, [x, y], defs, party) {
   const own = knownSkills(member, defs.classes);
   const known = new Set(own.map((k) => k.name));
   const skills = [...own, ...secondarySkills(member, party, defs.classes).filter((k) => !known.has(k.name))];
-  return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: cls.name, level: lv, x, y, hp, maxHp: hp, statuses: [], facing: [...DEFAULT_FACING.party], ai: "brute",
+  return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: member.name ?? cls.name, level: lv, x, y, hp, maxHp: hp, statuses: [], facing: [...DEFAULT_FACING.party], ai: "brute",
     atk: scale(s.atk, 0.1, lv) + gear.atk, def: scale(s.def, 0.08, lv) + gear.def, move: s.move + gear.move, spd: s.spd + gear.spd, skills };
 }
 

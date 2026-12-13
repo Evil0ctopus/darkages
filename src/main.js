@@ -3,12 +3,12 @@ import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
 import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
 import classData from "../data/classes.json";
-import { canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate } from "./party.js";
+import { MAX_PARTY, MAX_NAME, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate } from "./party.js";
 import equipData from "../data/equipment.json";
 import { SLOTS, fitsJob, equip, unequip, setSecondary, canSetSecondary } from "./equip.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
-import { applyRewards, MAX_PARTY } from "./battle.js";
+import { applyRewards } from "./battle.js";
 import { createBattleUi } from "./battleUi.js";
 import encounterData from "../data/encounters.json";
 import { summarizeAway } from "./away.js";
@@ -145,14 +145,14 @@ function renderActivities() {
 
 function renderEncounters() {
   const ids = state.travel || battleUi.isActive() ? [] : world.locations[state.location].encounters ?? [];
-  const squad = (state.party ?? []).slice(0, MAX_PARTY);
+  const squad = squadOf(state);
   syncButtons(encountersEl, busyKey(), ids.map((id) => ({
     text: squad.length ? `Fight: ${encounterData[id].name} (${encounterData[id].enemies.length} foes)` : `${encounterData[id].name} (recruit a party first)`,
     disabled: !squad.length,
     active: false,
     onClick: () => {
       state = stopCraft(stopActivity(advance(state)));
-      battleUi.start(state.party, id);
+      battleUi.start(battleParty(state), id);
       renderMap();
       refreshButtons();
     },
@@ -238,8 +238,19 @@ const partyCards = classData.map((cls) => {
   card.className = "card";
   card.innerHTML = `<img alt="${cls.name}" src="/sprites/${cls.id}_front.png" />
     <div class="name">${cls.name}</div><div class="meta">${cls.role} - ${cls.weapon}</div>
-    <div class="cost">Cost: ${costText(cls.cost)}</div><button></button><div class="gear" hidden></div><div class="learn" hidden></div>`;
+    <div class="cost">Cost: ${costText(cls.cost)}</div><button></button><div class="roster" hidden><input class="nick" maxlength="${MAX_NAME}" placeholder="${cls.name}" aria-label="Name" /><button class="squad"></button></div><div class="gear" hidden></div><div class="learn" hidden></div>`;
   const gearEl = card.querySelector(".gear");
+  const rosterEl = card.querySelector(".roster");
+  const nickEl = rosterEl.querySelector(".nick");
+  const squadBtn = rosterEl.querySelector(".squad");
+  nickEl.onchange = () => {
+    state = renameMember(state, cls.id, nickEl.value);
+    nickEl.value = (state.party.find((m) => m.id === cls.id)?.name) ?? "";
+  };
+  squadBtn.onclick = () => {
+    state = toggleSquad(state, cls.id);
+    refreshButtons();
+  };
   const learnEl = card.querySelector(".learn");
   const learnBtns = cls.skills.filter((k) => !isInnate(k)).map((k) => {
     const b = document.createElement("button");
@@ -274,7 +285,7 @@ const partyCards = classData.map((cls) => {
     refreshButtons();
   };
   partyEl.append(card);
-  return { cls, card, button, gearEl, selects, learnEl, learnBtns, jpEl };
+  return { cls, card, button, gearEl, selects, learnEl, learnBtns, jpEl, rosterEl, nickEl, squadBtn };
 });
 
 function syncGear(member, selects) {
@@ -303,9 +314,21 @@ function setOptions(entry, opts, value, disabled) {
 }
 
 function renderParty() {
-  for (const { cls, card, button, gearEl, selects, learnEl, learnBtns, jpEl } of partyCards) {
+  const squad = squadOf(state);
+  for (const { cls, card, button, gearEl, selects, learnEl, learnBtns, jpEl, rosterEl, nickEl, squadBtn } of partyCards) {
     const member = (state.party ?? []).find((m) => m.id === cls.id);
     gearEl.hidden = !member;
+    rosterEl.hidden = !member;
+    if (member) {
+      const inSquad = squad.includes(cls.id);
+      const label = inSquad ? "In squad (click to bench)" : "Benched (click to add)";
+      if (squadBtn.textContent !== label) squadBtn.textContent = label;
+      const lock = battleUi.isActive() || (inSquad && squad.length === 1) || (!inSquad && squad.length >= MAX_PARTY);
+      if (squadBtn.disabled !== lock) squadBtn.disabled = lock;
+      if (nickEl.disabled !== battleUi.isActive()) nickEl.disabled = battleUi.isActive();
+      if (document.activeElement !== nickEl && nickEl.value !== (member.name ?? "")) nickEl.value = member.name ?? "";
+      card.classList.toggle("benched", !inSquad);
+    }
     learnEl.hidden = !member || !learnBtns.length;
     if (member) {
       const jpText = `JP: ${member.jp ?? 0}`;
