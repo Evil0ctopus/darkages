@@ -37,7 +37,7 @@ export function setVolume(value) {
 
 export function play(name) {
   const notes = SOUNDS[name];
-  if (muted || !notes || typeof AudioContext === "undefined") return;
+  if (muted || volume === 0 || !notes || typeof AudioContext === "undefined") return;
   try {
     ctx ??= new AudioContext();
     if (ctx.state === "suspended") ctx.resume();
