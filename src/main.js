@@ -3,7 +3,7 @@ import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
 import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
 import classData from "../data/classes.json";
-import { canRecruit, recruit, hasRecruited, isUnlocked, memberLevel } from "./party.js";
+import { canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate } from "./party.js";
 import equipData from "../data/equipment.json";
 import { SLOTS, equip, unequip, setSecondary, canSetSecondary } from "./equip.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
@@ -146,8 +146,20 @@ const partyCards = classData.map((cls) => {
   card.className = "card";
   card.innerHTML = `<img alt="${cls.name}" src="/sprites/${cls.id}_front.png" />
     <div class="name">${cls.name}</div><div class="meta">${cls.role} - ${cls.weapon}</div>
-    <div class="cost">Cost: ${costText(cls.cost)}</div><button></button><div class="gear" hidden></div>`;
+    <div class="cost">Cost: ${costText(cls.cost)}</div><button></button><div class="gear" hidden></div><div class="learn" hidden></div>`;
   const gearEl = card.querySelector(".gear");
+  const learnEl = card.querySelector(".learn");
+  const learnBtns = cls.skills.filter((k) => !isInnate(k)).map((k) => {
+    const b = document.createElement("button");
+    b.onclick = () => {
+      state = learnSkill(state, cls.id, k.name);
+      refreshButtons();
+    };
+    return { skill: k, b };
+  });
+  const jpEl = document.createElement("div");
+  jpEl.className = "jp";
+  learnEl.append(jpEl, ...learnBtns.map((x) => x.b));
   const selects = {};
   for (const slot of [...SLOTS, "secondary"]) {
     const label = document.createElement("label");
@@ -170,7 +182,7 @@ const partyCards = classData.map((cls) => {
     refreshButtons();
   };
   partyEl.append(card);
-  return { cls, card, button, gearEl, selects };
+  return { cls, card, button, gearEl, selects, learnEl, learnBtns, jpEl };
 });
 
 function syncGear(member, selects) {
@@ -199,9 +211,21 @@ function setOptions(entry, opts, value, disabled) {
 }
 
 function renderParty() {
-  for (const { cls, card, button, gearEl, selects } of partyCards) {
+  for (const { cls, card, button, gearEl, selects, learnEl, learnBtns, jpEl } of partyCards) {
     const member = (state.party ?? []).find((m) => m.id === cls.id);
     gearEl.hidden = !member;
+    learnEl.hidden = !member || !learnBtns.length;
+    if (member) {
+      const jpText = `JP: ${member.jp ?? 0}`;
+      if (jpEl.textContent !== jpText) jpEl.textContent = jpText;
+      for (const { skill, b } of learnBtns) {
+        const known = (member.learned ?? []).includes(skill.name);
+        const text = known ? `${skill.name} (learned)` : `Learn ${skill.name} (${skill.jp} JP)`;
+        if (b.textContent !== text) b.textContent = text;
+        const disabled = known || !canLearn(state, cls.id, skill.name);
+        if (b.disabled !== disabled) b.disabled = disabled;
+      }
+    }
     if (member) syncGear(member, selects);
     card.classList.toggle("recruited", !!member);
     const text = member ? `Recruited (Lv ${memberLevel(member)})`

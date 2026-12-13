@@ -1,6 +1,6 @@
 import equipment from "../data/equipment.json";
 import classes from "../data/classes.json";
-import { memberLevel } from "./party.js";
+import { memberLevel, knownSkills } from "./party.js";
 
 export const SLOTS = ["weapon", "armor"];
 export const SECONDARY_LEVEL = 2;
@@ -56,7 +56,8 @@ export function setSecondary(state, memberId, classId) {
   return patch(state, findIdx(state, memberId), { secondary: classId });
 }
 
-export function secondarySkills(member, defs = classes) {
-  const donor = member.secondary && defs.find((c) => c.id === member.secondary);
-  return donor ? donor.skills : [];
+// Lends the donor job's innate skills plus whatever its member has learned.
+export function secondarySkills(member, party = [], defs = classes) {
+  const donor = member.secondary && party.find((m) => m.id === member.secondary);
+  return donor ? knownSkills(donor, defs) : [];
 }

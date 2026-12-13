@@ -23,3 +23,27 @@ export function recruit(state, id, defs = classes) {
   for (const [k, n] of Object.entries(cls.cost)) inventory[k] -= n;
   return { ...state, inventory, party: [...(state.party ?? []), { id, xp: 0 }] };
 }
+
+// Skills without a `jp` cost are innate; the rest are learned by spending job points (JP) earned in battle.
+export const isInnate = (skill) => skill.jp === undefined;
+
+export function knownSkills(member, defs = classes) {
+  const cls = defs.find((c) => c.id === member.id);
+  const learned = new Set(member.learned ?? []);
+  return cls ? cls.skills.filter((k) => isInnate(k) || learned.has(k.name)) : [];
+}
+
+export function canLearn(state, memberId, skillName, defs = classes) {
+  const m = (state.party ?? []).find((p) => p.id === memberId);
+  const skill = m && defs.find((c) => c.id === memberId)?.skills.find((k) => k.name === skillName);
+  return !!skill && !isInnate(skill) && !(m.learned ?? []).includes(skillName) && (m.jp ?? 0) >= skill.jp;
+}
+
+export function learnSkill(state, memberId, skillName, defs = classes) {
+  if (!canLearn(state, memberId, skillName, defs)) return state;
+  const cost = defs.find((c) => c.id === memberId).skills.find((k) => k.name === skillName).jp;
+  return {
+    ...state,
+    party: state.party.map((m) => (m.id === memberId ? { ...m, jp: (m.jp ?? 0) - cost, learned: [...(m.learned ?? []), skillName] } : m)),
+  };
+}

@@ -1,9 +1,10 @@
+import classes from "../data/classes.json";
 import { describe, it, expect } from "vitest";
 import {
   createBattle, activeUnit, reachable, moveUnit, act, endTurn, getUnit, aiTurn, applyRewards, livingUnits, effAtk, effDef,
 } from "../src/battle.js";
 
-const party = (ids, xp = 0) => ids.map((id) => ({ id, xp }));
+const party = (ids, xp = 0) => ids.map((id) => ({ id, xp, learned: classes.find((c) => c.id === id).skills.map((k) => k.name) }));
 
 // Plays a whole battle with the AI controlling both sides.
 function simulate(b) {
@@ -183,5 +184,13 @@ describe("skills v2: statuses and area skills", () => {
     getUnit(b, "e2").hp = 0;
     b = act(b, skillIdx(b, "Poison Arrow"), "e0");
     expect(b.result).toBe("win");
+  });
+
+  it("unlearned skills are unavailable and JP is awarded on victory", () => {
+    const fresh = createBattle([{ id: "knight", xp: 0 }], "slime_swarm").units[0];
+    expect(fresh.skills.map((k) => k.name)).toEqual(["Slash"]);
+    const won = applyRewards({ party: [{ id: "knight", xp: 0 }, { id: "archer", xp: 0 }] }, { result: "win", encounterId: "slime_swarm", units: [{ side: "party", id: "knight" }] });
+    expect(won.party[0].jp).toBe(20);
+    expect(won.party[1].jp).toBeUndefined();
   });
 });

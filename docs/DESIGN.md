@@ -45,7 +45,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 
 ## Roadmap (ordered; each step is shippable with tests)
 1. **Skill system v2 (DONE):** status effects (buff/debuff/poison/stun), AoE and self skills, new skill type handling in `battle.js` + AI; add 2-4 skills per job in `data/classes.json`.
-2. **Job points & skill learning:** earn JP in battle, learn skills per job, equip primary + secondary skill set.
+2. **Job points & skill learning (DONE):** earn JP in battle, learn skills per job, equip primary + secondary skill set.
 3. **Equipment depth:** accessory slot, more tiers/recipes (steel, bone, spirit), job weapon restrictions.
 4. **StepCraft economy:** tool upgrades (faster gathering), rare drops, shop/sell, offline "while you were away" summary, more activities per area.
 5. **Quests & story:** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
@@ -57,6 +57,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 `{ name, type: attack|heal|buff|debuff, range, mult?, magic?, aoe?, status?: { kind, turns, amount } }`
 - `range` 0 = self only; `aoe` N = also hits units within N tiles of the target (same side as target).
 - Status kinds: `atk_up/atk_down/def_up/def_down` (stat +/- amount), `poison` (dmg/turn), `regen` (heal/turn), `stun` (skip turn). Re-applying refreshes rather than stacks. Statuses tick down at the end of the afflicted unit's own turn (a self-buff of 3 lasts the casting turn plus 2 more).
+- Skills with a `jp` cost are learned (member `jp` pool, `learned` list); skills without `jp` are innate. Victory awards JP (`encounter.jp`, default xp/3) to members who fought. A secondary job lends the donor member's innate + learned skills.
 - Append new skills after existing ones; AI uses the first `attack` skill as its main attack and casts support skills only while approaching.
 
 ## Conventions

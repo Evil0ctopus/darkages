@@ -98,3 +98,5 @@ section { margin-top: 1rem; }
 #battle .st { font: bold 8px monospace; font-style: normal; padding: 0 2px; background: #0d0e15cc; color: #9ad; border-radius: 2px; }
 #battle .st.atk_up, #battle .st.def_up, #battle .st.regen { color: #7f7; }
 #battle .st.atk_down, #battle .st.def_down, #battle .st.poison, #battle .st.stun { color: #f88; }
+
+#party .learn { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 11px; }

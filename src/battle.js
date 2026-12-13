@@ -1,7 +1,7 @@
 import classes from "../data/classes.json";
 import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
-import { memberLevel } from "./party.js";
+import { memberLevel, knownSkills } from "./party.js";
 import { gearBonus, secondarySkills } from "./equip.js";
 
 export const W = 8;
@@ -29,14 +29,15 @@ function addStatus(u, st) {
 }
 const scale = (v, per, level) => Math.round(v * (1 + per * (level - 1)));
 
-function partyUnit(member, [x, y], defs) {
+function partyUnit(member, [x, y], defs, party) {
   const cls = defs.classes.find((c) => c.id === member.id);
   const lv = memberLevel(member);
   const s = cls.stats;
   const gear = gearBonus(member);
   const hp = scale(s.hp, 0.12, lv) + gear.hp;
-  const known = new Set(cls.skills.map((k) => k.name));
-  const skills = [...cls.skills, ...secondarySkills(member, defs.classes).filter((k) => !known.has(k.name))];
+  const own = knownSkills(member, defs.classes);
+  const known = new Set(own.map((k) => k.name));
+  const skills = [...own, ...secondarySkills(member, party, defs.classes).filter((k) => !known.has(k.name))];
   return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: cls.name, level: lv, x, y, hp, maxHp: hp, statuses: [],
     atk: scale(s.atk, 0.1, lv) + gear.atk, def: scale(s.def, 0.08, lv) + gear.def, move: s.move, spd: s.spd, skills };
 }
@@ -50,7 +51,7 @@ function enemyUnit(id, index, [x, y], defs) {
 export function createBattle(party, encounterId, defs = DEFS) {
   const enc = defs.encounters[encounterId];
   const units = [
-    ...party.slice(0, MAX_PARTY).map((m, i) => partyUnit(m, PARTY_SPAWNS[i], defs)),
+    ...party.slice(0, MAX_PARTY).map((m, i) => partyUnit(m, PARTY_SPAWNS[i], defs, party)),
     ...enc.enemies.map((id, i) => enemyUnit(id, i, ENEMY_SPAWNS[i], defs)),
   ];
   // Fastest first; party wins ties so the player isn't punished by array order.
@@ -315,11 +316,13 @@ export function runEnemyTurns(b) {
   return cur;
 }
 
+export const jpReward = (enc) => enc.jp ?? Math.round(enc.xp / 3);
+
 export function applyRewards(state, b, defs = DEFS) {
   if (b.result !== "win") return state;
   const enc = defs.encounters[b.encounterId];
   const fought = new Set(b.units.filter((u) => u.side === "party").map((u) => u.id));
-  const party = (state.party ?? []).map((m) => (fought.has(m.id) ? { ...m, xp: (m.xp ?? 0) + enc.xp } : m));
+  const party = (state.party ?? []).map((m) => (fought.has(m.id) ? { ...m, xp: (m.xp ?? 0) + enc.xp, jp: (m.jp ?? 0) + jpReward(enc) } : m));
   const inventory = { ...(state.inventory ?? {}) };
   for (const [k, n] of Object.entries(enc.drops ?? {})) inventory[k] = (inventory[k] ?? 0) + n;
   return { ...state, party, inventory };

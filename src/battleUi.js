@@ -1,5 +1,5 @@
 import encounters from "../data/encounters.json";
-import { createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
+import { jpReward, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
 
 const ENEMY_DELAY_MS = 450;
 
@@ -102,7 +102,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     if (b.result) {
       const enc = encounters[b.encounterId];
       const loot = Object.entries(enc.drops ?? {}).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(", ") || "none";
-      const msg = b.result === "win" ? `Victory! Party gains ${enc.xp} XP. Loot: ${loot}.`
+      const msg = b.result === "win" ? `Victory! Party gains ${enc.xp} XP and ${jpReward(enc)} JP. Loot: ${loot}.`
         : b.result === "flee" ? "You fled the battle." : "Defeat. Your party limps back to town.";
       controls = `<p class="result ${b.result}">${msg}</p><button data-do="done">Continue</button>`;
     } else if (playerTurn()) {
