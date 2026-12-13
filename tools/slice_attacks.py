@@ -14,6 +14,14 @@ SHEETS = {
         ["duelist", "chronomancer", "conjurer"],
         ["minstrel", "earthshaper", "seer"],
     ],
+    "attack-sheet-v2.png": [
+        ["knight", "archer", "monk"],
+        ["thief", "black_mage", "white_healer"],
+    ],
+    "attack-sheet-v3.png": [
+        ["lancer", "alchemist", "paladin"],
+        ["ninja", "berserker", "sage"],
+    ],
 }
 
 

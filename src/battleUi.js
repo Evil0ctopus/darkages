@@ -6,8 +6,8 @@ const ENEMY_DELAY_MS = 450;
 const STATUS_ICON = { atk_up: "ATK+", atk_down: "ATK-", def_up: "DEF+", def_down: "DEF-", poison: "PSN", regen: "RGN", stun: "STN" };
 const skillLabel = (s) => [{ heal: "heal", buff: "buff", debuff: "debuff" }[s.type] ?? "atk", s.aoe && "area", s.status && s.type === "attack" && s.status.kind.replace("_", " ")].filter(Boolean).join(", ");
 const ARROWS = { "1,0": "\u2192", "-1,0": "\u2190", "0,1": "\u2193", "0,-1": "\u2191" };
-// Jobs with an `{id}_attack.png` pose (tools/slice_attacks.py); others keep the front sprite while attacking.
-const ATTACK_ART = new Set(["duelist", "chronomancer", "conjurer", "minstrel", "earthshaper", "seer"]);
+// Every job has an `{id}_attack.png` pose (tools/slice_attacks.py) shown while the unit attacks.
+const ATTACK_ART = new Set(["knight", "archer", "monk", "thief", "black_mage", "white_healer", "lancer", "alchemist", "paladin", "ninja", "berserker", "sage", "duelist", "chronomancer", "conjurer", "minstrel", "earthshaper", "seer"]);
 const badges = (u) => (u.statuses ?? []).map((st) => `<i class="st ${st.kind}">${STATUS_ICON[st.kind]}${st.turns}</i>`).join("");
 
 // Renders and drives one battle inside `root`. Calls onFinish(battle) once the player dismisses the result.
