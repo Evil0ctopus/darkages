@@ -14,6 +14,7 @@ import { summarizeAway, offlineWindow } from "./away.js";
 import { achievementDefs, checkAchievements } from "./achievements.js";
 import { canAscend, ascend } from "./prestige.js";
 import { buyPerk } from "./perks.js";
+import { ensureGoals, claimGoal, unclaimedGoals } from "./goals.js";
 import { sell, sellGear, buy, buyTool, goldOf, toolMultiplier } from "./economy.js";
 import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
@@ -109,7 +110,7 @@ function render() {
   document.body.dataset.biome = biome;
   setScene({ biome, ...battleUi.sound() });
   $("gold-chip").textContent = `${goldOf(state)}g`;
-  const claimable = availableQuests(state).filter((id) => canClaim(state, id)).length;
+  const claimable = availableQuests(state).filter((id) => canClaim(state, id)).length + unclaimedGoals(state);
   setHtml($("tabs"), TABS.map(([id, label]) => {
     const text = id === "here" ? `📍 ${esc(world.locations[state.travel ? state.travel.to : state.location].name)}` : id === "quests" && claimable ? `${label} (${claimable}!)` : label;
     return `<button class="tab ${ui.tab === id ? "on" : ""}" data-act="tab" data-tab="${id}">${text}</button>`;
@@ -152,6 +153,7 @@ const actions = {
     state = stopCraft(stopActivity(advance(state)));
     battleUi.start(battleParty(state), d.id);
   },
+  goal: sub((s, d) => claimGoal(s, d.id)),
   perk: sub((s, d) => buyPerk(s, d.id)),
   paragon: sub((s, d) => spendParagon(s, memberId(), d.stat)),
   enchant: sub((s, d) => enchant(s, d.id, d.key)),
@@ -183,7 +185,7 @@ const actions = {
 };
 
 // Interface sounds by action; anything not listed gets a plain click.
-const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", enchant: "craft", reroll: "craft", perk: "levelup", paragon: "levelup", claim: "quest", recruit: "levelup", ascend: "levelup" };
+const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", enchant: "craft", reroll: "craft", perk: "levelup", goal: "quest", paragon: "levelup", claim: "quest", recruit: "levelup", ascend: "levelup" };
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]");
@@ -343,7 +345,7 @@ let saveWarned = false;
 function frame() {
   const prev = state;
   state = advance(state);
-  state = maybeTrigger(state);
+  state = ensureGoals(maybeTrigger(state));
   state = unlockAchievements(state);
   if (!prev.event && state.event) play("event");
   if (invTotal(state) > invTotal(prev)) play(state.craft ? "craft" : "gather");
