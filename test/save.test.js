@@ -62,3 +62,23 @@ describe("save migration and import", () => {
     expect(importSave(exportSave(s)).party[0].name).toBe("Ségolène ⚔");
   });
 });
+
+describe("share codes", () => {
+  const state = { ...newState("village", 5), gold: 9, party: Array.from({ length: 24 }, (_, i) => ({ id: `job${i}`, xp: i * 1000, learned: ["Slash", "Guard", "Rush"] })) };
+
+  it("round-trips, is shorter than a plain export, and still reads old exports", async () => {
+    const { shareCode, importCode, CODE_PREFIX } = await import("../src/save.js");
+    const code = await shareCode(state);
+    expect(code.startsWith(CODE_PREFIX)).toBe(true);
+    expect(code.length).toBeLessThan(exportSave(state).length);
+    expect(await importCode(code)).toMatchObject({ gold: 9, version: SAVE_VERSION });
+    expect(await importCode(exportSave(state))).toMatchObject({ gold: 9 });
+  });
+
+  it("rejects garbage and saves that fail validation", async () => {
+    const { shareCode, importCode, CODE_PREFIX } = await import("../src/save.js");
+    expect(await importCode(`${CODE_PREFIX}not-a-code`)).toBeNull();
+    expect(await importCode("hello")).toBeNull();
+    expect(await importCode(await shareCode(state), () => false)).toBeNull();
+  });
+});

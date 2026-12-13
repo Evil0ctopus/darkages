@@ -48,11 +48,43 @@ export function resetState() {
   localStorage.removeItem(KEY);
 }
 
-export function exportSave(state) {
-  const bytes = new TextEncoder().encode(JSON.stringify(state));
+const toBase64 = (bytes) => {
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin);
+};
+const fromBase64 = (text) => Uint8Array.from(atob(String(text).trim()), (c) => c.charCodeAt(0));
+
+export function exportSave(state) {
+  return toBase64(new TextEncoder().encode(JSON.stringify(state)));
+}
+
+// Share codes are gzip-compressed saves, about a third of the length of a plain export, tagged so they are recognised.
+export const CODE_PREFIX = "DA1:";
+const canGzip = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+
+async function gzip(bytes, Stream) {
+  const out = new Blob([bytes]).stream().pipeThrough(new Stream("gzip"));
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+
+export async function shareCode(state) {
+  const raw = new TextEncoder().encode(JSON.stringify(state));
+  return canGzip ? CODE_PREFIX + toBase64(await gzip(raw, CompressionStream)) : toBase64(raw);
+}
+
+// Accepts a share code or a plain export. Returns a migrated state, or null if the text is not a valid save.
+export async function importCode(text, valid = () => true) {
+  const t = String(text).trim();
+  if (!t.startsWith(CODE_PREFIX)) return importSave(t, valid);
+  try {
+    if (!canGzip) return null;
+    const json = new TextDecoder().decode(await gzip(fromBase64(t.slice(CODE_PREFIX.length)), DecompressionStream));
+    const parsed = JSON.parse(json);
+    return isSave(parsed) && valid(parsed) ? migrate(parsed) : null;
+  } catch {
+    return null;
+  }
 }
 
 // Returns a migrated state, or null if the text is not a valid save.
