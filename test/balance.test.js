@@ -30,9 +30,16 @@ describe("progression gates", () => {
     expect(wins("drake_roost", 8, "iron")).toBe(true);
   });
 
+  it("the Ashen Gauntlet is the post-drake endgame fight", () => {
+    expect(wins("ashen_gauntlet", 6, "iron")).toBe(false);
+    expect(wins("ashen_gauntlet", 12, "none")).toBe(false);
+    expect(wins("ashen_gauntlet", 10, "iron")).toBe(true);
+  });
+
   it("optional fights stay in their tier: easy early, elite late", () => {
     expect(wins("crab_clan", 3, "none")).toBe(true);
     expect(wins("bear_den", 3, "none")).toBe(true);
+    expect(wins("reef_raiders", 3, "none")).toBe(true);
     expect(wins("knights_vigil", 2, "none")).toBe(false);
     expect(wins("knights_vigil", 4, "iron")).toBe(true);
   });

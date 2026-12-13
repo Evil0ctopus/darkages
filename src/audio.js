@@ -1,5 +1,6 @@
 // Tiny synthesized sound effects (no audio assets). Muted state is persisted; audio starts after a user gesture.
 const KEY = "darkages-muted";
+const VOL_KEY = "darkages-volume";
 
 export const SOUNDS = {
   hit: [{ f: 180, to: 70, d: 0.14, type: "sawtooth", v: 0.18 }],
@@ -13,13 +14,25 @@ export const SOUNDS = {
 
 let ctx = null;
 let muted = false;
-try { muted = localStorage.getItem(KEY) === "1"; } catch {}
+let volume = 1;
+try {
+  muted = localStorage.getItem(KEY) === "1";
+  const v = localStorage.getItem(VOL_KEY);
+  if (v != null && Number.isFinite(Number(v))) volume = Math.min(1, Math.max(0, Number(v)));
+} catch {}
 
 export const isMuted = () => muted;
 
 export function setMuted(value) {
   muted = !!value;
   try { localStorage.setItem(KEY, muted ? "1" : "0"); } catch {}
+}
+
+export const getVolume = () => volume;
+
+export function setVolume(value) {
+  volume = Math.min(1, Math.max(0, Number(value) || 0));
+  try { localStorage.setItem(VOL_KEY, String(volume)); } catch {}
 }
 
 export function play(name) {
@@ -36,7 +49,7 @@ export function play(name) {
       osc.type = n.type;
       osc.frequency.setValueAtTime(n.f, start);
       if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, start + n.d);
-      gain.gain.setValueAtTime(n.v, start);
+      gain.gain.setValueAtTime(Math.max(0.0002, n.v * volume), start);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
       osc.connect(gain).connect(ctx.destination);
       osc.start(start);

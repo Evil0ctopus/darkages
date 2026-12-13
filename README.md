@@ -19,6 +19,7 @@ Keyboard: keys `1`-`6` switch tabs; battles are fully playable from the keyboard
 npm install
 npm run dev      # local dev server
 npm test         # vitest
+npm run lint     # eslint
 npm run build    # production build into dist/
 ```
 

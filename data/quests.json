@@ -119,6 +119,22 @@
       "story": "A pale voice: \"Knights who swore to guard the dead still stand their watch. Release them from the oath.\"",
       "objectives": [{ "type": "defeat", "encounter": "knights_vigil", "count": 1 }],
       "rewards": { "gold": 220, "items": { "ectoplasm": 3 } }
+    },
+    "reef_menace": {
+      "name": "Raiders on the Reef",
+      "at": "skerry",
+      "requires": ["tide_pools"],
+      "story": "A skerry fisher: \"Crabs and cutthroats have taken the reef. Clear them out and the catch is yours.\"",
+      "objectives": [{ "type": "defeat", "encounter": "reef_raiders", "count": 1 }],
+      "rewards": { "gold": 140, "items": { "healing_potion": 2 } }
+    },
+    "ashen_end": {
+      "name": "The Ashen Gauntlet",
+      "at": "keep",
+      "requires": ["ember_drake"],
+      "story": "The keep's last warden: \"The drake was only the first lock. Break the gauntlet and the curse dies with it.\"",
+      "objectives": [{ "type": "defeat", "encounter": "ashen_gauntlet", "count": 1 }],
+      "rewards": { "gold": 500, "items": { "ectoplasm": 3 } }
     }
   }
 }
