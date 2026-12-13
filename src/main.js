@@ -18,7 +18,7 @@ import { ensureGoals, claimGoal, unclaimedGoals } from "./goals.js";
 import { sell, sellGear, buy, buyTool, goldOf, toolMultiplier } from "./economy.js";
 import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
-import { arrivedAt, notifyArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
+import { arrivedAt, notifyArrival, armArrival, disarmArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState, shareCode, importCode } from "./save.js";
 import { itemName } from "./items.js";
 import { maybeTrigger, eventDef, canChoose, chooseEvent, dismissEvent } from "./events.js";
@@ -60,6 +60,7 @@ function travel(to) {
   if (!duration) return;
   state = startTrip(advance(state), to, duration);
   ui.sel = to;
+  armArrival(state.travel, world.locations[to].name);
 }
 
 // ---- Shell ------------------------------------------------------------------------------
@@ -250,7 +251,11 @@ for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, u
 const notifyBtn = $("notify");
 const syncNotify = () => { notifyBtn.textContent = notifyEnabled() ? "Alerts: on" : "Alerts: off"; };
 notifyBtn.hidden = !notifySupported();
-notifyBtn.onclick = async () => { await setNotify(!notifyEnabled()); syncNotify(); };
+notifyBtn.onclick = async () => {
+  await setNotify(!notifyEnabled());
+  syncNotify();
+  if (notifyEnabled() && state.travel) armArrival(state.travel, world.locations[state.travel.to].name);
+};
 syncNotify();
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -368,6 +373,7 @@ function frame() {
   if (arrived) {
     play("arrive");
     notifyArrival(world.locations[arrived].name);
+    disarmArrival();
     ui.sel = arrived;
   }
   render();
@@ -382,5 +388,8 @@ setInterval(frame, 250);
 frame();
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => state.travel && armArrival(state.travel, world.locations[state.travel.to].name)) // a restarted worker lost its timer
+    .catch(() => {});
 }
