@@ -2,11 +2,12 @@ body { margin: 0; background: #1b1d2a; color: #eee; font-family: monospace; }
 main { max-width: 800px; margin: 0 auto; padding: 1rem; }
 header { display: flex; gap: 1rem; align-items: center; }
 h1 { flex: 1; }
-#map { position: relative; height: 420px; background: #2c5d4a; border: 4px solid #0d0e15; }
+#map { position: relative; aspect-ratio: 3 / 2; background: #2c5d4a url(/map.jpg) center / 100% 100% no-repeat; border: 4px solid #0d0e15; }
 .node { position: absolute; transform: translate(-50%, -50%); padding: 6px 10px; background: #3a3f5c; color: #fff;
   border: 2px solid #0d0e15; cursor: pointer; font: inherit; }
 .node.current { background: #d4a72c; color: #000; }
-.node:disabled { cursor: default; opacity: 0.5; }
+.node:disabled { cursor: default; background: #2b2f45; color: #cfd3e6; opacity: 0.9; }
+.node.current:disabled { background: #d4a72c; color: #000; }
 #status { margin-top: 1rem; }
 section { margin-top: 1rem; }
 #activities button, #crafting button, #encounters button { font: inherit; margin: 0 6px 6px 0; padding: 6px 10px; cursor: pointer; }
@@ -46,6 +47,7 @@ section { margin-top: 1rem; }
 #battle .log { margin-top: 6px; font-size: 12px; opacity: 0.85; }
 .bar { height: 16px; background: #0d0e15; margin-top: 6px; }
 .bar > div { height: 100%; background: #4cc9f0; }
+.card .gear[hidden] { display: none; }
 .card .gear { margin-top: 6px; display: grid; gap: 4px; text-align: left; }
 .card .gear select { font: inherit; width: 100%; }
 #battle .token { transform-origin: 50% 100%; }
@@ -69,3 +71,25 @@ section { margin-top: 1rem; }
 @media (prefers-reduced-motion: reduce) { #battle .token, #battle .float { animation: none !important; } }
 #battle .token.walk { animation: walk 0.3s ease-out; position: relative; z-index: 3; }
 @keyframes walk { 0% { transform: translate(var(--dx), var(--dy)); } 50% { transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2 - 8px)); } 100% { transform: translate(0, 0); } }
+#battle .grid.biome-grass .cell { background-image: url(/tiles/grass_a.png); }
+#battle .grid.biome-grass .cell:nth-child(odd) { background-image: url(/tiles/grass_b.png); }
+#battle .grid.biome-grass .cell.wall { background-image: url(/tiles/grass_wall.png); }
+#battle .grid.biome-forest .cell { background-image: url(/tiles/forest_a.png); }
+#battle .grid.biome-forest .cell:nth-child(odd) { background-image: url(/tiles/forest_b.png); }
+#battle .grid.biome-forest .cell.wall { background-image: url(/tiles/forest_wall.png); }
+#battle .grid.biome-marsh .cell { background-image: url(/tiles/marsh_a.png); }
+#battle .grid.biome-marsh .cell:nth-child(odd) { background-image: url(/tiles/marsh_b.png); }
+#battle .grid.biome-marsh .cell.wall { background-image: url(/tiles/marsh_wall.png); }
+#battle .grid.biome-ruins .cell { background-image: url(/tiles/ruins_a.png); }
+#battle .grid.biome-ruins .cell:nth-child(odd) { background-image: url(/tiles/ruins_b.png); }
+#battle .grid.biome-ruins .cell.wall { background-image: url(/tiles/ruins_wall.png); }
+#battle .grid.biome-keep .cell { background-image: url(/tiles/keep_a.png); }
+#battle .grid.biome-keep .cell:nth-child(odd) { background-image: url(/tiles/keep_b.png); }
+#battle .grid.biome-keep .cell.wall { background-image: url(/tiles/keep_wall.png); }
+#battle .grid.biome-crypt .cell { background-image: url(/tiles/crypt_a.png); }
+#battle .grid.biome-crypt .cell:nth-child(odd) { background-image: url(/tiles/crypt_b.png); }
+#battle .grid.biome-crypt .cell.wall { background-image: url(/tiles/crypt_wall.png); }
+#battle .grid .cell { background-size: 100% 100%; }
+#battle .cell.reach { background-color: transparent; }
+#battle .cell.reach::before, #battle .cell.target::before { content: ""; position: absolute; inset: 0; background: rgba(76, 201, 240, 0.38); pointer-events: none; }
+#battle .cell.target::before { background: rgba(230, 57, 70, 0.35); }

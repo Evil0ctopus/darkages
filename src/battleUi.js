@@ -114,7 +114,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     }
 
     root.innerHTML = `<h2>${encounters[b.encounterId].name} <small>Round ${b.round}</small></h2>
-      <div class="grid" style="grid-template-columns: repeat(${W}, 64px)">${cells}</div>
+      <div class="grid biome-${encounters[b.encounterId].biome ?? "grass"}" style="grid-template-columns: repeat(${W}, 64px)">${cells}</div>
       <div class="controls">${controls}</div>
       <div class="log">${b.log.slice(-6).map((l) => `<div>${l}</div>`).join("")}</div>`;
   }

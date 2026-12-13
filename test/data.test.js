@@ -5,6 +5,8 @@ import recipes from "../data/recipes.json";
 import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
 import equipment from "../data/equipment.json";
+import classes from "../data/classes.json";
+import { existsSync } from "node:fs";
 
 const locs = Object.entries(world.locations);
 
@@ -46,5 +48,28 @@ describe("game data integrity", () => {
     for (const [id, r] of Object.entries(recipes.recipes))
       for (const k of Object.keys(r.inputs)) expect(produced.has(k), `${id} needs ${k}`).toBe(true);
     for (const item of Object.keys(equipment)) expect(produced.has(item), item).toBe(true);
+  });
+
+  it("classes have sprites, valid unlocks and obtainable recruit costs", () => {
+    const produced = new Set([
+      ...Object.values(skills.activities).flatMap((a) => Object.keys(a.yields)),
+      ...Object.values(recipes.recipes).flatMap((r) => Object.keys(r.outputs)),
+      ...Object.values(encounters).flatMap((e) => Object.keys(e.drops ?? {})),
+    ]);
+    for (const c of classes) {
+      for (const view of ["front", "back"]) expect(existsSync(`public/sprites/${c.id}_${view}.png`), `${c.id} ${view}`).toBe(true);
+      if (c.unlock) expect(classes.some((o) => o.id === c.unlock.class), `${c.id} unlock`).toBe(true);
+      for (const k of Object.keys(c.cost)) expect(produced.has(k), `${c.id} cost ${k}`).toBe(true);
+      expect(c.skills.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("every encounter has a biome with tiles", () => {
+    for (const [id, enc] of Object.entries(encounters))
+      for (const v of ["a", "b", "wall"]) expect(existsSync(`public/tiles/${enc.biome}_${v}.png`), `${id} ${enc.biome}_${v}`).toBe(true);
+  });
+
+  it("enemies have sprites", () => {
+    for (const id of Object.keys(enemies)) expect(existsSync(`public/sprites/${id}_enemy.png`), id).toBe(true);
   });
 });

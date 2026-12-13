@@ -1,20 +1,25 @@
-"""Slice art/sprites/classes-sheet-v1.png into per-class front/back PNGs with transparent backgrounds.
+"""Slice the art/sprites/classes-sheet-v*.png sheets into per-class front/back PNGs with transparent backgrounds.
 
 Usage: python3 tools/slice_sprites.py
-Requires Pillow. Layout: 4x4 grid; each row holds two classes as (front, back) pairs.
+Requires Pillow. Layout: 4 columns, one row per entry in SHEETS; each row holds two classes as (front, back) pairs.
 """
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SHEET = ROOT / "art/sprites/classes-sheet-v1.png"
 OUT = ROOT / "public/sprites"
-CLASSES = [
-    ["knight", "archer"],
-    ["monk", "thief"],
-    ["black_mage", "white_healer"],
-    ["lancer", "alchemist"],
-]
+SHEETS = {
+    "classes-sheet-v1.png": [
+        ["knight", "archer"],
+        ["monk", "thief"],
+        ["black_mage", "white_healer"],
+        ["lancer", "alchemist"],
+    ],
+    "classes-sheet-v2.png": [
+        ["paladin", "ninja"],
+        ["berserker", "sage"],
+    ],
+}
 OUT_SIZE = 256
 
 
@@ -54,20 +59,24 @@ def key_out(img):
 
 
 def main():
-    sheet = Image.open(SHEET)
-    cw, ch = sheet.width // 4, sheet.height // 4
     OUT.mkdir(parents=True, exist_ok=True)
-    for row, names in enumerate(CLASSES):
-        for i, name in enumerate(names):
-            for j, view in enumerate(("front", "back")):
-                col = i * 2 + j
-                cell = key_out(sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch)))
-                sprite = cell.crop(cell.getbbox())
-                canvas = Image.new("RGBA", (OUT_SIZE, OUT_SIZE), (0, 0, 0, 0))
-                # bottom-center align so every class stands on the same baseline
-                canvas.paste(sprite, ((OUT_SIZE - sprite.width) // 2, OUT_SIZE - sprite.height - 4), sprite)
-                canvas.save(OUT / f"{name}_{view}.png")
-    print("wrote", len(list(OUT.glob("*.png"))), "sprites to", OUT)
+    for sheet_name, rows in SHEETS.items():
+        sheet = Image.open(ROOT / "art/sprites" / sheet_name)
+        cw, ch = sheet.width // 4, sheet.height // len(rows)
+        for row, names in enumerate(rows):
+            for i, name in enumerate(names):
+                for j, view in enumerate(("front", "back")):
+                    col = i * 2 + j
+                    cell = key_out(sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch)))
+                    sprite = cell.crop(cell.getbbox())
+                    fit = (OUT_SIZE - 8) / max(sprite.size)
+                    if fit < 1:  # larger sheets (v2) are downscaled to the common sprite size
+                        sprite = sprite.resize((round(sprite.width * fit), round(sprite.height * fit)), Image.LANCZOS)
+                    canvas = Image.new("RGBA", (OUT_SIZE, OUT_SIZE), (0, 0, 0, 0))
+                    # bottom-center align so every class stands on the same baseline
+                    canvas.paste(sprite, ((OUT_SIZE - sprite.width) // 2, OUT_SIZE - sprite.height - 4), sprite)
+                    canvas.save(OUT / f"{name}_{view}.png")
+    print("wrote", len(list(OUT.glob("*_front.png"))), "class fronts to", OUT)
 
 
 if __name__ == "__main__":

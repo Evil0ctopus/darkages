@@ -44,5 +44,25 @@
       { "name": "Elixir", "type": "heal", "range": 2, "mult": 2 },
       { "name": "Acid Flask", "type": "attack", "range": 3, "mult": 1.2, "magic": true }
     ]
+  },
+  {
+    "id": "paladin", "name": "Paladin", "role": "Support tank", "weapon": "Mace & tower shield", "cost": { "iron_bar": 4 }, "unlock": { "class": "knight", "level": 4 },
+    "stats": { "hp": 44, "atk": 8, "def": 8, "move": 2, "spd": 3 },
+    "skills": [{ "name": "Holy Strike", "type": "attack", "range": 1, "mult": 1.1, "magic": true }, { "name": "Lay Hands", "type": "heal", "range": 1, "mult": 1.5 }]
+  },
+  {
+    "id": "ninja", "name": "Ninja", "role": "Striker", "weapon": "Throwing stars", "cost": { "ironbark_log": 8 }, "unlock": { "class": "thief", "level": 4 },
+    "stats": { "hp": 22, "atk": 10, "def": 2, "move": 5, "spd": 11 },
+    "skills": [{ "name": "Shuriken", "type": "attack", "range": 3, "mult": 0.9 }, { "name": "Shadow Cut", "type": "attack", "range": 1, "mult": 1.6 }]
+  },
+  {
+    "id": "berserker", "name": "Berserker", "role": "Bruiser", "weapon": "Two-handed axe", "cost": { "grilled_pike": 3 }, "unlock": { "class": "monk", "level": 4 },
+    "stats": { "hp": 42, "atk": 14, "def": 2, "move": 3, "spd": 5 },
+    "skills": [{ "name": "Rampage", "type": "attack", "range": 1, "mult": 1.7 }]
+  },
+  {
+    "id": "sage", "name": "Sage", "role": "Caster", "weapon": "Crystal staff", "cost": { "healing_potion": 3, "bone_dust": 2 }, "unlock": { "class": "black_mage", "level": 4 },
+    "stats": { "hp": 26, "atk": 11, "def": 3, "move": 3, "spd": 5 },
+    "skills": [{ "name": "Arcane Bolt", "type": "attack", "range": 3, "mult": 1.2, "magic": true }, { "name": "Renew", "type": "heal", "range": 2, "mult": 1.1 }]
   }
 ]

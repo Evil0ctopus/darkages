@@ -38,7 +38,8 @@ Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage save
 5b. Done: equipment (forged weapons/armor, stat bonuses), secondary jobs (donor class Lv2 lends skills), enemy sprites, hit/lunge/walk/death/float-number animations, battle state saved/resumed on reload, healer AI, keep_gate rebalanced (6 foes; needs forged iron gear or ~Lv9)
 6. Final art, balancing, polish 
 5c. Done: Gloomfen + Hollow Crypt, 4 new enemies (bat, skeleton, wraith, drake), 5 encounters incl. Ember Drake boss, bone blade / spirit cloak gear, data-integrity tests
-(remaining: hand-drawn replacement for all AI-generated art, hand-drawn walk/attack frames, terrain tiles, more classes/jobs)
+5d. Done: 4 more classes (Paladin, Ninja, Berserker, Sage; unlock at Lv 4 of their base class), per-biome battle terrain tiles (6 biomes), painted world map
+(remaining: replace AI-generated art with artist or licensed art if desired, hand-drawn walk/attack frames, more jobs/skills such as buffs, story/quests)
 
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.
