@@ -1,16 +1,317 @@
 {
   "recipes": {
-    "cook_minnow": {"name": "Cook minnows", "skill": "cooking", "levelReq": 1, "durationMs": 6000, "xp": 8, "inputs": {"minnow": 2}, "outputs": {"cooked_minnow": 1}},
-    "grill_trout": {"name": "Grill trout", "skill": "cooking", "levelReq": 3, "durationMs": 10000, "xp": 22, "inputs": {"trout": 1}, "outputs": {"grilled_trout": 1}},
-    "smelt_copper": {"name": "Smelt copper bar", "skill": "smithing", "levelReq": 1, "durationMs": 10000, "xp": 12, "inputs": {"copper_ore": 2}, "outputs": {"copper_bar": 1}},
-    "smelt_iron": {"name": "Smelt iron bar", "skill": "smithing", "levelReq": 3, "durationMs": 16000, "xp": 30, "inputs": {"iron_ore": 2}, "outputs": {"iron_bar": 1}},
-    "forge_copper_sword": {"name": "Forge copper sword", "skill": "smithing", "levelReq": 2, "durationMs": 20000, "xp": 40, "inputs": {"copper_bar": 3, "oak_log": 1}, "outputs": {"copper_sword": 1}},
-    "brew_potion": {"name": "Brew healing potion", "skill": "alchemy", "levelReq": 1, "durationMs": 8000, "xp": 10, "inputs": {"herb": 3}, "outputs": {"healing_potion": 1}},
-    "forge_iron_sword": {"name": "Forge iron sword", "skill": "smithing", "levelReq": 4, "durationMs": 30000, "xp": 70, "inputs": {"iron_bar": 3, "oak_log": 1}, "outputs": {"iron_sword": 1}},
-    "forge_copper_mail": {"name": "Forge copper mail", "skill": "smithing", "levelReq": 2, "durationMs": 24000, "xp": 50, "inputs": {"copper_bar": 4}, "outputs": {"copper_mail": 1}},
-    "forge_iron_mail": {"name": "Forge iron mail", "skill": "smithing", "levelReq": 4, "durationMs": 36000, "xp": 90, "inputs": {"iron_bar": 4}, "outputs": {"iron_mail": 1}},
-    "grill_pike": {"name": "Grill pike", "skill": "cooking", "levelReq": 5, "durationMs": 14000, "xp": 50, "inputs": {"pike": 1}, "outputs": {"grilled_pike": 1}},
-    "forge_bone_blade": {"name": "Forge bone blade", "skill": "smithing", "levelReq": 5, "durationMs": 36000, "xp": 110, "inputs": {"iron_bar": 2, "bone_dust": 3}, "outputs": {"bone_blade": 1}},
-    "forge_spirit_cloak": {"name": "Weave spirit cloak", "skill": "smithing", "levelReq": 6, "durationMs": 40000, "xp": 130, "inputs": {"iron_bar": 2, "ectoplasm": 3, "bogroot": 2}, "outputs": {"spirit_cloak": 1}}
+    "cook_minnow": {
+      "name": "Cook minnows",
+      "skill": "cooking",
+      "levelReq": 1,
+      "durationMs": 6000,
+      "xp": 8,
+      "inputs": {
+        "minnow": 2
+      },
+      "outputs": {
+        "cooked_minnow": 1
+      }
+    },
+    "grill_trout": {
+      "name": "Grill trout",
+      "skill": "cooking",
+      "levelReq": 3,
+      "durationMs": 10000,
+      "xp": 22,
+      "inputs": {
+        "trout": 1
+      },
+      "outputs": {
+        "grilled_trout": 1
+      }
+    },
+    "smelt_copper": {
+      "name": "Smelt copper bar",
+      "skill": "smithing",
+      "levelReq": 1,
+      "durationMs": 10000,
+      "xp": 12,
+      "inputs": {
+        "copper_ore": 2
+      },
+      "outputs": {
+        "copper_bar": 1
+      }
+    },
+    "smelt_iron": {
+      "name": "Smelt iron bar",
+      "skill": "smithing",
+      "levelReq": 3,
+      "durationMs": 16000,
+      "xp": 30,
+      "inputs": {
+        "iron_ore": 2
+      },
+      "outputs": {
+        "iron_bar": 1
+      }
+    },
+    "forge_copper_sword": {
+      "name": "Forge copper sword",
+      "skill": "smithing",
+      "levelReq": 2,
+      "durationMs": 20000,
+      "xp": 40,
+      "inputs": {
+        "copper_bar": 3,
+        "oak_log": 1
+      },
+      "outputs": {
+        "copper_sword": 1
+      }
+    },
+    "brew_potion": {
+      "name": "Brew healing potion",
+      "skill": "alchemy",
+      "levelReq": 1,
+      "durationMs": 8000,
+      "xp": 10,
+      "inputs": {
+        "herb": 3
+      },
+      "outputs": {
+        "healing_potion": 1
+      }
+    },
+    "forge_iron_sword": {
+      "name": "Forge iron sword",
+      "skill": "smithing",
+      "levelReq": 4,
+      "durationMs": 30000,
+      "xp": 70,
+      "inputs": {
+        "iron_bar": 3,
+        "oak_log": 1
+      },
+      "outputs": {
+        "iron_sword": 1
+      }
+    },
+    "forge_copper_mail": {
+      "name": "Forge copper mail",
+      "skill": "smithing",
+      "levelReq": 2,
+      "durationMs": 24000,
+      "xp": 50,
+      "inputs": {
+        "copper_bar": 4
+      },
+      "outputs": {
+        "copper_mail": 1
+      }
+    },
+    "forge_iron_mail": {
+      "name": "Forge iron mail",
+      "skill": "smithing",
+      "levelReq": 4,
+      "durationMs": 36000,
+      "xp": 90,
+      "inputs": {
+        "iron_bar": 4
+      },
+      "outputs": {
+        "iron_mail": 1
+      }
+    },
+    "grill_pike": {
+      "name": "Grill pike",
+      "skill": "cooking",
+      "levelReq": 5,
+      "durationMs": 14000,
+      "xp": 50,
+      "inputs": {
+        "pike": 1
+      },
+      "outputs": {
+        "grilled_pike": 1
+      }
+    },
+    "forge_bone_blade": {
+      "name": "Forge bone blade",
+      "skill": "smithing",
+      "levelReq": 5,
+      "durationMs": 36000,
+      "xp": 110,
+      "inputs": {
+        "iron_bar": 2,
+        "bone_dust": 3
+      },
+      "outputs": {
+        "bone_blade": 1
+      }
+    },
+    "forge_spirit_cloak": {
+      "name": "Weave spirit cloak",
+      "skill": "smithing",
+      "levelReq": 6,
+      "durationMs": 40000,
+      "xp": 130,
+      "inputs": {
+        "iron_bar": 2,
+        "ectoplasm": 3,
+        "bogroot": 2
+      },
+      "outputs": {
+        "spirit_cloak": 1
+      }
+    },
+    "forge_copper_knuckles": {
+      "name": "Forge copper knuckles",
+      "skill": "smithing",
+      "levelReq": 2,
+      "durationMs": 20000,
+      "xp": 40,
+      "inputs": {
+        "copper_bar": 3
+      },
+      "outputs": {
+        "copper_knuckles": 1
+      }
+    },
+    "forge_iron_knuckles": {
+      "name": "Forge iron knuckles",
+      "skill": "smithing",
+      "levelReq": 4,
+      "durationMs": 30000,
+      "xp": 70,
+      "inputs": {
+        "iron_bar": 3,
+        "oak_log": 1
+      },
+      "outputs": {
+        "iron_knuckles": 1
+      }
+    },
+    "forge_copper_dagger": {
+      "name": "Forge copper dagger",
+      "skill": "smithing",
+      "levelReq": 2,
+      "durationMs": 20000,
+      "xp": 40,
+      "inputs": {
+        "copper_bar": 2,
+        "oak_log": 1
+      },
+      "outputs": {
+        "copper_dagger": 1
+      }
+    },
+    "forge_iron_dagger": {
+      "name": "Forge iron dagger",
+      "skill": "smithing",
+      "levelReq": 4,
+      "durationMs": 30000,
+      "xp": 70,
+      "inputs": {
+        "iron_bar": 2,
+        "oak_log": 1
+      },
+      "outputs": {
+        "iron_dagger": 1
+      }
+    },
+    "forge_ironbark_bow": {
+      "name": "Carve ironbark bow",
+      "skill": "smithing",
+      "levelReq": 3,
+      "durationMs": 24000,
+      "xp": 55,
+      "inputs": {
+        "ironbark_log": 4,
+        "copper_bar": 1
+      },
+      "outputs": {
+        "ironbark_bow": 1
+      }
+    },
+    "forge_ironbark_staff": {
+      "name": "Carve ironbark staff",
+      "skill": "smithing",
+      "levelReq": 3,
+      "durationMs": 24000,
+      "xp": 55,
+      "inputs": {
+        "ironbark_log": 3,
+        "herb": 3
+      },
+      "outputs": {
+        "ironbark_staff": 1
+      }
+    },
+    "forge_iron_spear": {
+      "name": "Forge iron spear",
+      "skill": "smithing",
+      "levelReq": 4,
+      "durationMs": 30000,
+      "xp": 70,
+      "inputs": {
+        "iron_bar": 3,
+        "ironbark_log": 1
+      },
+      "outputs": {
+        "iron_spear": 1
+      }
+    },
+    "forge_ironbark_vest": {
+      "name": "Stitch ironbark vest",
+      "skill": "smithing",
+      "levelReq": 3,
+      "durationMs": 24000,
+      "xp": 55,
+      "inputs": {
+        "ironbark_log": 5
+      },
+      "outputs": {
+        "ironbark_vest": 1
+      }
+    },
+    "forge_swift_boots": {
+      "name": "Make swift boots",
+      "skill": "smithing",
+      "levelReq": 3,
+      "durationMs": 22000,
+      "xp": 50,
+      "inputs": {
+        "ironbark_log": 3,
+        "copper_bar": 2
+      },
+      "outputs": {
+        "swift_boots": 1
+      }
+    },
+    "forge_bone_amulet": {
+      "name": "Carve bone amulet",
+      "skill": "smithing",
+      "levelReq": 5,
+      "durationMs": 26000,
+      "xp": 90,
+      "inputs": {
+        "bone_dust": 3,
+        "copper_bar": 1
+      },
+      "outputs": {
+        "bone_amulet": 1
+      }
+    },
+    "brew_fen_charm": {
+      "name": "Brew fen charm",
+      "skill": "alchemy",
+      "levelReq": 3,
+      "durationMs": 14000,
+      "xp": 40,
+      "inputs": {
+        "bogroot": 2,
+        "herb": 3
+      },
+      "outputs": {
+        "fen_charm": 1
+      }
+    }
   }
 }

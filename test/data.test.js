@@ -86,4 +86,13 @@ describe("game data integrity", () => {
   it("enemies have sprites", () => {
     for (const id of Object.keys(enemies)) expect(existsSync(`public/sprites/${id}_enemy.png`), id).toBe(true);
   });
+
+  it("equipment is well-formed and every job can wield some weapon", () => {
+    for (const [id, e] of Object.entries(equipment)) {
+      expect(["weapon", "armor", "accessory"], id).toContain(e.slot);
+      if (e.slot === "weapon") expect(e.type, id).toBeTruthy();
+    }
+    const types = new Set(Object.values(equipment).map((e) => e.type));
+    for (const c of classes) expect(c.weaponTypes.some((t) => types.has(t)), `${c.id} has no craftable weapon`).toBe(true);
+  });
 });

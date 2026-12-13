@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { equip, unequip, setSecondary, gearBonus } from "../src/equip.js";
+import { equip, unequip, setSecondary, gearBonus, fitsJob } from "../src/equip.js";
 import { createBattle } from "../src/battle.js";
 
 const base = {
@@ -26,7 +26,7 @@ describe("equipment", () => {
   it("applies gear and secondary skills in battle", () => {
     let s = equip(base, "knight", "copper_sword");
     s = equip(s, "knight", "copper_mail");
-    expect(gearBonus(s.party[0])).toEqual({ atk: 3, def: 2, hp: 4 });
+    expect(gearBonus(s.party[0])).toEqual({ atk: 3, def: 2, hp: 4, spd: 0, move: 0 });
     s = setSecondary(s, "knight", "archer");
     const k = createBattle(s.party, "slime_swarm").units.find((u) => u.id === "knight");
     const plain = createBattle(base.party, "slime_swarm").units.find((u) => u.id === "knight");
@@ -39,5 +39,22 @@ describe("equipment", () => {
     const s = { ...base, party: [{ id: "knight", xp: 0 }, { id: "archer", xp: 10 }] };
     expect(setSecondary(s, "knight", "archer")).toBe(s);
     expect(setSecondary(base, "knight", "knight")).toBe(base);
+  });
+
+  it("restricts weapons by job type but lets anyone wear armor and accessories", () => {
+    expect(fitsJob("knight", "iron_sword")).toBe(true);
+    expect(fitsJob("knight", "ironbark_bow")).toBe(false);
+    expect(fitsJob("berserker", "iron_knuckles")).toBe(true);
+    expect(fitsJob("sage", "iron_mail")).toBe(true);
+    const s = { inventory: { ironbark_bow: 1 }, party: [{ id: "knight", xp: 0 }] };
+    expect(equip(s, "knight", "ironbark_bow")).toBe(s);
+  });
+
+  it("accessories add speed and movement in battle", () => {
+    const s = { inventory: { swift_boots: 1 }, party: [{ id: "knight", xp: 0 }] };
+    const worn = equip(s, "knight", "swift_boots");
+    const [a] = createBattle(s.party, "slime_swarm").units;
+    const [b] = createBattle(worn.party, "slime_swarm").units;
+    expect([b.spd - a.spd, b.move - a.move]).toEqual([2, 1]);
   });
 });

@@ -106,7 +106,8 @@ describe("tactical battle", () => {
   it("the keep gate needs forged gear for a mid-level team", () => {
     const ids = ["knight", "archer", "monk", "thief"];
     const plain = ids.map((id) => ({ id, xp: 200 }));
-    const geared = ids.map((id) => ({ id, xp: 200, equip: { weapon: "iron_sword", armor: "iron_mail" } }));
+    const weapons = { knight: "iron_sword", archer: "ironbark_bow", monk: "iron_knuckles", thief: "iron_dagger" };
+    const geared = ids.map((id) => ({ id, xp: 200, equip: { weapon: weapons[id], armor: "iron_mail" } }));
     expect(simulate(createBattle(plain, "keep_gate")).result).toBe("lose");
     expect(simulate(createBattle(geared, "keep_gate")).result).toBe("win");
   });

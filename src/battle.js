@@ -39,7 +39,7 @@ function partyUnit(member, [x, y], defs, party) {
   const known = new Set(own.map((k) => k.name));
   const skills = [...own, ...secondarySkills(member, party, defs.classes).filter((k) => !known.has(k.name))];
   return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: cls.name, level: lv, x, y, hp, maxHp: hp, statuses: [],
-    atk: scale(s.atk, 0.1, lv) + gear.atk, def: scale(s.def, 0.08, lv) + gear.def, move: s.move, spd: s.spd, skills };
+    atk: scale(s.atk, 0.1, lv) + gear.atk, def: scale(s.def, 0.08, lv) + gear.def, move: s.move + gear.move, spd: s.spd + gear.spd, skills };
 }
 
 function enemyUnit(id, index, [x, y], defs) {

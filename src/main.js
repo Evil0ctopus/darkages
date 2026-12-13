@@ -5,7 +5,7 @@ import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
 import classData from "../data/classes.json";
 import { canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate } from "./party.js";
 import equipData from "../data/equipment.json";
-import { SLOTS, equip, unequip, setSecondary, canSetSecondary } from "./equip.js";
+import { SLOTS, fitsJob, equip, unequip, setSecondary, canSetSecondary } from "./equip.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { applyRewards, MAX_PARTY } from "./battle.js";
@@ -189,7 +189,7 @@ function syncGear(member, selects) {
   const locked = battleUi.isActive();
   for (const slot of SLOTS) {
     const cur = member.equip?.[slot] ?? "";
-    const owned = Object.keys(equipData).filter((k) => equipData[k].slot === slot && ((state.inventory?.[k] ?? 0) > 0 || k === cur));
+    const owned = Object.keys(equipData).filter((k) => equipData[k].slot === slot && fitsJob(member.id, k) && ((state.inventory?.[k] ?? 0) > 0 || k === cur));
     const opts = [["", "none"], ...owned.map((k) => [k, itemName(k)])];
     setOptions(selects[slot], opts, cur, locked);
   }
