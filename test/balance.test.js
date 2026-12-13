@@ -1,0 +1,26 @@
+import { describe, it, expect } from "vitest";
+import { createBattle, aiTurn } from "../src/battle.js";
+
+// Auto-plays a full party (AI on both sides) so progression gates stay meaningful when stats change.
+const xpFor = (lv) => 50 * (lv - 1) ** 2;
+const WEAPON = { knight: "iron_sword", archer: "ironbark_bow", white_healer: "ironbark_staff", black_mage: "ironbark_staff" };
+const gear = { none: () => ({}), copper: () => ({ armor: "copper_mail" }), iron: (id) => ({ armor: "iron_mail", weapon: WEAPON[id] }) };
+
+function wins(encounter, level, tier) {
+  let b = createBattle(Object.keys(WEAPON).map((id) => ({ id, xp: xpFor(level), equip: gear[tier](id) })), encounter);
+  for (let i = 0; i < 2000 && !b.result; i++) b = aiTurn(b);
+  return b.result === "win";
+}
+
+describe("progression gates", () => {
+  it("keep gate needs gear: a bare level 4 party loses, an iron-geared one wins", () => {
+    expect(wins("keep_gate", 4, "none")).toBe(false);
+    expect(wins("keep_gate", 4, "iron")).toBe(true);
+  });
+
+  it("the Ember Drake is a late boss", () => {
+    expect(wins("drake_roost", 3, "iron")).toBe(false);
+    expect(wins("drake_roost", 8, "copper")).toBe(false);
+    expect(wins("drake_roost", 8, "iron")).toBe(true);
+  });
+});
