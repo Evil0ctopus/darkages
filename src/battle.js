@@ -1,3 +1,4 @@
+import { ascensionBonus } from "./prestige.js";
 import classes from "../data/classes.json";
 import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
@@ -406,9 +407,11 @@ export const jpReward = (enc) => enc.jp ?? Math.round(enc.xp / 3);
 export function applyRewards(state, b, defs = DEFS) {
   if (b.result !== "win") return state;
   const enc = defs.encounters[b.encounterId];
+  const bonus = ascensionBonus(state);
+  const firstClear = enc.boss && !state.stats?.wins?.[b.encounterId] ? enc.firstClearGold ?? 0 : 0;
   const fought = new Set(b.units.filter((u) => u.side === "party").map((u) => u.id));
-  const party = (state.party ?? []).map((m) => (fought.has(m.id) ? { ...m, xp: (m.xp ?? 0) + enc.xp, jp: (m.jp ?? 0) + Math.round((jpReward(enc) * (100 + passiveTotals(m).perk.jp)) / 100) } : m));
+  const party = (state.party ?? []).map((m) => (fought.has(m.id) ? { ...m, xp: (m.xp ?? 0) + Math.round(enc.xp * bonus), jp: (m.jp ?? 0) + Math.round((jpReward(enc) * (100 + passiveTotals(m).perk.jp)) / 100) } : m));
   const inventory = { ...(state.inventory ?? {}) };
   for (const [k, n] of Object.entries(enc.drops ?? {})) inventory[k] = (inventory[k] ?? 0) + n;
-  return recordWin({ ...state, party, inventory, gold: (state.gold ?? 0) + goldReward(enc) }, b.encounterId);
+  return recordWin({ ...state, party, inventory, gold: (state.gold ?? 0) + Math.round(goldReward(enc) * bonus) + firstClear }, b.encounterId);
 }

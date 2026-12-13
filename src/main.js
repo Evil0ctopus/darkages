@@ -13,19 +13,23 @@ import { startCraft, stopCraft, canCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { applyRewards, memberStats } from "./battle.js";
 import { createBattleUi } from "./battleUi.js";
-import { summarizeAway } from "./away.js";
+import { summarizeAway, offlineWindow } from "./away.js";
+import { achievementDefs, achievementProgress, hasAchievement, checkAchievements } from "./achievements.js";
+import { canAscend, ascend, ascensionBonus, BONUS_PER_ASCENSION } from "./prestige.js";
 import { sell, buy, canBuy, buyTool, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "./economy.js";
 import { availableQuests, questProgress, canClaim, claim, isDone, questDefs, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted } from "./audio.js";
 import { arrivedAt, notifyArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
-import { loadState, saveState, resetState } from "./save.js";
+import { loadState, saveState, resetState, exportSave, importSave } from "./save.js";
 import { itemName, itemCategory, CATEGORIES, statText, gearKind } from "./items.js";
 import { maybeTrigger, eventDef, canChoose, chooseEvent, dismissEvent } from "./events.js";
 
 const BASE = import.meta.env.BASE_URL;
 const loaded = loadState(world.start);
-let state = advance(loaded, Date.now(), { offlineGapMs: 0 }); // offline progress at 1x
-const awaySummary = summarizeAway(loaded, state, state.lastTick - loaded.lastTick);
+const startedAt = Date.now();
+const offline = offlineWindow(loaded.lastTick, startedAt);
+let state = { ...advance(loaded, offline.credited, { offlineGapMs: 0 }), lastTick: startedAt }; // offline progress at 1x, capped
+const awaySummary = summarizeAway(loaded, state, offline.credited - loaded.lastTick, offline.capped);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -73,6 +77,18 @@ function travel(to) {
   ui.sel = to;
 }
 
+// The marker lives outside #map so moving it never replaces the buttons.
+function updateMarker() {
+  const m = $("marker");
+  const p = travelProgress(state);
+  m.hidden = !p;
+  if (!p) return;
+  const a = world.locations[state.location];
+  const b = world.locations[state.travel.to];
+  m.style.left = `${a.x + (b.x - a.x) * p.fraction}%`;
+  m.style.top = `${a.y + (b.y - a.y) * p.fraction}%`;
+}
+
 function renderMap() {
   const here = world.locations[state.location];
   const seen = new Set();
@@ -93,6 +109,7 @@ function renderMap() {
   }).join("");
 }
 
+const bossBadge = (en) => (en.boss ? ` <span class="badge boss">Boss${en.firstClearGold ? ` · first win +${en.firstClearGold}g` : ""}</span>` : "");
 const enemyCounts = (ids) => {
   const c = {};
   for (const e of ids) c[e] = (c[e] ?? 0) + 1;
@@ -128,7 +145,7 @@ function renderLocInfo() {
     : `<p class="note">No market here. Sell goods at ${eco.shopLocations.map((s) => esc(world.locations[s].name)).join(" or ")}.</p>`);
   const fights = (loc.encounters ?? []).length ? block("⚔", "Battles", list(loc.encounters.map((e) => {
     const en = encounterData[e];
-    return `<b>${esc(en.name)}</b>: ${esc(enemyCounts(en.enemies))}<br><small>Rewards: ${en.xp} XP${en.drops ? `, ${esc(plain(en.drops))}` : ""}</small>`;
+    return `<b>${esc(en.name)}</b>${bossBadge(en)}: ${esc(enemyCounts(en.enemies))}<br><small>Rewards: ${en.xp} XP${en.drops ? `, ${esc(plain(en.drops))}` : ""}</small>`;
   }))) : "";
   const qs = quests.length ? block("📜", "Quests", list(quests.map(([, q]) => `<b>${esc(q.name)}</b>${q.unlocks ? ` <small>(unlocks ${esc(q.unlocks)})</small>` : ""}`))) : "";
 
@@ -216,7 +233,7 @@ function renderBattleList() {
   const rows = loc.encounters.map((e) => {
     const en = encounterData[e];
     const wins = state.stats?.wins?.[e] ?? 0;
-    return `<div class="row"><div class="info"><b>${esc(en.name)}</b> <small>${wins ? `won ${wins}×` : "not yet won"}</small>
+    return `<div class="row"><div class="info"><b>${esc(en.name)}</b>${bossBadge(en)} <small>${wins ? `won ${wins}×` : "not yet won"}</small>
       <div>${esc(enemyCounts(en.enemies))}</div><small>Rewards: ${en.xp} XP${en.drops ? `, ${esc(plain(en.drops))}` : ""}</small></div>
       <button class="fight" data-act="fight" data-id="${e}" ${squad.length ? "" : "disabled"}>Fight</button></div>`;
   }).join("");
@@ -379,7 +396,19 @@ function renderQuests() {
       <div class="note">Turn in at <b>${esc(world.locations[q.at].name)}</b>${reward ? ` · Reward: ${esc(reward)}` : ""}</div>
       <button data-act="claim" data-id="${id}" ${canClaim(state, id) ? "" : "disabled"}>Turn in</button></div>`;
   }).join("");
-  return `<h2>Quests</h2>${ending}${rows || (ending ? "" : `<p class="note">No quests available right now.</p>`)}`;
+  const achs = Object.entries(achievementDefs).map(([id, a]) => {
+    const p = achievementProgress(state, a);
+    const done = hasAchievement(state, id);
+    return `<div class="ach ${done ? "done" : ""}"><b>${done ? "🏆" : "○"} ${esc(a.name)}</b><div class="note">${esc(a.desc)}${done ? "" : ` (${p.have}/${p.need})`}</div></div>`;
+  }).join("");
+  const asc = state.ascensions ?? 0;
+  const ascendBox = canAscend(state)
+    ? `<div class="ascend-box"><b>Ascend</b> — start a new game with a permanent +${BONUS_PER_ASCENSION * 100}% XP and gold bonus per ascension. Your achievements are kept; everything else resets.
+      <div><button class="go" data-act="ascend">Ascend now</button></div></div>`
+    : "";
+  const bonus = asc ? `<p class="note">Ascensions: ${asc} · battle XP and gold ×${ascensionBonus(state).toFixed(1)}</p>` : "";
+  return `<h2>Quests</h2>${ending}${ascendBox}${bonus}${rows || (ending ? "" : `<p class="note">No quests available right now.</p>`)}
+    <h2>Achievements</h2><div class="ach-grid">${achs}</div>`;
 }
 
 // ---- Shell ------------------------------------------------------------------------------
@@ -438,6 +467,7 @@ function render() {
   switch (ui.tab) {
     case "world":
       setHtml($("map"), renderMap());
+      updateMarker();
       setHtml($("locinfo"), renderLocInfo());
       break;
     case "here": setHtml(panels.here, renderHere()); break;
@@ -477,6 +507,13 @@ const actions = {
   "learn-passive": sub((s, d) => learnPassive(s, memberId(), d.id)),
   "event-choose": sub((s, d) => chooseEvent(s, Number(d.i))),
   "event-close": sub((s) => dismissEvent(s)),
+  ascend: () => {
+    if (!canAscend(state) || !confirm("Ascend? Your progress resets, but you keep achievements and gain a permanent bonus.")) return;
+    state = unlockAchievements(ascend(advance(state), world.start));
+    ui.sel = state.location;
+    ui.member = null;
+    showHeroSelect();
+  },
 };
 
 document.addEventListener("click", (e) => {
@@ -504,9 +541,11 @@ if (awaySummary) {
   const list = (o, f) => Object.entries(o).map(([k, n]) => f(k, n)).join(", ");
   awayEl.innerHTML = `<b>While you were away (${formatDuration(awaySummary.gapMs)}):</b> ` + [
     awaySummary.arrived && `arrived at ${esc(world.locations[awaySummary.arrived].name)}`,
+    awaySummary.gold && `${awaySummary.gold > 0 ? "+" : ""}${awaySummary.gold}g`,
+    awaySummary.crafted && "your craft finished",
     list(awaySummary.items, (k, n) => `${n > 0 ? "+" : ""}${n} ${itemName(k)}`),
     list(awaySummary.xp, (k, n) => `+${n} ${skillData.skills[k]} xp`),
-  ].filter(Boolean).join("; ") + `. <button>Dismiss</button>`;
+  ].filter(Boolean).join("; ") + `.${awaySummary.capped ? " <em>Progress is credited for 12h at most.</em>" : ""} <button>Dismiss</button>`;
   awayEl.querySelector("button").onclick = () => { awayEl.hidden = true; };
   awayEl.hidden = false;
 }
@@ -523,6 +562,24 @@ const syncNotify = () => { notifyBtn.textContent = notifyEnabled() ? "Alerts: on
 notifyBtn.hidden = !notifySupported();
 notifyBtn.onclick = async () => { await setNotify(!notifyEnabled()); syncNotify(); };
 syncNotify();
+$("export").onclick = async () => {
+  const text = exportSave(state);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Save copied to clipboard.");
+  } catch {
+    prompt("Copy your save:", text);
+  }
+};
+$("import").onclick = () => {
+  const text = prompt("Paste an exported save. This replaces your current progress.");
+  if (!text) return;
+  const imported = importSave(text, (s) => !!world.locations[s.location]);
+  if (!imported) return toast("That save could not be read.");
+  state = { ...imported, lastTick: Date.now() };
+  saveState(state);
+  location.reload();
+};
 $("reset").onclick = () => {
   if (!confirm("Delete your save and start over?")) return;
   resetState();
@@ -564,10 +621,25 @@ function showHeroSelect() {
 }
 if (!(state.party ?? []).length) showHeroSelect();
 
+function toast(html) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = html;
+  $("toasts").append(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+function unlockAchievements(s) {
+  const r = checkAchievements(s);
+  for (const id of r.unlocked) toast(`🏆 <b>${esc(achievementDefs[id].name)}</b> · +${achievementDefs[id].gold}g`);
+  return r.state;
+}
+
 function frame() {
   const prev = state;
   state = advance(state);
   state = maybeTrigger(state);
+  state = unlockAchievements(state);
   const arrived = arrivedAt(prev, state);
   if (arrived) {
     play("arrive");

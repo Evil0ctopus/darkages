@@ -128,6 +128,8 @@ section[hidden], #battle[hidden] { display: none; }
 #map { border: 4px solid var(--cream); border-radius: 8px; box-shadow: 0 0 0 3px var(--ink), 0 6px 14px #0008; image-rendering: pixelated; margin-top: 8px; }
 .node { background: linear-gradient(#4d63d6, #2a3a9c); border: 2px solid var(--cream); border-radius: 6px; box-shadow: 0 3px 0 var(--ink); font-size: 14px; text-shadow: 0 1px 0 var(--ink); }
 .node:not(:disabled):hover { filter: brightness(1.2); }
+/* The global button:active transform would drop the centering translate and make the node jump away from the cursor mid-click. */
+.node:active:not(:disabled) { transform: translate(-50%, calc(-50% + 3px)); }
 .node.current, .node.current:disabled { background: linear-gradient(#ffd96a, #d49a1c); color: var(--ink); text-shadow: none; box-shadow: 0 3px 0 var(--ink), 0 0 12px #f2c14e; }
 .node:disabled { background: #1c2358; color: #aab; }
 .bar { height: 14px; border: 2px solid var(--ink); border-radius: 7px; background: #0b0d24; overflow: hidden; }
@@ -276,3 +278,29 @@ main { max-width: 1240px; }
 /* Skill tree */
 .member h4 { margin: 10px 0 4px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold, #e6c15a); }
 .need { color: #e08a7a; }
+
+/* Map scrolling, travel marker and mobile tap targets */
+#map-scroll { overflow-x: auto; }
+#map-wrap { position: relative; min-width: 600px; }
+#marker-layer { position: absolute; inset: 4px; pointer-events: none; z-index: 2; }
+#marker { position: absolute; transform: translate(-50%, -50%); font-size: 22px; filter: drop-shadow(0 2px 2px #000); }
+#marker[hidden] { display: none; }
+@media (max-width: 700px) {
+  .node { min-height: 36px; }
+  #tabs .tab { min-width: 0; font-size: 14px; padding: 10px 6px; }
+  header { gap: 6px; }
+  header button, select { min-height: 34px; }
+}
+
+/* Toasts */
+#toasts { position: fixed; top: 10px; right: 10px; z-index: 12; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.toast { padding: 8px 14px; background: linear-gradient(var(--win-top), var(--win-bot)); border: 3px solid var(--gold); border-radius: 8px; box-shadow: 0 4px 14px #000a; color: var(--cream); animation: toast-in 0.25s ease-out; }
+.toast b { color: var(--gold); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Achievements, bosses and ascension */
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.ach { padding: 8px; border: 2px solid #0d0e15; background: #272a3d; opacity: 0.75; }
+.ach.done { opacity: 1; border-color: var(--gold); }
+.badge.boss { background: #a3262a; color: #fff; }
+.ascend-box { margin: 12px 0; padding: 10px; border: 2px dashed var(--gold); }

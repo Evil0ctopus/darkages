@@ -12,6 +12,7 @@
   <body>
     <div id="hero-select" hidden></div>
     <div id="event-modal" hidden></div>
+    <div id="toasts"></div>
     <main>
       <header>
         <h1>Darkages</h1>
@@ -25,13 +26,20 @@
         </label>
         <button id="mute"></button>
         <button id="notify"></button>
+        <button id="export" title="Copy your save to the clipboard">Export</button>
+        <button id="import" title="Load a save from text">Import</button>
         <button id="reset">Reset</button>
       </header>
       <section id="away" hidden></section>
       <section id="status"></section>
       <nav id="tabs"></nav>
       <div class="panel" id="p-world">
-        <div id="map"></div>
+        <div id="map-scroll">
+          <div id="map-wrap">
+            <div id="map"></div>
+            <div id="marker-layer"><div id="marker" hidden>🧭</div></div>
+          </div>
+        </div>
         <section id="locinfo"></section>
       </div>
       <section class="panel" id="p-here" hidden></section>
