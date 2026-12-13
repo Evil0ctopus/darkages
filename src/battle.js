@@ -448,6 +448,6 @@ export function applyRewards(state, b, defs = DEFS) {
   const inventory = { ...(state.inventory ?? {}) };
   for (const [k, n] of Object.entries(enc.drops ?? {})) inventory[k] = (inventory[k] ?? 0) + n;
   if (enc.boss && !b.rift) inventory[RIFT_KEY] = (inventory[RIFT_KEY] ?? 0) + 1; // story bosses drop a rift key
-  const next = { ...state, party, inventory, gold: (state.gold ?? 0) + Math.round(goldReward(enc) * bonus * (1 + perkValue(state.perks, "fortune"))) + firstClear };
+  const next = { ...state, stats: { ...state.stats, battles: (state.stats?.battles ?? 0) + 1 }, party, inventory, gold: (state.gold ?? 0) + Math.round(goldReward(enc) * bonus * (1 + perkValue(state.perks, "fortune"))) + firstClear };
   return b.rift ? next : recordWin(next, b.encounterId);
 }

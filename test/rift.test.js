@@ -38,7 +38,7 @@ describe("rifts", () => {
     const rewarded = applyRewards({ ...base, inventory: {} }, b);
     expect(rewarded.inventory.mithril_ore).toBeGreaterThan(0);
     expect(rewarded.inventory.drake_scale).toBeGreaterThan(0);
-    expect(rewarded.stats).toBeUndefined();
+    expect(rewarded.stats.wins).toBeUndefined();
     const next = afterRiftBattle({ ...rewarded, rift: { floor: 3 } }, b);
     expect(next.rift.floor).toBe(4);
     expect(next.riftBest).toBe(3);

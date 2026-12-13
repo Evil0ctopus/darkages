@@ -7,7 +7,8 @@ import { canAscend, ascensionBonus, BONUS_PER_ASCENSION } from "../prestige.js";
 import { availableQuests, questProgress, canClaim, isDone, questDefs } from "../quests.js";
 import { itemName } from "../items.js";
 import { ctx } from "./ctx.js";
-import { esc, plain } from "./util.js";
+import { goalList } from "../goals.js";
+import { esc, plain, bar, gold } from "./util.js";
 
 // ---- Quests -----------------------------------------------------------------------------
 export function renderQuests() {
@@ -32,6 +33,11 @@ export function renderQuests() {
     const done = hasAchievement(state, id);
     return `<div class="ach ${done ? "done" : ""}"><b>${done ? "🏆" : "○"} ${esc(a.name)}</b><div class="note">${esc(a.desc)}${done ? "" : ` (${p.have}/${p.need})`}</div></div>`;
   }).join("");
+  const goalRow = (g) => `<div class="row ${g.claimed ? "active" : ""}"><div class="info"><b>${esc(g.label)}: ${g.have}/${g.need}</b>
+      <small>${gold(g.gold)}${g.items ? ` + ${esc(plain(g.items))}` : ""}</small>${bar(g.have / g.need)}</div>
+      <button class="small" data-act="goal" data-id="${g.id}" ${g.done && !g.claimed ? "" : "disabled"}>${g.claimed ? "Claimed" : "Claim"}</button></div>`;
+  const goals = goalList(state);
+  const goalBox = goals.length ? ["daily", "weekly"].map((p) => `<div class="group"><h3>${p === "daily" ? "Daily goals" : "Weekly goals"} <small>${p === "daily" ? "reset at 00:00 UTC" : "reset Monday 00:00 UTC"}</small></h3>${goals.filter((g) => g.period === p).map(goalRow).join("")}</div>`).join("") : "";
   const asc = state.ascensions ?? 0;
   const ascendBox = canAscend(state)
     ? `<div class="ascend-box"><b>Ascend</b> — start a new game with a permanent +${BONUS_PER_ASCENSION * 100}% XP and gold bonus per ascension. You earn an ascension perk point; achievements and perks are kept, everything else resets.
@@ -41,6 +47,6 @@ export function renderQuests() {
       <button class="small" data-act="perk" data-id="${id}" ${canBuyPerk(state, id) ? "" : "disabled"}>Rank up</button></div>`).join("") : "";
   const perkBox = asc ? `<div class="group"><h3>Ascension perks <small>${perkPoints(state)} point${perkPoints(state) === 1 ? "" : "s"} · 1 per ascension</small></h3>${perkRows}</div>` : "";
   const bonus = asc ? `<p class="note">Ascensions: ${asc} · battle XP and gold ×${ascensionBonus(state).toFixed(1)}</p>` : "";
-  return `<h2>Quests</h2>${ending}${ascendBox}${bonus}${perkBox}${rows || (ending ? "" : `<p class="note">No quests available right now.</p>`)}
+  return `<h2>Goals</h2>${goalBox}<h2>Quests</h2>${ending}${ascendBox}${bonus}${perkBox}${rows || (ending ? "" : `<p class="note">No quests available right now.</p>`)}
     <h2>Achievements</h2><div class="ach-grid">${achs}</div>`;
 }

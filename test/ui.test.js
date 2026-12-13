@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import world from "../data/locations.json";
 import classes from "../data/classes.json";
 import equipment from "../data/equipment.json";
+import { ensureGoals } from "../src/goals.js";
 import { newState } from "../src/save.js";
 import { ctx } from "../src/ui/ctx.js";
 import { renderMap, renderLocInfo } from "../src/ui/world.js";
@@ -67,6 +68,8 @@ describe("view modules", () => {
     clean(renderParty());
     const q = renderQuests();
     expect(q).toContain("Ascension perks");
+    ctx.state = ensureGoals(ctx.state, Date.UTC(2026, 0, 5));
+    expect(renderQuests()).toContain("Daily goals");
     clean(q);
   });
 

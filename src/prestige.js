@@ -18,6 +18,8 @@ export function ascend(state, startLocation, now = Date.now()) {
     achievements: state.achievements ?? [],
     ascensions: (state.ascensions ?? 0) + 1,
     perks: state.perks ?? {},
+    // Counters restart from zero, but claimed goals stay claimed so ascending cannot be used to claim twice.
+    ...(state.goals ? { goals: { ...state.goals, base: { daily: {}, weekly: {} } } } : {}),
     ...(perkValue(state.perks, "headstart") ? { gold: perkValue(state.perks, "headstart") } : {}),
   };
 }
