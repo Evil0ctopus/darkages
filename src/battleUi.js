@@ -1,3 +1,4 @@
+import { play } from "./audio.js";
 import encounters from "../data/encounters.json";
 import { jpReward, goldReward, heightAt, zoneAt, facingOf, flankOf, skillValue, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
 
@@ -37,6 +38,15 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     }
     if (hurt && attacker) out.units.set(attacker.uid, { ...(out.units.get(attacker.uid) ?? {}), lunge: attacker.side });
     return out;
+  }
+
+  function playFx(prev, next) {
+    if (!prev || prev.encounterId !== next.encounterId) return;
+    if (next.result && !prev.result) return play(next.result === "win" ? "win" : next.result === "lose" ? "lose" : "click");
+    if (fx.dead.length) return play("death");
+    const texts = [...fx.units.values()].map((e) => e.cls);
+    if (texts.includes("hit")) play("hit");
+    else if (texts.includes("healed")) play("heal");
   }
 
   const playerTurn = () => b && !b.result && activeUnit(b).side === "party";
@@ -82,6 +92,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     root.hidden = false;
     if (b !== shown) {
       fx = diffFx(shown, b);
+      playFx(shown, b);
       shown = b;
       onChange(b);
     } else {

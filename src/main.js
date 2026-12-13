@@ -15,6 +15,8 @@ import { summarizeAway } from "./away.js";
 import { sell, buy, canBuy, buyTool, canBuyTool, ownsTool, isShopHere, goldOf } from "./economy.js";
 import eco from "../data/economy.json";
 import { availableQuests, questProgress, canClaim, claim, isDone, questDefs, routeOpen } from "./quests.js";
+import { play, isMuted, setMuted } from "./audio.js";
+import { arrivedAt, notifyArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState } from "./save.js";
 
 const itemName = (k) => k.replace(/_/g, " ");
@@ -352,7 +354,13 @@ function renderStatus() {
 
 let wasTraveling = !!state.travel;
 function frame() {
+  const prev = state;
   state = advance(state);
+  const arrived = arrivedAt(prev, state);
+  if (arrived) {
+    play("arrive");
+    notifyArrival(world.locations[arrived].name);
+  }
   if (wasTraveling !== !!state.travel) renderMap();
   wasTraveling = !!state.travel;
   renderStatus();
@@ -364,6 +372,15 @@ function frame() {
 speedEl.onchange = () => {
   state = { ...advance(state), speed: Number(speedEl.value) };
 };
+const muteEl = document.getElementById("mute");
+const syncMute = () => { muteEl.textContent = isMuted() ? "Sound: off" : "Sound: on"; };
+muteEl.onclick = () => { setMuted(!isMuted()); syncMute(); play("click"); };
+syncMute();
+const notifyBtn = document.getElementById("notify");
+const syncNotify = () => { notifyBtn.textContent = notifyEnabled() ? "Alerts: on" : "Alerts: off"; };
+notifyBtn.hidden = !notifySupported();
+notifyBtn.onclick = async () => { await setNotify(!notifyEnabled()); syncNotify(); };
+syncNotify();
 document.getElementById("reset").onclick = () => {
   resetState();
   location.reload();
