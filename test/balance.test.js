@@ -5,7 +5,8 @@ import { aiTurn } from "../src/battleAi.js";
 // Auto-plays a full party (AI on both sides) so progression gates stay meaningful when stats change.
 const xpFor = (lv) => 50 * (lv - 1) ** 2;
 const WEAPON = { knight: "iron_sword", archer: "ironbark_bow", white_healer: "ironbark_staff", black_mage: "ironbark_staff" };
-const gear = { none: () => ({}), copper: () => ({ armor: "copper_mail" }), iron: (id) => ({ armor: "iron_mail", weapon: WEAPON[id] }) };
+const MITHRIL = { knight: "mithril_sword", archer: "mithril_bow", white_healer: "mithril_staff", black_mage: "mithril_staff" };
+const gear = { mithril: (id) => ({ armor: "mithril_mail", weapon: MITHRIL[id] }), none: () => ({}), copper: () => ({ armor: "copper_mail" }), iron: (id) => ({ armor: "iron_mail", weapon: WEAPON[id] }) };
 
 function wins(encounter, level, tier) {
   let b = createBattle(Object.keys(WEAPON).map((id) => ({ id, xp: xpFor(level), equip: gear[tier](id) })), encounter);
@@ -35,6 +36,14 @@ describe("progression gates", () => {
     expect(wins("ashen_gauntlet", 6, "iron")).toBe(false);
     expect(wins("ashen_gauntlet", 12, "none")).toBe(false);
     expect(wins("ashen_gauntlet", 10, "iron")).toBe(true);
+  });
+
+  it("Starfall Spire is post-game: iron gear fails, a high-level mithril party beats the Void Seraph", () => {
+    expect(wins("starfall_patrol", 10, "iron")).toBe(false);
+    expect(wins("starfall_patrol", 18, "mithril")).toBe(true);
+    expect(wins("void_seraph", 24, "iron")).toBe(false);
+    expect(wins("void_seraph", 10, "mithril")).toBe(false);
+    expect(wins("void_seraph", 18, "mithril")).toBe(true);
   });
 
   it("optional fights stay in their tier: easy early, elite late", () => {

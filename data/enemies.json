@@ -12,5 +12,8 @@
   "harpy": {"ai": "assassin", "name": "Sea Harpy", "glyph": "H", "color": "#6b87b8", "hp": 26, "atk": 15, "def": 2, "move": 5, "spd": 9, "skills": [{"name": "Talon Dive", "type": "attack", "range": 2, "mult": 1}]},
   "dire_bear": {"name": "Dire Bear", "glyph": "B", "color": "#7a4a22", "hp": 95, "atk": 20, "def": 5, "move": 3, "spd": 4, "skills": [{"name": "Maul", "type": "attack", "range": 1, "mult": 1.2}]},
   "fallen_knight": {"name": "Fallen Knight", "glyph": "F", "color": "#8a3a3a", "hp": 62, "atk": 19, "def": 9, "move": 3, "spd": 5, "skills": [{"name": "Rusted Cleave", "type": "attack", "range": 1, "mult": 1.1}]},
-  "crystal_golem": {"ai": "guardian", "name": "Crystal Golem", "glyph": "X", "color": "#4fd0e8", "hp": 115, "atk": 20, "def": 12, "move": 2, "spd": 2, "skills": [{"name": "Shard Burst", "type": "attack", "range": 2, "mult": 1, "magic": true}]}
+  "crystal_golem": {"ai": "guardian", "name": "Crystal Golem", "glyph": "X", "color": "#4fd0e8", "hp": 115, "atk": 20, "def": 12, "move": 2, "spd": 2, "skills": [{"name": "Shard Burst", "type": "attack", "range": 2, "mult": 1, "magic": true}]},
+  "star_wisp": {"ai": "sniper", "name": "Star Wisp", "glyph": "W", "color": "#9b7bff", "hp": 95, "atk": 38, "def": 6, "move": 4, "spd": 8, "skills": [{"name": "Starlance", "type": "attack", "range": 3, "mult": 1, "magic": true, "status": {"kind": "atk_down", "turns": 2, "amount": 3}}]},
+  "spire_warden": {"ai": "guardian", "name": "Spire Warden", "glyph": "P", "color": "#2b4a8a", "hp": 320, "atk": 34, "def": 24, "move": 2, "spd": 3, "skills": [{"name": "Star Halberd", "type": "attack", "range": 1, "mult": 1.2}]},
+  "void_seraph": {"name": "Void Seraph", "glyph": "V", "color": "#7a2bd1", "hp": 950, "atk": 46, "def": 20, "move": 3, "spd": 7, "skills": [{"name": "Void Lance", "type": "attack", "range": 4, "mult": 1, "magic": true, "status": {"kind": "def_down", "turns": 2, "amount": 3}}]}
 }

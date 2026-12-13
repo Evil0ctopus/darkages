@@ -50,6 +50,13 @@ export const AMBIENCE = {
     ],
     blips: null,
   },
+  spire: {
+    layers: [
+      { filter: "bandpass", f: 900, q: 0.3, gain: 0.14, lfo: { rate: 0.1, depth: 0.5 } },
+      { filter: "lowpass", f: 220, q: 0.5, gain: 0.12 },
+    ],
+    blips: { every: [4, 10], sounds: [[chirp(2200, 3200, 0.5, 0.03, "sine", 0.02)]] },
+  },
   quarry: {
     layers: [{ filter: "bandpass", f: 500, q: 0.4, gain: 0.09, lfo: { rate: 0.06, depth: 0.6 } }],
     blips: { every: [3, 8], sounds: [[tick(2500, 0.05, 0.07), chirp(1400, 1350, 0.25, 0.04, "sine", 0.01)]] },

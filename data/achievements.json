@@ -23,5 +23,6 @@
   "paragon_10": { "name": "Paragon", "desc": "Reach paragon level 10 with any hero.", "type": "paragon", "level": 10, "gold": 2000 },
   "paragon_25": { "name": "Living Legend", "desc": "Reach paragon level 25 with any hero.", "type": "paragon", "level": 25, "gold": 5000 },
   "perks_5": { "name": "Blessed", "desc": "Own 5 ranks of ascension perks.", "type": "perks", "ranks": 5, "gold": 1000 },
-  "perks_15": { "name": "Ascendant", "desc": "Own 15 ranks of ascension perks.", "type": "perks", "ranks": 15, "gold": 4000 }
+  "perks_15": { "name": "Ascendant", "desc": "Own 15 ranks of ascension perks.", "type": "perks", "ranks": 15, "gold": 4000 },
+  "starfallen": { "name": "Starfallen", "desc": "Defeat the Void Seraph.", "type": "quest", "quest": "void_seraph", "gold": 1000 }
 }

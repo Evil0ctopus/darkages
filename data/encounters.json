@@ -585,5 +585,33 @@
   "biome": "keep",
   "heights": [[6, 2, 1], [6, 3, 1]],
   "zones": [[5, 1, "flame"], [5, 4, "flame"], [2, 2, "spring"]]
+ },
+ "spire_wardens": {
+  "name": "Spire Wardens",
+  "enemies": ["spire_warden", "star_wisp", "star_wisp"],
+  "walls": [[3, 1], [3, 4], [4, 2]],
+  "xp": 520,
+  "drops": { "star_shard": 1, "mithril_ore": 2 },
+  "biome": "keep"
+ },
+ "starfall_patrol": {
+  "name": "Starfall Patrol",
+  "enemies": ["star_wisp", "star_wisp", "star_wisp", "spire_warden"],
+  "walls": [[3, 2], [4, 3]],
+  "xp": 560,
+  "drops": { "star_shard": 1, "drake_scale": 1 },
+  "biome": "ruins"
+ },
+ "void_seraph": {
+  "name": "The Void Seraph",
+  "boss": true,
+  "firstClearGold": 900,
+  "enemies": ["void_seraph", "spire_warden", "star_wisp", "star_wisp"],
+  "walls": [[3, 0], [3, 5], [4, 2], [4, 3]],
+  "xp": 1100,
+  "drops": { "star_shard": 3, "drake_scale": 2, "mithril_bar": 1 },
+  "biome": "keep",
+  "heights": [[6, 2, 1], [6, 3, 1]],
+  "zones": [[5, 1, "flame"], [5, 4, "flame"], [2, 2, "spring"]]
  }
 }
