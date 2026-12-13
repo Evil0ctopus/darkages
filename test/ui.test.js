@@ -40,11 +40,24 @@ describe("view modules", () => {
   it("renders every location action tab", () => {
     for (const id of Object.keys(world.locations)) {
       ctx.state = { ...full(), location: id };
-      for (const sub of ["gather", "craft", "market", "battle"]) {
+      for (const sub of ["gather", "craft", "market", "mystic", "battle"]) {
         ctx.ui = { tab: "here", sub, sel: id, member: null, recruiting: false };
         clean(renderHere());
       }
     }
+  });
+
+  it("renders the Mystic with worn and bagged pieces, a set bonus and the rift panel", () => {
+    const piece = (uid, base) => ({ uid, base, rarity: "legendary", power: "execute", affixes: { atk: 3, crit: 9 } });
+    ctx.state = { ...full(), location: "keep", rift: { floor: 4 }, gear: [piece("g1", "iron_sword")],
+      party: [{ id: "knight", xp: 5000, equip: { weapon: piece("g2", "dragonbone_blade"), armor: "dragonbone_mail" } }] };
+    ctx.ui = { tab: "here", sub: "mystic", sel: "keep", member: "knight", recruiting: false };
+    expect(renderHere()).toContain("worn by");
+    clean(renderHere());
+    ctx.ui.sub = "battle";
+    expect(renderHere()).toContain("Fight floor 4");
+    ctx.ui = { tab: "party", sub: null, sel: "keep", member: "knight", recruiting: false };
+    expect(renderParty()).toContain("Drake Panoply");
   });
 
   it("renders the sheet for every job and the recruit list", () => {

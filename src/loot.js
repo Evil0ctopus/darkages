@@ -20,6 +20,14 @@ export const AFFIXES = {
   thorns: { label: "Thorns", kind: "fx", unit: "%", slots: ["armor", "accessory"], min: 12, max: 25, scale: false },
   venom: { label: "Venom", kind: "fx", unit: "", slots: ["weapon"], min: 1, max: 2, scale: true, mult: 0.7 },
 };
+// Legendary pieces carry one power that changes how skills play out (see act() and startTurn() in battle.js).
+export const POWERS = {
+  execute: { label: "Execute", desc: "+50% damage to foes below 30% HP", slots: ["weapon"] },
+  rend: { label: "Rend", desc: "Hits lower the target's DEF for 2 turns", slots: ["weapon"] },
+  tempest: { label: "Tempest", desc: "Hits splash 50% damage onto adjacent foes", slots: ["weapon", "accessory"] },
+  bulwark: { label: "Bulwark", desc: "Take 15% less damage", slots: ["armor"] },
+  ward: { label: "Ward", desc: "Recover 6% max HP at the start of your turn", slots: ["armor", "accessory"] },
+};
 export const STAT_KEYS = ["atk", "def", "hp", "spd", "move"];
 
 const isInstance = (ref) => !!ref && typeof ref === "object";
@@ -35,19 +43,31 @@ export function rollRarity(rng = Math.random, luck = 0) {
   return "common";
 }
 
+// One affix roll; shared by gear rolling and the Mystic's reroll.
+export function rollAffix(key, def, rng = Math.random, boost = 1) {
+  const a = AFFIXES[key];
+  const tier = a.scale ? 1 + power(def) / 12 : 1;
+  return Math.max(1, Math.round(between(rng, a.min, a.max) * tier * boost * (a.mult ?? 1)));
+}
+
+export const affixPool = (slot) => Object.keys(AFFIXES).filter((k) => AFFIXES[k].slots.includes(slot));
+
 export function rollGear(base, uid, rng = Math.random, defs = equipment, luck = 0) {
   const def = defs[base];
   const rarity = rollRarity(rng, luck);
   const { boost, affixes: count } = RARITIES[rarity];
-  const pool = Object.keys(AFFIXES).filter((k) => AFFIXES[k].slots.includes(def.slot));
+  const pool = affixPool(def.slot);
   const affixes = {};
   for (let i = 0; i < count && pool.length; i++) {
     const key = pool.splice(Math.floor(rng() * pool.length), 1)[0];
-    const a = AFFIXES[key];
-    const tier = a.scale ? 1 + power(def) / 12 : 1;
-    affixes[key] = Math.max(1, Math.round(between(rng, a.min, a.max) * tier * boost * (a.mult ?? 1)));
+    affixes[key] = rollAffix(key, def, rng, boost);
   }
-  return { uid, base, rarity, affixes };
+  const inst = { uid, base, rarity, affixes };
+  if (rarity === "legendary") {
+    const powers = Object.keys(POWERS).filter((k) => POWERS[k].slots.includes(def.slot));
+    inst.power = powers[Math.floor(rng() * powers.length)];
+  }
+  return inst;
 }
 
 // Adds a freshly rolled piece to the state's gear list.
@@ -70,10 +90,13 @@ export function statsOf(ref, defs = equipment) {
 export function effectsOf(ref) {
   const out = {};
   if (isInstance(ref)) for (const [k, v] of Object.entries(ref.affixes ?? {})) if (AFFIXES[k]?.kind === "fx") out[k] = v;
+  if (isInstance(ref) && POWERS[ref.power]) out[ref.power] = 1;
   return out;
 }
 
 export const sellValue = (ref, price) => Math.round((price ?? 0) * RARITIES[rarityOf(ref)].sell);
 
-export const affixText = (ref) =>
-  Object.entries(isInstance(ref) ? ref.affixes ?? {} : {}).map(([k, v]) => `+${v}${AFFIXES[k].unit ?? ""} ${AFFIXES[k].label}`).join(", ");
+export const affixText = (ref) => [
+  ...Object.entries(isInstance(ref) ? ref.affixes ?? {} : {}).map(([k, v]) => `+${v}${AFFIXES[k].unit ?? ""} ${AFFIXES[k].label}`),
+  ...(isInstance(ref) && POWERS[ref.power] ? [`${POWERS[ref.power].label}: ${POWERS[ref.power].desc}`] : []),
+].join(", ");

@@ -316,3 +316,46 @@ describe("tactics depth: height, facing, zones, AI types", () => {
     }
   });
 });
+
+describe("legendary powers in battle", () => {
+  const foe = (b) => b.units.find((u) => u.side === "enemy");
+  const strike = (fx, tweak = () => {}) => {
+    let b = createBattle([{ id: "knight", xp: 0 }], "slime_swarm");
+    b = structuredClone(b);
+    const me = b.units.find((u) => u.side === "party");
+    Object.assign(me, { x: 2, y: 2, fx });
+    const t = foe(b);
+    Object.assign(t, { x: 3, y: 2 });
+    b.units.filter((u) => u.side === "enemy" && u !== t).forEach((u, i) => Object.assign(u, { x: 3, y: 3 - i * 3 || 3, hp: 99, maxHp: 99 }));
+    tweak(b, me, t);
+    b.order = [me.uid, ...b.order.filter((id) => id !== me.uid)];
+    b.turn = 0;
+    return { before: structuredClone(b), after: act(b, 0, t.uid, () => 1), t };
+  };
+  const hpLost = ({ before, after, t }) => before.units.find((u) => u.uid === t.uid).hp - after.units.find((u) => u.uid === t.uid).hp;
+
+  it("execute hits low-health foes harder, rend weakens the target", () => {
+    const plain = hpLost(strike({}, (b, me, t) => { t.hp = 5; t.maxHp = 100; }));
+    const ex = strike({ execute: 1 }, (b, me, t) => { t.hp = 50; t.maxHp = 100; });
+    const base = strike({}, (b, me, t) => { t.hp = 50; t.maxHp = 100; });
+    expect(hpLost(ex)).toBe(hpLost(base));
+    const low = strike({ execute: 1 }, (b, me, t) => { t.hp = 29; t.maxHp = 100; });
+    const lowBase = strike({}, (b, me, t) => { t.hp = 29; t.maxHp = 100; });
+    expect(hpLost(low)).toBeGreaterThan(hpLost(lowBase));
+    expect(plain).toBeGreaterThan(0);
+    const rend = strike({ rend: 1 });
+    expect(rend.after.units.find((u) => u.uid === rend.t.uid).statuses.some((s) => s.kind === "def_down")).toBe(true);
+  });
+
+  it("bulwark reduces damage taken and tempest splashes adjacent foes", () => {
+    const shielded = strike({}, (b, me, t) => { t.fx = { bulwark: 1 }; });
+    const open = strike({});
+    expect(hpLost(shielded)).toBeLessThan(hpLost(open));
+    const storm = strike({ tempest: 1 }, (b, me, t) => {
+      const other = b.units.find((u) => u.side === "enemy" && u !== t);
+      Object.assign(other, { x: 3, y: 3 });
+    });
+    const adj = storm.after.units.filter((u) => u.side === "enemy" && u.uid !== storm.t.uid && u.x === 3 && u.y === 3);
+    expect(adj.some((u) => u.hp < 99 && u.hp < (storm.before.units.find((x) => x.uid === u.uid).hp))).toBe(true);
+  });
+});
