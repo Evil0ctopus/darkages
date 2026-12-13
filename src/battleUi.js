@@ -8,6 +8,26 @@ export function createBattleUi(root, onFinish) {
   let b = null;
   let mode = null; // null | "move" | skill index
   let timer = null;
+  let shown = null; // last battle state rendered, used to diff for animations
+  let fx = { units: new Map(), dead: [] };
+
+  // Compares two battle states to decide which tokens flash, lunge, float numbers or fade out.
+  function diffFx(prev, next) {
+    const out = { units: new Map(), dead: [] };
+    if (!prev || prev.encounterId !== next.encounterId) return out;
+    const attacker = activeUnit(prev);
+    let hurt = false;
+    for (const u of next.units) {
+      const old = prev.units.find((x) => x.uid === u.uid);
+      if (!old || old.hp === u.hp) continue;
+      const delta = u.hp - old.hp;
+      out.units.set(u.uid, { cls: delta < 0 ? "hit" : "healed", text: delta < 0 ? `${delta}` : `+${delta}` });
+      if (delta < 0) hurt = true;
+      if (old.hp > 0 && u.hp <= 0) out.dead.push(old);
+    }
+    if (hurt && attacker) out.units.set(attacker.uid, { ...(out.units.get(attacker.uid) ?? {}), lunge: attacker.side });
+    return out;
+  }
 
   const playerTurn = () => b && !b.result && activeUnit(b).side === "party";
 
@@ -22,13 +42,25 @@ export function createBattleUi(root, onFinish) {
     return { reach, targets };
   }
 
-  function unitHtml(u) {
-    const token = u.side === "party"
-      ? `<img alt="${u.name}" src="/sprites/${u.id}_front.png" />`
-      : `<div class="glyph" style="background:${u.color}">${u.glyph}</div>`;
+  function unitHtml(u, isActive) {
+    const e = fx.units.get(u.uid) ?? {};
+    const src = u.side === "party" ? `/sprites/${u.id}_front.png` : `/sprites/${u.id}_enemy.png`;
+    const classes = ["token", u.side, e.cls, e.lunge && `lunge-${e.lunge}`, isActive && !b.result && "bob"].filter(Boolean).join(" ");
     const pct = Math.max(0, (u.hp / u.maxHp) * 100);
-    return `${token}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div>`;
+    const float = e.text ? `<span class="float ${e.cls}">${e.text}</span>` : "";
+    return `<img class="${classes}" alt="${u.name}" src="${src}" />${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div>`;
   }
+
+  function ghostHtml(u) {
+    const src = u.side === "party" ? `/sprites/${u.id}_front.png` : `/sprites/${u.id}_enemy.png`;
+    const e = fx.units.get(u.uid);
+    return `<img class="token dying" alt="" src="${src}" /><span class="float hit">${e.text}</span>`;
+  }
+
+  const ghostAt = (x, y) => {
+    const g = fx.dead.find((u) => u.x === x && u.y === y);
+    return g ? ghostHtml(g) : "";
+  };
 
   function render() {
     if (!b) {
@@ -37,6 +69,12 @@ export function createBattleUi(root, onFinish) {
       return;
     }
     root.hidden = false;
+    if (b !== shown) {
+      fx = diffFx(shown, b);
+      shown = b;
+    } else {
+      fx = { units: new Map(), dead: [] };
+    }
     const { reach, targets } = highlights();
     const active = activeUnit(b);
     let cells = "";
@@ -48,7 +86,7 @@ export function createBattleUi(root, onFinish) {
         if (reach.has(`${x},${y}`)) cls.push("reach");
         if (unit && targets.has(unit.uid)) cls.push("target");
         if (unit && unit.uid === active.uid && !b.result) cls.push("active");
-        cells += `<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}">${unit ? unitHtml(unit) : ""}</div>`;
+        cells += `<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}">${unit ? unitHtml(unit, unit.uid === active.uid) : ghostAt(x, y)}</div>`;
       }
     }
 
