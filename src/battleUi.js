@@ -4,7 +4,7 @@ import { createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor
 const ENEMY_DELAY_MS = 450;
 
 // Renders and drives one battle inside `root`. Calls onFinish(battle) once the player dismisses the result.
-export function createBattleUi(root, onFinish) {
+export function createBattleUi(root, onFinish, onChange = () => {}) {
   let b = null;
   let mode = null; // null | "move" | skill index
   let timer = null;
@@ -19,6 +19,9 @@ export function createBattleUi(root, onFinish) {
     let hurt = false;
     for (const u of next.units) {
       const old = prev.units.find((x) => x.uid === u.uid);
+      if (old && u.hp > 0 && (old.x !== u.x || old.y !== u.y)) {
+        out.units.set(u.uid, { walk: `--dx:${(old.x - u.x) * 64}px;--dy:${(old.y - u.y) * 64}px` });
+      }
       if (!old || old.hp === u.hp) continue;
       const delta = u.hp - old.hp;
       out.units.set(u.uid, { cls: delta < 0 ? "hit" : "healed", text: delta < 0 ? `${delta}` : `+${delta}` });
@@ -45,10 +48,10 @@ export function createBattleUi(root, onFinish) {
   function unitHtml(u, isActive) {
     const e = fx.units.get(u.uid) ?? {};
     const src = u.side === "party" ? `/sprites/${u.id}_front.png` : `/sprites/${u.id}_enemy.png`;
-    const classes = ["token", u.side, e.cls, e.lunge && `lunge-${e.lunge}`, isActive && !b.result && "bob"].filter(Boolean).join(" ");
+    const classes = ["token", u.side, e.cls, e.lunge && `lunge-${e.lunge}`, e.walk && "walk", isActive && !b.result && "bob"].filter(Boolean).join(" ");
     const pct = Math.max(0, (u.hp / u.maxHp) * 100);
     const float = e.text ? `<span class="float ${e.cls}">${e.text}</span>` : "";
-    return `<img class="${classes}" alt="${u.name}" src="${src}" />${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div>`;
+    return `<img class="${classes}" alt="${u.name}" src="${src}"${e.walk ? ` style="${e.walk}"` : ""} />${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div>`;
   }
 
   function ghostHtml(u) {
@@ -72,6 +75,7 @@ export function createBattleUi(root, onFinish) {
     if (b !== shown) {
       fx = diffFx(shown, b);
       shown = b;
+      onChange(b);
     } else {
       fx = { units: new Map(), dead: [] };
     }
@@ -175,7 +179,18 @@ export function createBattleUi(root, onFinish) {
 
   return {
     isActive: () => !!b,
+    // Restores a saved battle; ignores one whose encounter no longer exists.
+    resume(saved) {
+      if (!saved || !encounters[saved.encounterId]) return false;
+      b = saved;
+      mode = null;
+      shown = saved;
+      render();
+      stepEnemies();
+      return true;
+    },
     start(party, encounterId) {
+      shown = null;
       b = createBattle(party, encounterId);
       mode = null;
       render();

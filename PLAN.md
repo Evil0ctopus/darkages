@@ -35,8 +35,8 @@ Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage save
 3. Timestamp-based travel + speed multiplier + save/load (done)
 4. Skills: gathering + inventory (done); crafting (done)
 5. Tactical combat (done: 8x6 grid, speed turn order, move+skill, AI, XP/loot) and job unlocks (Lancer/Alchemist unlock at Lv 3 via XP)
-5b. Done: equipment (forged weapons/armor, stat bonuses), secondary jobs (donor class Lv2 lends skills), enemy sprites, hit/lunge/death/float-number animations
-6. Final art, balancing, polish (remaining: walk/attack frames, battle saving, AI healing, keep_gate balance)
+5b. Done: equipment (forged weapons/armor, stat bonuses), secondary jobs (donor class Lv2 lends skills), enemy sprites, hit/lunge/walk/death/float-number animations, battle state saved/resumed on reload, healer AI, keep_gate rebalanced (6 foes; needs forged iron gear or ~Lv9)
+6. Final art, balancing, polish (remaining: hand-drawn walk/attack sprite frames, replacing AI-generated art, more encounters)
 
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.

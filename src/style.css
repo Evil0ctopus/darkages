@@ -67,3 +67,5 @@ section { margin-top: 1rem; }
 @keyframes dying { to { opacity: 0; transform: translateY(8px) scale(0.8); filter: grayscale(1); } }
 @keyframes float-up { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-22px); } }
 @media (prefers-reduced-motion: reduce) { #battle .token, #battle .float { animation: none !important; } }
+#battle .token.walk { animation: walk 0.3s ease-out; position: relative; z-index: 3; }
+@keyframes walk { 0% { transform: translate(var(--dx), var(--dy)); } 50% { transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2 - 8px)); } 100% { transform: translate(0, 0); } }

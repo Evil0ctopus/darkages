@@ -169,10 +169,39 @@ function distanceField(b, sources) {
   return field;
 }
 
-// Simple AI used for enemies: attack the weakest foe in range, moving toward the closest foe first.
+const HEAL_BELOW = 0.5;
+
+// Healers tend a badly hurt ally first, stepping into range if needed. Returns the new state or null.
+function tryHeal(b, healIdx) {
+  const u = activeUnit(b);
+  const skill = u.skills[healIdx];
+  const needy = (state) => targetsFor(state, u.uid, skill)
+    .filter((t) => t.hp / t.maxHp < HEAL_BELOW)
+    .sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
+  let cur = b;
+  let target = needy(cur);
+  if (!target) {
+    for (const [x, y] of reachable(b, u.uid)) {
+      const moved = moveUnit(b, x, y);
+      if ((target = needy(moved))) {
+        cur = moved;
+        break;
+      }
+    }
+  }
+  return target ? act(cur, healIdx, target.uid) : null;
+}
+
+// Simple AI: heal if a heal skill is available and needed, otherwise attack the weakest foe in range,
+// moving toward the closest foe first.
 export function aiTurn(b) {
   if (b.result) return b;
   const u = activeUnit(b);
+  const healIdx = u.skills.findIndex((s) => s.type === "heal");
+  if (healIdx >= 0) {
+    const healed = tryHeal(b, healIdx);
+    if (healed) return endTurn(healed);
+  }
   const foes = livingUnits(b).filter((t) => t.side !== u.side);
   const attackIdx = u.skills.findIndex((s) => s.type === "attack");
   const skill = u.skills[attackIdx];

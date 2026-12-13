@@ -86,4 +86,27 @@ describe("tactical battle", () => {
     expect(end.result).toBe("lose");
     expect(livingUnits(end, "party")).toHaveLength(0);
   });
+
+  it("healers mend a badly hurt ally instead of attacking", () => {
+    let b = createBattle(party(["knight", "white_healer"]), "slime_swarm");
+    getUnit(b, "p:knight").hp = 5;
+    b.order = ["p:white_healer", ...b.order.filter((u) => u !== "p:white_healer")];
+    b.turn = 0;
+    const out = aiTurn(b);
+    expect(getUnit(out, "p:knight").hp).toBeGreaterThan(5);
+    expect(out.log.some((l) => l.includes("Mend"))).toBe(true);
+  });
+
+  it("battle state survives a JSON round trip", () => {
+    const b = act(moveUnit(createBattle(party(["archer", "knight"]), "wolf_pack"), 1, 1), 0, "none");
+    expect(JSON.parse(JSON.stringify(b))).toEqual(b);
+  });
+
+  it("the keep gate needs forged gear for a mid-level team", () => {
+    const ids = ["knight", "archer", "monk", "thief"];
+    const plain = ids.map((id) => ({ id, xp: 200 }));
+    const geared = ids.map((id) => ({ id, xp: 200, equip: { weapon: "iron_sword", armor: "iron_mail" } }));
+    expect(simulate(createBattle(plain, "keep_gate")).result).toBe("lose");
+    expect(simulate(createBattle(geared, "keep_gate")).result).toBe("win");
+  });
 });

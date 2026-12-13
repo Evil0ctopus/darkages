@@ -20,9 +20,11 @@ const speedEl = document.getElementById("speed");
 speedEl.value = String(state.speed);
 
 const battleUi = createBattleUi(document.getElementById("battle"), (finished) => {
-  state = applyRewards(advance(state), finished);
+  state = { ...applyRewards(advance(state), finished), battle: null };
   renderMap();
   refreshButtons();
+}, (battle) => {
+  state = { ...state, battle };
 });
 const busyKey = () => state.location + (state.travel ? "|travel" : "") + (battleUi.isActive() ? "|battle" : "");
 
@@ -253,6 +255,7 @@ document.getElementById("reset").onclick = () => {
   location.reload();
 };
 
+if (state.battle && !battleUi.resume(state.battle)) state = { ...state, battle: null };
 renderMap();
 setInterval(frame, 250);
 frame();
