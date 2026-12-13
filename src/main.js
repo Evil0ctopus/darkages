@@ -19,7 +19,7 @@ import { sell, sellGear, buy, buyTool, goldOf, toolMultiplier } from "./economy.
 import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
 import { arrivedAt, notifyArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
-import { loadState, saveState, resetState, exportSave, importSave } from "./save.js";
+import { loadState, saveState, resetState, shareCode, importCode } from "./save.js";
 import { itemName } from "./items.js";
 import { maybeTrigger, eventDef, canChoose, chooseEvent, dismissEvent } from "./events.js";
 import { ctx } from "./ui/ctx.js";
@@ -266,22 +266,37 @@ $("install").onclick = async () => {
   $("install").hidden = true;
 };
 $("export").onclick = async () => {
-  const text = exportSave(state);
+  const text = await shareCode(state);
   try {
     await navigator.clipboard.writeText(text);
-    toast("Save copied to clipboard.");
+    toast("Share code copied to clipboard.");
   } catch {
-    prompt("Copy your save:", text);
+    prompt("Copy your share code:", text);
   }
 };
-$("import").onclick = () => {
-  const text = prompt("Paste an exported save. This replaces your current progress.");
-  if (!text) return;
-  const imported = importSave(text, (s) => !!world.locations[s.location]);
+$("download").onclick = async () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([await shareCode(state)], { type: "text/plain" }));
+  link.download = `darkages-save-${new Date().toISOString().slice(0, 10)}.txt`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+async function loadCode(text) {
+  const imported = await importCode(text, (s) => !!world.locations[s.location]);
   if (!imported) return toast("That save could not be read.");
   state = { ...imported, lastTick: Date.now() };
   saveState(state);
   location.reload();
+}
+$("import").onclick = () => {
+  const text = prompt("Paste a share code or exported save. This replaces your current progress.");
+  if (text) loadCode(text);
+};
+$("import-file").onclick = () => $("import-input").click();
+$("import-input").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (file && confirm("Loading a file replaces your current progress. Continue?")) await loadCode(await file.text());
+  e.target.value = "";
 };
 $("reset").onclick = () => {
   if (!confirm("Delete your save and start over?")) return;
