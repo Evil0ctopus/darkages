@@ -284,6 +284,10 @@ td.plus { color: #9fe8a5; }
 .bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
 .item-icon { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
 .bag-item { display: grid; grid-template-columns: 1fr auto; background: #0f1546aa; border: 2px solid #3a4aa8; border-radius: 6px; padding: 4px 8px; }
+.rar-common { color: #c9cde6; }
+.rar-magic { color: #6fa8ff; }
+.rar-rare { color: #ffd45e; }
+.rar-legendary { color: #ff8a3d; text-shadow: 0 0 6px #ff8a3d88; }
 .bag-item small { grid-column: 1 / -1; }
 .skills-grid { display: grid; gap: 6px; }
 .quest { background: #0f1546aa; border: 2px solid #5a6bd0; border-radius: 6px; padding: 4px 12px 10px; margin: 8px 0; }

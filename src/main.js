@@ -11,7 +11,7 @@ import { createBattleUi } from "./battleUi.js";
 import { summarizeAway, offlineWindow } from "./away.js";
 import { achievementDefs, checkAchievements } from "./achievements.js";
 import { canAscend, ascend } from "./prestige.js";
-import { sell, buy, buyTool, goldOf, toolMultiplier } from "./economy.js";
+import { sell, sellGear, buy, buyTool, goldOf, toolMultiplier } from "./economy.js";
 import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
 import { arrivedAt, notifyArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
@@ -141,6 +141,7 @@ const actions = {
   gather: sub((s, d) => (s.activity?.id === d.id ? stopActivity(s) : startActivity(s, d.id))),
   craft: sub((s, d) => (s.craft?.id === d.id ? stopCraft(s) : startCraft(s, d.id))),
   sell: sub((s, d) => sell(s, d.id, d.qty === "all" ? Infinity : Number(d.qty))),
+  "sell-gear": sub((s, d) => sellGear(s, d.id)),
   buy: sub((s, d) => buy(s, d.id)),
   tool: sub((s, d) => buyTool(s, d.id)),
   claim: sub((s, d) => claim(s, d.id)),
@@ -168,7 +169,7 @@ const actions = {
 };
 
 // Interface sounds by action; anything not listed gets a plain click.
-const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", buy: "coin", tool: "coin", claim: "quest", recruit: "levelup", ascend: "levelup" };
+const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", claim: "quest", recruit: "levelup", ascend: "levelup" };
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]");
@@ -322,7 +323,7 @@ function unlockAchievements(s) {
   return r.state;
 }
 
-const invTotal = (s) => Object.values(s.inventory ?? {}).reduce((a, b) => a + b, 0);
+const invTotal = (s) => Object.values(s.inventory ?? {}).reduce((a, b) => a + b, 0) + (s.gear ?? []).length;
 
 let saveWarned = false;
 function frame() {

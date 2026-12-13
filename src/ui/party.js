@@ -6,7 +6,7 @@ import { memberStats } from "../battle.js";
 import { isDone, questDefs } from "../quests.js";
 import { itemName, statText } from "../items.js";
 import { ctx } from "./ctx.js";
-import { esc, sprite, clsOf, owned, nameOf, costChips, bar, itemIcon } from "./util.js";
+import { esc, sprite, clsOf, owned, nameOf, costChips, bar, itemIcon, gearLabel, gearText } from "./util.js";
 
 export const STAT_ROWS = [["hp", "HP"], ["atk", "ATK"], ["def", "DEF"], ["move", "MOVE"], ["spd", "SPD"]];
 
@@ -34,11 +34,13 @@ export function renderMember(m) {
   const slots = SLOTS.map((slot) => {
     const cur = m.equip?.[slot];
     const options = Object.keys(equipData).filter((k) => equipData[k].slot === slot && fitsJob(m.id, k) && owned(k) > 0 && k !== cur);
-    const optHtml = options.length
-      ? options.map((k) => `<button class="opt" data-act="equip" data-id="${k}"><b>${itemIcon(k)}${esc(itemName(k))}</b> ×${owned(k)}<small>${esc(statText(k))}</small></button>`).join("")
+    const rolled = (state.gear ?? []).filter((g) => equipData[g.base].slot === slot && fitsJob(m.id, g.base));
+    const optHtml = options.length || rolled.length
+      ? [...rolled.map((g) => `<button class="opt" data-act="equip" data-id="${g.uid}"><b>${gearLabel(g)}</b><small>${esc(gearText(g))}</small></button>`),
+        ...options.map((k) => `<button class="opt" data-act="equip" data-id="${k}"><b>${itemIcon(k)}${esc(itemName(k))}</b> ×${owned(k)}<small>${esc(statText(k))}</small></button>`)].join("")
       : `<small class="note">${slot === "weapon" ? `Nothing in your bag fits (${esc(cls.weaponTypes.join("/"))}). Craft one in the Location tab.` : "Nothing in your bag for this slot."}</small>`;
     return `<div class="slot"><div class="slot-name">${slot}</div>
-      <div class="equipped ${cur ? "" : "empty"}">${cur ? `<b>${itemIcon(cur)}${esc(itemName(cur))}</b> <small>${esc(statText(cur))}</small><button class="small" data-act="unequip" data-slot="${slot}">Remove</button>` : "Empty"}</div>
+      <div class="equipped ${cur ? "" : "empty"}">${cur ? `<b>${gearLabel(cur)}</b> <small>${esc(gearText(cur))}</small><button class="small" data-act="unequip" data-slot="${slot}">Remove</button>` : "Empty"}</div>
       <div class="opts">${optHtml}</div></div>`;
   }).join("");
 

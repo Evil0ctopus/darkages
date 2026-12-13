@@ -4,7 +4,7 @@ import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
 import { memberLevel, knownSkills, passiveTotals, MAX_PARTY } from "./party.js";
 import { recordWin } from "./quests.js";
-import { gearBonus, secondarySkills } from "./equip.js";
+import { gearBonus, gearEffects, secondarySkills } from "./equip.js";
 
 export const W = 8;
 export const H = 6;
@@ -81,7 +81,7 @@ function partyUnit(member, [x, y], defs, party) {
   const known = new Set(own.map((k) => k.name));
   const skills = [...own, ...secondarySkills(member, party, defs.classes).filter((k) => !known.has(k.name))];
   return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: member.name ?? cls.name, level: lv, x, y, hp: total.hp, maxHp: total.hp, statuses: [], facing: [...DEFAULT_FACING.party], ai: "brute",
-    atk: total.atk, def: total.def, move: total.move, spd: total.spd, skills, perk: passiveTotals(member).perk };
+    atk: total.atk, def: total.def, move: total.move, spd: total.spd, skills, perk: passiveTotals(member).perk, fx: gearEffects(member) };
 }
 
 function enemyUnit(id, index, [x, y], defs) {
@@ -182,7 +182,7 @@ export function moveUnit(b, x, y) {
   return n;
 }
 
-export function act(b, skillIndex, targetUid) {
+export function act(b, skillIndex, targetUid, rng = Math.random) {
   const u = activeUnit(b);
   const skill = u.skills[skillIndex];
   if (b.result || b.turnState.acted || !skill) return b;
@@ -198,10 +198,23 @@ export function act(b, skillIndex, targetUid) {
       nt.hp += healed;
       notes.push(`+${healed} HP`);
     } else if (skill.type === "attack") {
-      const value = skillValue(nu, skill, nt, n);
+      let value = skillValue(nu, skill, nt, n);
       const flank = flankOf(nu, nt);
+      const crit = nu.fx?.crit && rng() * 100 < nu.fx.crit;
+      if (crit) value = Math.round(value * 1.5);
       nt.hp = Math.max(0, nt.hp - value);
-      notes.push(`-${value} HP${flank === "front" ? "" : ` (${flank} hit)`}${nt.hp ? "" : " (defeated)"}`);
+      notes.push(`-${value} HP${flank === "front" ? "" : ` (${flank} hit)`}${crit ? " (critical)" : ""}${nt.hp ? "" : " (defeated)"}`);
+      const drain = nu.fx?.lifesteal ? Math.min(Math.max(1, Math.round((value * nu.fx.lifesteal) / 100)), nu.maxHp - nu.hp) : 0;
+      if (drain > 0) {
+        nu.hp += drain;
+        notes.push(`drains ${drain}`);
+      }
+      const reflect = skill.range <= 1 && nt.fx?.thorns ? Math.max(1, Math.round((value * nt.fx.thorns) / 100)) : 0;
+      if (reflect) {
+        nu.hp = Math.max(0, nu.hp - reflect);
+        notes.push(`${nt.name}'s thorns hit for ${reflect}${nu.hp ? "" : " (defeated)"}`);
+      }
+      if (nu.fx?.venom && alive(nt)) addStatus(nt, { kind: "poison", turns: 3, amount: nu.fx.venom });
       const back = alive(nt) && skill.range <= 1 && nt.perk?.counter ? Math.max(1, Math.round((value * nt.perk.counter) / 100)) : 0;
       if (back) {
         nu.hp = Math.max(0, nu.hp - back);

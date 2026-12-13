@@ -4,7 +4,8 @@ import { skillLevel } from "../gather.js";
 import { goldOf } from "../economy.js";
 import { itemName, itemCategory, CATEGORIES, statText, gearKind } from "../items.js";
 import { ctx } from "./ctx.js";
-import { esc, gold, bar, itemIcon } from "./util.js";
+import { RARITIES, rarityOf } from "../loot.js";
+import { esc, gold, bar, itemIcon, gearLabel, gearText } from "./util.js";
 
 // ---- Bag --------------------------------------------------------------------------------
 export function renderBag() {
@@ -16,13 +17,17 @@ export function renderBag() {
     return `<div class="group"><h3>${title}</h3><div class="bag-grid">${rows.map(([k, n]) => `<div class="bag-item"><b>${itemIcon(k)}${esc(itemName(k))}</b><span>×${n}</span>
       <small>${statText(k) ? esc(`${gearKind(k)} · ${statText(k)}`) : eco.sell[k] ? `worth ${eco.sell[k]}g` : ""}</small></div>`).join("")}</div></div>`;
   }).join("");
+  const rarityLabel = (g) => RARITIES[rarityOf(g)].label;
+  const rolled = (state.gear ?? []).length
+    ? `<div class="group"><h3>Crafted gear</h3><div class="bag-grid">${state.gear.map((g) => `<div class="bag-item"><b>${gearLabel(g)}</b><span>${esc(rarityLabel(g))}</span><small>${esc(gearText(g))}</small></div>`).join("")}</div></div>`
+    : "";
   const tools = (state.tools ?? []).map((id) => `<span class="chip ok">${esc(eco.tools[id].name)}</span>`).join("");
   const skills = Object.entries(skillData.skills).map(([id, name]) => {
     const xp = state.skills?.[id] ?? 0;
     const lv = skillLevel(xp);
     return `<div class="skill"><b>${esc(name)}</b> <small>Lv ${lv}</small>${bar((xp - 50 * (lv - 1) ** 2) / (50 * lv * lv - 50 * (lv - 1) ** 2))}</div>`;
   }).join("");
-  return `<div class="cols"><div><h2>Inventory</h2><p>Gold: ${gold(goldOf(state))}</p>${sections || `<p class="note">Your bag is empty. Gather something from the Location tab.</p>`}
+  return `<div class="cols"><div><h2>Inventory</h2><p>Gold: ${gold(goldOf(state))}</p>${sections + rolled || `<p class="note">Your bag is empty. Gather something from the Location tab.</p>`}
     ${tools ? `<div class="group"><h3>Tools</h3><div class="chips">${tools}</div></div>` : ""}
     <p class="note">Equipped gear is shown on each character in the Party tab.</p></div>
     <div><h2>Skills</h2><div class="skills-grid">${skills}</div></div></div>`;

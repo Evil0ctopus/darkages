@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { equip, unequip, setSecondary, gearBonus, fitsJob } from "../src/equip.js";
-import { createBattle } from "../src/battle.js";
+import { equip, unequip, setSecondary, gearBonus, gearEffects, fitsJob } from "../src/equip.js";
+import { rollRarity, rollGear, AFFIXES } from "../src/loot.js";
+import { sellGear } from "../src/economy.js";
+import { createBattle, act, getUnit } from "../src/battle.js";
 
 const base = {
   inventory: { copper_sword: 1, iron_sword: 1, copper_mail: 1 },
@@ -56,5 +58,62 @@ describe("equipment", () => {
     const [a] = createBattle(s.party, "slime_swarm").units;
     const [b] = createBattle(worn.party, "slime_swarm").units;
     expect([b.spd - a.spd, b.move - a.move]).toEqual([2, 1]);
+  });
+});
+
+describe("rolled gear", () => {
+  const rngOf = (...v) => { let i = 0; return () => v[i++ % v.length]; };
+  const st = { party: [{ id: "knight", xp: 0 }], inventory: {}, gear: [] };
+
+  it("rolls rarity by weight and affixes that fit the slot", () => {
+    expect(rollRarity(() => 0)).toBe("common");
+    expect(rollRarity(() => 0.99)).toBe("legendary");
+    const g = rollGear("iron_mail", "g1", rngOf(0.99, 0.1, 0.5, 0.2, 0.3, 0.4, 0.6));
+    expect(g.rarity).toBe("legendary");
+    expect(Object.keys(g.affixes)).toHaveLength(3);
+    for (const k of Object.keys(g.affixes)) expect(AFFIXES[k].slots).toContain("armor");
+  });
+
+  it("adds affixes to gear bonuses and battle effects", () => {
+    const inst = { uid: "g1", base: "iron_sword", rarity: "rare", affixes: { atk: 3, crit: 10 } };
+    const m = { id: "knight", equip: { weapon: inst } };
+    expect(gearBonus(m).atk).toBe(5 + 3);
+    expect(gearEffects(m)).toEqual({ crit: 10 });
+  });
+
+  it("equips and swaps rolled pieces without losing either", () => {
+    const a = { uid: "g1", base: "iron_sword", rarity: "magic", affixes: { atk: 1 } };
+    const b = { uid: "g2", base: "iron_sword", rarity: "rare", affixes: { spd: 1 } };
+    let s = equip({ ...st, gear: [a, b] }, "knight", "g1");
+    expect(s.party[0].equip.weapon).toEqual(a);
+    s = equip(s, "knight", "g2");
+    expect(s.party[0].equip.weapon).toEqual(b);
+    expect(s.gear).toEqual([a]);
+    s = unequip(s, "knight", "weapon");
+    expect(s.gear).toHaveLength(2);
+  });
+
+  it("sells rolled gear for a rarity-scaled price at a market only", () => {
+    const g = { uid: "g1", base: "iron_sword", rarity: "rare", affixes: {} };
+    const s = { ...st, gear: [g], location: "harbor", gold: 0 };
+    expect(sellGear(s, "g1").gold).toBe(100);
+    expect(sellGear({ ...s, location: "forest" }, "g1")).toEqual({ ...s, location: "forest" });
+  });
+
+  it("applies crit, lifesteal, thorns and venom in battle", () => {
+    const knight = { id: "knight", xp: 0, equip: { weapon: { uid: "g1", base: "iron_sword", rarity: "legendary", affixes: { crit: 100, lifesteal: 50, venom: 2 } } } };
+    const b = createBattle([knight], "wolf_pack");
+    const k = getUnit(b, "p:knight");
+    const foe = getUnit(b, "e0");
+    Object.assign(k, { x: 3, y: 3, hp: 1 });
+    Object.assign(foe, { x: 4, y: 3, hp: 999, maxHp: 999, fx: { thorns: 20 } });
+    b.order = ["p:knight", "e0"];
+    b.turn = 0;
+    const n = act(b, 0, "e0", () => 0);
+    const nf = getUnit(n, "e0");
+    expect(n.log.at(-1)).toContain("critical");
+    expect(nf.statuses.some((x) => x.kind === "poison")).toBe(true);
+    expect(getUnit(n, "p:knight").hp).toBeGreaterThan(1);
+    expect(n.log.at(-1)).toContain("thorns");
   });
 });
