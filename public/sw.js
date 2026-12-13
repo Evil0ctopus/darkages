@@ -28,3 +28,21 @@ self.addEventListener("fetch", (e) => {
     }),
   );
 });
+
+// Best-effort arrival alerts: the page sends the delay, and the worker shows the notification if it is still running then.
+let arrivalTimer = null;
+self.addEventListener("message", (e) => {
+  const msg = e.data ?? {};
+  if (msg.type === "cancel") clearTimeout(arrivalTimer);
+  if (msg.type === "arrival") {
+    clearTimeout(arrivalTimer);
+    arrivalTimer = setTimeout(() => {
+      self.registration.showNotification("Darkages", { body: msg.body, tag: "arrival", icon: "icon-192.png" });
+    }, msg.delay);
+  }
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((all) => (all[0] ? all[0].focus() : self.clients.openWindow("./"))));
+});
