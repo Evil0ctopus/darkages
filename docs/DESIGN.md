@@ -50,7 +50,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 4. **StepCraft economy (DONE):** tool upgrades (faster gathering), rare drops, shop/sell, offline "while you were away" summary, more activities per area.
 5. **Quests & story (DONE):** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
 6. **Tactics depth (DONE):** terrain height, facing/back attacks, status zones, more enemy AI types.
-7. **More jobs:** Samurai, Time Mage, Summoner, Bard, Geomancer, Oracle (original names/skills).
+7. **More jobs (DONE):** Duelist, Chronomancer, Conjurer, Minstrel, Earthshaper, Seer (original names/skills). They reuse existing weapon types and unlock from base jobs (Knight 4, Black Mage 5, White Healer 4/5, Thief 3, Monk 3).
 8. **Art & polish:** replace/clean AI art, walk/attack frames, audio, balancing pass, notifications for arrivals.
 
 ## Skill data format (`data/classes.json`, `data/enemies.json`)

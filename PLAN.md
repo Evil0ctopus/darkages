@@ -42,7 +42,7 @@ Vite + Phaser (or plain DOM/Canvas), JSON data-driven content, localStorage save
 (remaining: replace AI-generated art with artist or licensed art if desired, hand-drawn walk/attack frames, more jobs/skills such as buffs, story/quests)
 
 ## Direction
-See [docs/DESIGN.md](docs/DESIGN.md) for the vision (StepCraft look + loop with time instead of steps, merged with a tactics-style job system), current-state audit, gaps and the ordered roadmap (skill system v2 is done; job points & skill learning done; equipment depth done; StepCraft-style economy done; quests & story done; tactics depth done; more jobs is next).
+See [docs/DESIGN.md](docs/DESIGN.md) for the vision (StepCraft look + loop with time instead of steps, merged with a tactics-style job system), current-state audit, gaps and the ordered roadmap (skill system v2 is done; job points & skill learning done; equipment depth done; StepCraft-style economy done; quests & story done; tactics depth done; more jobs done (18 jobs); art & polish is next).
 
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.

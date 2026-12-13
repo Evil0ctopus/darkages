@@ -1,103 +1,945 @@
 [
   {
-    "id": "knight", "name": "Knight", "role": "Tank", "weapon": "Sword & shield", "weaponTypes": ["sword"], "cost": { "copper_sword": 1 }, "unlock": null,
-    "stats": { "hp": 40, "atk": 9, "def": 6, "move": 3, "spd": 4 },
+    "id": "knight",
+    "name": "Knight",
+    "role": "Tank",
+    "weapon": "Sword & shield",
+    "weaponTypes": [
+      "sword"
+    ],
+    "cost": {
+      "copper_sword": 1
+    },
+    "unlock": null,
+    "stats": {
+      "hp": 40,
+      "atk": 9,
+      "def": 6,
+      "move": 3,
+      "spd": 4
+    },
     "skills": [
-      { "name": "Slash", "type": "attack", "range": 1, "mult": 1.2 },
-      { "name": "Guard Up", "jp": 60, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 4 } },
-      { "name": "Shield Bash", "jp": 100, "type": "attack", "range": 1, "mult": 0.8, "status": { "kind": "stun", "turns": 1, "amount": 1 } }
+      {
+        "name": "Slash",
+        "type": "attack",
+        "range": 1,
+        "mult": 1.2
+      },
+      {
+        "name": "Guard Up",
+        "jp": 60,
+        "type": "buff",
+        "range": 0,
+        "status": {
+          "kind": "def_up",
+          "turns": 3,
+          "amount": 4
+        }
+      },
+      {
+        "name": "Shield Bash",
+        "jp": 100,
+        "type": "attack",
+        "range": 1,
+        "mult": 0.8,
+        "status": {
+          "kind": "stun",
+          "turns": 1,
+          "amount": 1
+        }
+      }
     ]
   },
   {
-    "id": "archer", "name": "Archer", "role": "Ranged", "weapon": "Bow", "weaponTypes": ["bow"], "cost": { "oak_log": 10 }, "unlock": null,
-    "stats": { "hp": 26, "atk": 8, "def": 3, "move": 3, "spd": 6 },
+    "id": "archer",
+    "name": "Archer",
+    "role": "Ranged",
+    "weapon": "Bow",
+    "weaponTypes": [
+      "bow"
+    ],
+    "cost": {
+      "oak_log": 10
+    },
+    "unlock": null,
+    "stats": {
+      "hp": 26,
+      "atk": 8,
+      "def": 3,
+      "move": 3,
+      "spd": 6
+    },
     "skills": [
-      { "name": "Aimed Shot", "type": "attack", "range": 4, "mult": 1.1 },
-      { "name": "Poison Arrow", "jp": 80, "type": "attack", "range": 4, "mult": 0.8, "status": { "kind": "poison", "turns": 3, "amount": 3 } }
+      {
+        "name": "Aimed Shot",
+        "type": "attack",
+        "range": 4,
+        "mult": 1.1
+      },
+      {
+        "name": "Poison Arrow",
+        "jp": 80,
+        "type": "attack",
+        "range": 4,
+        "mult": 0.8,
+        "status": {
+          "kind": "poison",
+          "turns": 3,
+          "amount": 3
+        }
+      }
     ]
   },
   {
-    "id": "monk", "name": "Monk", "role": "Melee", "weapon": "Fists", "weaponTypes": ["fist"], "cost": { "cooked_minnow": 5 }, "unlock": null,
-    "stats": { "hp": 34, "atk": 10, "def": 4, "move": 4, "spd": 7 },
+    "id": "monk",
+    "name": "Monk",
+    "role": "Melee",
+    "weapon": "Fists",
+    "weaponTypes": [
+      "fist"
+    ],
+    "cost": {
+      "cooked_minnow": 5
+    },
+    "unlock": null,
+    "stats": {
+      "hp": 34,
+      "atk": 10,
+      "def": 4,
+      "move": 4,
+      "spd": 7
+    },
     "skills": [
-      { "name": "Palm Strike", "type": "attack", "range": 1, "mult": 1.3 },
-      { "name": "Focus", "jp": 60, "type": "buff", "range": 0, "status": { "kind": "atk_up", "turns": 3, "amount": 4 } }
+      {
+        "name": "Palm Strike",
+        "type": "attack",
+        "range": 1,
+        "mult": 1.3
+      },
+      {
+        "name": "Focus",
+        "jp": 60,
+        "type": "buff",
+        "range": 0,
+        "status": {
+          "kind": "atk_up",
+          "turns": 3,
+          "amount": 4
+        }
+      }
     ]
   },
   {
-    "id": "thief", "name": "Thief", "role": "Agile", "weapon": "Daggers", "weaponTypes": ["dagger"], "cost": { "herb": 5 }, "unlock": null,
-    "stats": { "hp": 24, "atk": 8, "def": 3, "move": 5, "spd": 9 },
+    "id": "thief",
+    "name": "Thief",
+    "role": "Agile",
+    "weapon": "Daggers",
+    "weaponTypes": [
+      "dagger"
+    ],
+    "cost": {
+      "herb": 5
+    },
+    "unlock": null,
+    "stats": {
+      "hp": 24,
+      "atk": 8,
+      "def": 3,
+      "move": 5,
+      "spd": 9
+    },
     "skills": [
-      { "name": "Backstab", "type": "attack", "range": 1, "mult": 1.4 },
-      { "name": "Smoke Bomb", "jp": 100, "type": "debuff", "range": 3, "aoe": 1, "status": { "kind": "atk_down", "turns": 3, "amount": 3 } }
+      {
+        "name": "Backstab",
+        "type": "attack",
+        "range": 1,
+        "mult": 1.4
+      },
+      {
+        "name": "Smoke Bomb",
+        "jp": 100,
+        "type": "debuff",
+        "range": 3,
+        "aoe": 1,
+        "status": {
+          "kind": "atk_down",
+          "turns": 3,
+          "amount": 3
+        }
+      }
     ]
   },
   {
-    "id": "black_mage", "name": "Black Mage", "role": "Caster", "weapon": "Staff", "weaponTypes": ["staff"], "cost": { "herb": 10, "copper_ore": 3 }, "unlock": null,
-    "stats": { "hp": 22, "atk": 12, "def": 2, "move": 3, "spd": 5 },
+    "id": "black_mage",
+    "name": "Black Mage",
+    "role": "Caster",
+    "weapon": "Staff",
+    "weaponTypes": [
+      "staff"
+    ],
+    "cost": {
+      "herb": 10,
+      "copper_ore": 3
+    },
+    "unlock": null,
+    "stats": {
+      "hp": 22,
+      "atk": 12,
+      "def": 2,
+      "move": 3,
+      "spd": 5
+    },
     "skills": [
-      { "name": "Dark Bolt", "type": "attack", "range": 3, "mult": 1.3, "magic": true },
-      { "name": "Fire Burst", "jp": 120, "type": "attack", "range": 4, "mult": 0.9, "magic": true, "aoe": 1 },
-      { "name": "Hex", "jp": 80, "type": "debuff", "range": 3, "status": { "kind": "def_down", "turns": 3, "amount": 3 } }
+      {
+        "name": "Dark Bolt",
+        "type": "attack",
+        "range": 3,
+        "mult": 1.3,
+        "magic": true
+      },
+      {
+        "name": "Fire Burst",
+        "jp": 120,
+        "type": "attack",
+        "range": 4,
+        "mult": 0.9,
+        "magic": true,
+        "aoe": 1
+      },
+      {
+        "name": "Hex",
+        "jp": 80,
+        "type": "debuff",
+        "range": 3,
+        "status": {
+          "kind": "def_down",
+          "turns": 3,
+          "amount": 3
+        }
+      }
     ]
   },
   {
-    "id": "white_healer", "name": "White Healer", "role": "Support", "weapon": "Staff", "weaponTypes": ["staff"], "cost": { "healing_potion": 2 }, "unlock": null,
-    "stats": { "hp": 24, "atk": 7, "def": 3, "move": 3, "spd": 5 },
+    "id": "white_healer",
+    "name": "White Healer",
+    "role": "Support",
+    "weapon": "Staff",
+    "weaponTypes": [
+      "staff"
+    ],
+    "cost": {
+      "healing_potion": 2
+    },
+    "unlock": null,
+    "stats": {
+      "hp": 24,
+      "atk": 7,
+      "def": 3,
+      "move": 3,
+      "spd": 5
+    },
     "skills": [
-      { "name": "Mend", "type": "heal", "range": 2, "mult": 2 },
-      { "name": "Smite", "type": "attack", "range": 2, "mult": 1, "magic": true },
-      { "name": "Bless", "jp": 60, "type": "buff", "range": 3, "status": { "kind": "atk_up", "turns": 3, "amount": 3 } }
+      {
+        "name": "Mend",
+        "type": "heal",
+        "range": 2,
+        "mult": 2
+      },
+      {
+        "name": "Smite",
+        "type": "attack",
+        "range": 2,
+        "mult": 1,
+        "magic": true
+      },
+      {
+        "name": "Bless",
+        "jp": 60,
+        "type": "buff",
+        "range": 3,
+        "status": {
+          "kind": "atk_up",
+          "turns": 3,
+          "amount": 3
+        }
+      }
     ]
   },
   {
-    "id": "lancer", "name": "Lancer", "role": "Melee", "weapon": "Spear", "weaponTypes": ["spear"], "cost": { "iron_bar": 2, "oak_log": 5 }, "unlock": { "class": "knight", "level": 3 },
-    "stats": { "hp": 36, "atk": 10, "def": 5, "move": 3, "spd": 5 },
+    "id": "lancer",
+    "name": "Lancer",
+    "role": "Melee",
+    "weapon": "Spear",
+    "weaponTypes": [
+      "spear"
+    ],
+    "cost": {
+      "iron_bar": 2,
+      "oak_log": 5
+    },
+    "unlock": {
+      "class": "knight",
+      "level": 3
+    },
+    "stats": {
+      "hp": 36,
+      "atk": 10,
+      "def": 5,
+      "move": 3,
+      "spd": 5
+    },
     "skills": [
-      { "name": "Pierce", "type": "attack", "range": 2, "mult": 1.3 },
-      { "name": "Sweep", "jp": 100, "type": "attack", "range": 1, "mult": 0.8, "aoe": 1 }
+      {
+        "name": "Pierce",
+        "type": "attack",
+        "range": 2,
+        "mult": 1.3
+      },
+      {
+        "name": "Sweep",
+        "jp": 100,
+        "type": "attack",
+        "range": 1,
+        "mult": 0.8,
+        "aoe": 1
+      }
     ]
   },
   {
-    "id": "alchemist", "name": "Alchemist", "role": "Support", "weapon": "Flasks", "weaponTypes": ["dagger", "staff"], "cost": { "healing_potion": 3, "herb": 5 }, "unlock": { "class": "white_healer", "level": 3 },
-    "stats": { "hp": 26, "atk": 8, "def": 3, "move": 3, "spd": 6 },
+    "id": "alchemist",
+    "name": "Alchemist",
+    "role": "Support",
+    "weapon": "Flasks",
+    "weaponTypes": [
+      "dagger",
+      "staff"
+    ],
+    "cost": {
+      "healing_potion": 3,
+      "herb": 5
+    },
+    "unlock": {
+      "class": "white_healer",
+      "level": 3
+    },
+    "stats": {
+      "hp": 26,
+      "atk": 8,
+      "def": 3,
+      "move": 3,
+      "spd": 6
+    },
     "skills": [
-      { "name": "Elixir", "type": "heal", "range": 2, "mult": 2 },
-      { "name": "Acid Flask", "type": "attack", "range": 3, "mult": 1.2, "magic": true },
-      { "name": "Toxin Flask", "jp": 80, "type": "attack", "range": 3, "mult": 0.8, "status": { "kind": "poison", "turns": 3, "amount": 4 } }
+      {
+        "name": "Elixir",
+        "type": "heal",
+        "range": 2,
+        "mult": 2
+      },
+      {
+        "name": "Acid Flask",
+        "type": "attack",
+        "range": 3,
+        "mult": 1.2,
+        "magic": true
+      },
+      {
+        "name": "Toxin Flask",
+        "jp": 80,
+        "type": "attack",
+        "range": 3,
+        "mult": 0.8,
+        "status": {
+          "kind": "poison",
+          "turns": 3,
+          "amount": 4
+        }
+      }
     ]
   },
   {
-    "id": "paladin", "quest": "keep_siege", "name": "Paladin", "role": "Support tank", "weapon": "Mace & tower shield", "weaponTypes": ["sword"], "cost": { "iron_bar": 4 }, "unlock": { "class": "knight", "level": 4 },
-    "stats": { "hp": 44, "atk": 8, "def": 8, "move": 2, "spd": 3 },
+    "id": "paladin",
+    "quest": "keep_siege",
+    "name": "Paladin",
+    "role": "Support tank",
+    "weapon": "Mace & tower shield",
+    "weaponTypes": [
+      "sword"
+    ],
+    "cost": {
+      "iron_bar": 4
+    },
+    "unlock": {
+      "class": "knight",
+      "level": 4
+    },
+    "stats": {
+      "hp": 44,
+      "atk": 8,
+      "def": 8,
+      "move": 2,
+      "spd": 3
+    },
     "skills": [
-      { "name": "Holy Strike", "type": "attack", "range": 1, "mult": 1.1, "magic": true }, { "name": "Lay Hands", "type": "heal", "range": 1, "mult": 1.5 },
-      { "name": "Aegis", "jp": 60, "type": "buff", "range": 2, "status": { "kind": "def_up", "turns": 3, "amount": 4 } }
+      {
+        "name": "Holy Strike",
+        "type": "attack",
+        "range": 1,
+        "mult": 1.1,
+        "magic": true
+      },
+      {
+        "name": "Lay Hands",
+        "type": "heal",
+        "range": 1,
+        "mult": 1.5
+      },
+      {
+        "name": "Aegis",
+        "jp": 60,
+        "type": "buff",
+        "range": 2,
+        "status": {
+          "kind": "def_up",
+          "turns": 3,
+          "amount": 4
+        }
+      }
     ]
   },
   {
-    "id": "ninja", "quest": "fen_whispers", "name": "Ninja", "role": "Striker", "weapon": "Throwing stars", "weaponTypes": ["dagger"], "cost": { "ironbark_log": 8 }, "unlock": { "class": "thief", "level": 4 },
-    "stats": { "hp": 22, "atk": 10, "def": 2, "move": 5, "spd": 11 },
+    "id": "ninja",
+    "quest": "fen_whispers",
+    "name": "Ninja",
+    "role": "Striker",
+    "weapon": "Throwing stars",
+    "weaponTypes": [
+      "dagger"
+    ],
+    "cost": {
+      "ironbark_log": 8
+    },
+    "unlock": {
+      "class": "thief",
+      "level": 4
+    },
+    "stats": {
+      "hp": 22,
+      "atk": 10,
+      "def": 2,
+      "move": 5,
+      "spd": 11
+    },
     "skills": [
-      { "name": "Shuriken", "type": "attack", "range": 3, "mult": 0.9 }, { "name": "Shadow Cut", "type": "attack", "range": 1, "mult": 1.6 },
-      { "name": "Venom Edge", "jp": 80, "type": "attack", "range": 1, "mult": 0.9, "status": { "kind": "poison", "turns": 3, "amount": 4 } }
+      {
+        "name": "Shuriken",
+        "type": "attack",
+        "range": 3,
+        "mult": 0.9
+      },
+      {
+        "name": "Shadow Cut",
+        "type": "attack",
+        "range": 1,
+        "mult": 1.6
+      },
+      {
+        "name": "Venom Edge",
+        "jp": 80,
+        "type": "attack",
+        "range": 1,
+        "mult": 0.9,
+        "status": {
+          "kind": "poison",
+          "turns": 3,
+          "amount": 4
+        }
+      }
     ]
   },
   {
-    "id": "berserker", "name": "Berserker", "role": "Bruiser", "weapon": "Two-handed axe", "weaponTypes": ["fist", "sword"], "cost": { "grilled_pike": 3 }, "unlock": { "class": "monk", "level": 4 },
-    "stats": { "hp": 42, "atk": 14, "def": 2, "move": 3, "spd": 5 },
+    "id": "berserker",
+    "name": "Berserker",
+    "role": "Bruiser",
+    "weapon": "Two-handed axe",
+    "weaponTypes": [
+      "fist",
+      "sword"
+    ],
+    "cost": {
+      "grilled_pike": 3
+    },
+    "unlock": {
+      "class": "monk",
+      "level": 4
+    },
+    "stats": {
+      "hp": 42,
+      "atk": 14,
+      "def": 2,
+      "move": 3,
+      "spd": 5
+    },
     "skills": [
-      { "name": "Rampage", "type": "attack", "range": 1, "mult": 1.7 },
-      { "name": "War Cry", "jp": 80, "type": "buff", "range": 0, "status": { "kind": "atk_up", "turns": 3, "amount": 6 } }
+      {
+        "name": "Rampage",
+        "type": "attack",
+        "range": 1,
+        "mult": 1.7
+      },
+      {
+        "name": "War Cry",
+        "jp": 80,
+        "type": "buff",
+        "range": 0,
+        "status": {
+          "kind": "atk_up",
+          "turns": 3,
+          "amount": 6
+        }
+      }
     ]
   },
   {
-    "id": "sage", "quest": "bones_below", "name": "Sage", "role": "Caster", "weapon": "Crystal staff", "weaponTypes": ["staff"], "cost": { "healing_potion": 3, "bone_dust": 2 }, "unlock": { "class": "black_mage", "level": 4 },
-    "stats": { "hp": 26, "atk": 11, "def": 3, "move": 3, "spd": 5 },
+    "id": "sage",
+    "quest": "bones_below",
+    "name": "Sage",
+    "role": "Caster",
+    "weapon": "Crystal staff",
+    "weaponTypes": [
+      "staff"
+    ],
+    "cost": {
+      "healing_potion": 3,
+      "bone_dust": 2
+    },
+    "unlock": {
+      "class": "black_mage",
+      "level": 4
+    },
+    "stats": {
+      "hp": 26,
+      "atk": 11,
+      "def": 3,
+      "move": 3,
+      "spd": 5
+    },
     "skills": [
-      { "name": "Arcane Bolt", "type": "attack", "range": 3, "mult": 1.2, "magic": true }, { "name": "Renew", "type": "heal", "range": 2, "mult": 1.1 },
-      { "name": "Ward", "jp": 60, "type": "buff", "range": 3, "status": { "kind": "def_up", "turns": 3, "amount": 3 } },
-      { "name": "Mend Over Time", "jp": 100, "type": "buff", "range": 3, "status": { "kind": "regen", "turns": 3, "amount": 5 } }
+      {
+        "name": "Arcane Bolt",
+        "type": "attack",
+        "range": 3,
+        "mult": 1.2,
+        "magic": true
+      },
+      {
+        "name": "Renew",
+        "type": "heal",
+        "range": 2,
+        "mult": 1.1
+      },
+      {
+        "name": "Ward",
+        "jp": 60,
+        "type": "buff",
+        "range": 3,
+        "status": {
+          "kind": "def_up",
+          "turns": 3,
+          "amount": 3
+        }
+      },
+      {
+        "name": "Mend Over Time",
+        "jp": 100,
+        "type": "buff",
+        "range": 3,
+        "status": {
+          "kind": "regen",
+          "turns": 3,
+          "amount": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "duelist",
+    "name": "Duelist",
+    "role": "Striker",
+    "weapon": "Curved blade",
+    "weaponTypes": [
+      "sword"
+    ],
+    "cost": {
+      "iron_bar": 3
+    },
+    "unlock": {
+      "class": "knight",
+      "level": 4
+    },
+    "stats": {
+      "hp": 30,
+      "atk": 10,
+      "def": 3,
+      "move": 4,
+      "spd": 7
+    },
+    "skills": [
+      {
+        "name": "Iai Cut",
+        "type": "attack",
+        "range": 1,
+        "mult": 1.4
+      },
+      {
+        "name": "Focus Edge",
+        "type": "buff",
+        "range": 0,
+        "jp": 50,
+        "status": {
+          "kind": "atk_up",
+          "turns": 3,
+          "amount": 4
+        }
+      },
+      {
+        "name": "Hamstring",
+        "type": "attack",
+        "range": 1,
+        "jp": 80,
+        "mult": 1.0,
+        "status": {
+          "kind": "def_down",
+          "turns": 3,
+          "amount": 2
+        }
+      },
+      {
+        "name": "Whirl Slash",
+        "type": "attack",
+        "range": 1,
+        "jp": 130,
+        "mult": 0.9,
+        "aoe": 1
+      }
+    ]
+  },
+  {
+    "id": "chronomancer",
+    "name": "Chronomancer",
+    "role": "Controller",
+    "weapon": "Hourglass staff",
+    "weaponTypes": [
+      "staff"
+    ],
+    "cost": {
+      "bone_dust": 3,
+      "healing_potion": 2
+    },
+    "unlock": {
+      "class": "black_mage",
+      "level": 5
+    },
+    "stats": {
+      "hp": 24,
+      "atk": 9,
+      "def": 2,
+      "move": 3,
+      "spd": 6
+    },
+    "skills": [
+      {
+        "name": "Time Lash",
+        "type": "attack",
+        "range": 3,
+        "mult": 1.1,
+        "magic": true
+      },
+      {
+        "name": "Slow Sand",
+        "type": "debuff",
+        "range": 3,
+        "jp": 60,
+        "status": {
+          "kind": "atk_down",
+          "turns": 3,
+          "amount": 3
+        }
+      },
+      {
+        "name": "Stasis",
+        "type": "debuff",
+        "range": 3,
+        "jp": 110,
+        "status": {
+          "kind": "stun",
+          "turns": 1,
+          "amount": 0
+        }
+      },
+      {
+        "name": "Quicken",
+        "type": "buff",
+        "range": 3,
+        "jp": 120,
+        "status": {
+          "kind": "regen",
+          "turns": 3,
+          "amount": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "conjurer",
+    "name": "Conjurer",
+    "role": "Summoner",
+    "weapon": "Spirit focus",
+    "weaponTypes": [
+      "staff"
+    ],
+    "cost": {
+      "bone_dust": 3,
+      "herb": 5
+    },
+    "unlock": {
+      "class": "white_healer",
+      "level": 4
+    },
+    "stats": {
+      "hp": 25,
+      "atk": 10,
+      "def": 2,
+      "move": 3,
+      "spd": 5
+    },
+    "skills": [
+      {
+        "name": "Wisp Bolt",
+        "type": "attack",
+        "range": 3,
+        "mult": 1.1,
+        "magic": true
+      },
+      {
+        "name": "Spirit Burst",
+        "type": "attack",
+        "range": 3,
+        "jp": 70,
+        "mult": 0.9,
+        "magic": true,
+        "aoe": 1
+      },
+      {
+        "name": "Haunt",
+        "type": "attack",
+        "range": 3,
+        "jp": 100,
+        "mult": 0.7,
+        "magic": true,
+        "status": {
+          "kind": "poison",
+          "turns": 3,
+          "amount": 3
+        }
+      },
+      {
+        "name": "Spirit Veil",
+        "type": "buff",
+        "range": 3,
+        "jp": 90,
+        "status": {
+          "kind": "def_up",
+          "turns": 3,
+          "amount": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "minstrel",
+    "name": "Minstrel",
+    "role": "Support",
+    "weapon": "Lute",
+    "weaponTypes": [
+      "dagger"
+    ],
+    "cost": {
+      "oak_log": 8,
+      "herb": 4
+    },
+    "unlock": {
+      "class": "thief",
+      "level": 3
+    },
+    "stats": {
+      "hp": 27,
+      "atk": 7,
+      "def": 2,
+      "move": 4,
+      "spd": 6
+    },
+    "skills": [
+      {
+        "name": "Sharp Chord",
+        "type": "attack",
+        "range": 3,
+        "mult": 1.0,
+        "magic": true
+      },
+      {
+        "name": "Battle Hymn",
+        "type": "buff",
+        "range": 3,
+        "jp": 60,
+        "status": {
+          "kind": "atk_up",
+          "turns": 3,
+          "amount": 3
+        }
+      },
+      {
+        "name": "Lullaby",
+        "type": "debuff",
+        "range": 3,
+        "jp": 100,
+        "status": {
+          "kind": "stun",
+          "turns": 1,
+          "amount": 0
+        }
+      },
+      {
+        "name": "Soothing Song",
+        "type": "heal",
+        "range": 3,
+        "jp": 90,
+        "mult": 0.9
+      }
+    ]
+  },
+  {
+    "id": "earthshaper",
+    "name": "Earthshaper",
+    "role": "Bruiser",
+    "weapon": "Stone staff",
+    "weaponTypes": [
+      "staff"
+    ],
+    "cost": {
+      "copper_ore": 6,
+      "oak_log": 4
+    },
+    "unlock": {
+      "class": "monk",
+      "level": 3
+    },
+    "stats": {
+      "hp": 34,
+      "atk": 9,
+      "def": 4,
+      "move": 3,
+      "spd": 3
+    },
+    "skills": [
+      {
+        "name": "Rock Throw",
+        "type": "attack",
+        "range": 3,
+        "mult": 1.1
+      },
+      {
+        "name": "Quake",
+        "type": "attack",
+        "range": 2,
+        "jp": 80,
+        "mult": 0.9,
+        "aoe": 1
+      },
+      {
+        "name": "Stone Skin",
+        "type": "buff",
+        "range": 0,
+        "jp": 70,
+        "status": {
+          "kind": "def_up",
+          "turns": 3,
+          "amount": 4
+        }
+      },
+      {
+        "name": "Mire Grasp",
+        "type": "debuff",
+        "range": 3,
+        "jp": 100,
+        "status": {
+          "kind": "atk_down",
+          "turns": 3,
+          "amount": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "seer",
+    "name": "Seer",
+    "role": "Support",
+    "weapon": "Crystal orb",
+    "weaponTypes": [
+      "staff"
+    ],
+    "cost": {
+      "healing_potion": 3,
+      "bone_dust": 2
+    },
+    "unlock": {
+      "class": "white_healer",
+      "level": 5
+    },
+    "stats": {
+      "hp": 24,
+      "atk": 8,
+      "def": 2,
+      "move": 3,
+      "spd": 6
+    },
+    "skills": [
+      {
+        "name": "Star Ray",
+        "type": "attack",
+        "range": 3,
+        "mult": 1.1,
+        "magic": true
+      },
+      {
+        "name": "Foresight",
+        "type": "buff",
+        "range": 3,
+        "jp": 70,
+        "status": {
+          "kind": "def_up",
+          "turns": 3,
+          "amount": 3
+        }
+      },
+      {
+        "name": "Omen",
+        "type": "debuff",
+        "range": 3,
+        "jp": 90,
+        "status": {
+          "kind": "def_down",
+          "turns": 3,
+          "amount": 3
+        }
+      },
+      {
+        "name": "Prophecy Mend",
+        "type": "heal",
+        "range": 3,
+        "jp": 110,
+        "mult": 1.2
+      }
     ]
   }
 ]

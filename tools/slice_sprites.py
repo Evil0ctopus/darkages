@@ -19,6 +19,11 @@ SHEETS = {
         ["paladin", "ninja"],
         ["berserker", "sage"],
     ],
+    "classes-sheet-v3.png": [  # already transparent: no chroma key needed
+        ["duelist", "chronomancer"],
+        ["conjurer", "minstrel"],
+        ["earthshaper", "seer"],
+    ],
 }
 OUT_SIZE = 256
 
@@ -67,7 +72,9 @@ def main():
             for i, name in enumerate(names):
                 for j, view in enumerate(("front", "back")):
                     col = i * 2 + j
-                    cell = key_out(sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch)))
+                    cell = sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch)).convert("RGBA")
+                    if cell.getpixel((0, 0))[3] != 0:
+                        cell = key_out(cell)
                     sprite = cell.crop(cell.getbbox())
                     fit = (OUT_SIZE - 8) / max(sprite.size)
                     if fit < 1:  # larger sheets (v2) are downscaled to the common sprite size
