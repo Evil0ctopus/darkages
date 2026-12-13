@@ -115,7 +115,7 @@ function render() {
   const claimable = availableQuests(state).filter((id) => canClaim(state, id)).length + unclaimedGoals(state);
   setHtml($("tabs"), TABS.map(([id, label]) => {
     const text = id === "here" ? `📍 ${esc(world.locations[state.travel ? state.travel.to : state.location].name)}` : id === "quests" && claimable ? `${label} (${claimable}!)` : label;
-    return `<button class="tab ${ui.tab === id ? "on" : ""}" data-act="tab" data-tab="${id}">${text}</button>`;
+    return `<button class="tab ${ui.tab === id ? "on" : ""}" role="tab" aria-selected="${ui.tab === id}" data-act="tab" data-tab="${id}">${text}</button>`;
   }).join(""));
   for (const [id, el] of Object.entries(panels)) el.hidden = id !== ui.tab;
   renderStatus();
