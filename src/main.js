@@ -20,6 +20,7 @@ import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
 import { arrivedAt, notifyArrival, armArrival, disarmArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState, shareCode, importCode } from "./save.js";
+import { getToken, setToken, cloudUpload, cloudDownload } from "./cloud.js";
 import { itemName } from "./items.js";
 import { maybeTrigger, eventDef, canChoose, chooseEvent, dismissEvent } from "./events.js";
 import { ctx } from "./ui/ctx.js";
@@ -294,6 +295,30 @@ async function loadCode(text) {
   saveState(state);
   location.reload();
 }
+$("cloud-token").value = getToken();
+$("cloud-token").onchange = (e) => setToken(e.target.value);
+$("cloud-up").onclick = async () => {
+  setToken($("cloud-token").value);
+  try {
+    await cloudUpload(state);
+    toast("Save uploaded to your Gist.");
+  } catch (err) {
+    toast(esc(err.message));
+  }
+};
+$("cloud-down").onclick = async () => {
+  setToken($("cloud-token").value);
+  try {
+    const imported = await cloudDownload((s) => !!world.locations[s.location]);
+    if (!imported) return toast("That cloud save could not be read.");
+    if (!confirm("Replace your current progress with the cloud save?")) return;
+    state = { ...imported, lastTick: Date.now() };
+    saveState(state);
+    location.reload();
+  } catch (err) {
+    toast(esc(err.message));
+  }
+};
 $("import").onclick = () => {
   const text = prompt("Paste a share code or exported save. This replaces your current progress.");
   if (text) loadCode(text);
