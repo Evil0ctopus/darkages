@@ -11,9 +11,15 @@ import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { applyRewards, MAX_PARTY } from "./battle.js";
 import { createBattleUi } from "./battleUi.js";
 import encounterData from "../data/encounters.json";
+import { summarizeAway } from "./away.js";
+import { sell, buy, canBuy, buyTool, canBuyTool, ownsTool, isShopHere, goldOf } from "./economy.js";
+import eco from "../data/economy.json";
 import { loadState, saveState, resetState } from "./save.js";
 
-let state = advance(loadState(world.start), Date.now(), { offlineGapMs: 0 }); // offline progress at 1x
+const itemName = (k) => k.replace(/_/g, " ");
+const loaded = loadState(world.start);
+let state = advance(loaded, Date.now(), { offlineGapMs: 0 }); // offline progress at 1x
+const awaySummary = summarizeAway(loaded, state, state.lastTick - loaded.lastTick);
 const mapEl = document.getElementById("map");
 const statusEl = document.getElementById("status");
 const speedEl = document.getElementById("speed");
@@ -56,8 +62,21 @@ const skillsEl = document.getElementById("skills");
 const inventoryEl = document.getElementById("inventory");
 
 const craftingEl = document.getElementById("crafting");
+const shopEl = document.getElementById("shop");
+const shopListEl = document.getElementById("shop-list");
+const goldEl = document.getElementById("gold");
+const awayEl = document.getElementById("away");
+if (awaySummary) {
+  const list = (o, f) => Object.entries(o).map(([k, n]) => f(k, n)).join(", ");
+  awayEl.innerHTML = `<b>While you were away (${formatDuration(awaySummary.gapMs)}):</b> ` + [
+    awaySummary.arrived && `arrived at ${world.locations[awaySummary.arrived].name}`,
+    list(awaySummary.items, (k, n) => `${n > 0 ? "+" : ""}${n} ${itemName(k)}`),
+    list(awaySummary.xp, (k, n) => `+${n} ${skillData.skills[k]} xp`),
+  ].filter(Boolean).join("; ") + `. <button>Dismiss</button>`;
+  awayEl.querySelector("button").onclick = () => { awayEl.hidden = true; };
+  awayEl.hidden = false;
+}
 const encountersEl = document.getElementById("encounters");
-const itemName = (k) => k.replace(/_/g, " ");
 const costText = (inputs) => Object.entries(inputs).map(([k, n]) => `${n} ${itemName(k)}`).join(", ");
 
 // Buttons are created once per location/travel change and then updated in place,
@@ -132,7 +151,27 @@ function renderEncounters() {
   })));
 }
 
+function renderShop() {
+  const here = !state.travel && !battleUi.isActive() && isShopHere(state);
+  shopEl.hidden = !here;
+  if (!here) return;
+  const owned = Object.entries(state.inventory ?? {}).filter(([k, n]) => n > 0 && eco.sell[k]);
+  const items = [
+    ...owned.map(([k, n]) => ({ text: `Sell all ${itemName(k)} x${n} (+${n * eco.sell[k]}g)`, disabled: false, active: false, onClick: () => { state = sell(state, k); refreshButtons(); } })),
+    ...Object.entries(eco.buy).map(([k, p]) => ({ text: `Buy ${itemName(k)} (${p}g)`, disabled: !canBuy(state, k), active: false, onClick: () => { state = buy(state, k); refreshButtons(); } })),
+    ...Object.entries(eco.tools).map(([id, t]) => ({
+      text: ownsTool(state, id) ? `${t.name} (owned)` : `${t.name} [${t.gold}g, ${costText(t.materials)}] ${Math.round((1 - t.speed) * 100)}% faster ${t.skill}`,
+      disabled: ownsTool(state, id) || !canBuyTool(state, id), active: ownsTool(state, id),
+      onClick: () => { state = buyTool(state, id); refreshButtons(); },
+    })),
+  ];
+  syncButtons(shopListEl, busyKey() + "|" + owned.map(([k]) => k).join(), items);
+  const g = `Gold: ${goldOf(state)}`;
+  if (goldEl.textContent !== g) goldEl.textContent = g;
+}
+
 function refreshButtons() {
+  renderShop();
   renderActivities();
   renderCrafting();
   renderEncounters();
@@ -241,7 +280,7 @@ function renderPanels() {
   skillsEl.textContent = "Skills: " + Object.entries(skillData.skills)
     .map(([id, name]) => `${name} ${skillLevel(state.skills?.[id] ?? 0)} (${state.skills?.[id] ?? 0} xp)`).join(" | ");
   const items = Object.entries(state.inventory ?? {}).filter(([, v]) => v > 0).map(([k, v]) => `${itemName(k)} x${v}`);
-  inventoryEl.textContent = "Inventory: " + (items.join(", ") || "empty");
+  inventoryEl.textContent = `Gold: ${goldOf(state)} | Inventory: ` + (items.join(", ") || "empty");
 }
 
 function renderStatus() {

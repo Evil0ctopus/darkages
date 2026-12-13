@@ -12,7 +12,8 @@
    },
    "activities": [
     "fish_minnow",
-    "fish_trout"
+    "fish_trout",
+    "fish_salmon"
    ],
    "crafting": [
     "cook_minnow",
@@ -35,7 +36,8 @@
    "activities": [
     "chop_oak",
     "chop_ironbark",
-    "forage_herbs"
+    "forage_herbs",
+    "forage_mushroom"
    ],
    "crafting": [
     "brew_potion",
@@ -60,7 +62,8 @@
    },
    "activities": [
     "mine_copper",
-    "mine_iron"
+    "mine_iron",
+    "mine_silver"
    ],
    "crafting": [
     "smelt_copper",
@@ -92,7 +95,8 @@
     "crypt": 90000
    },
    "activities": [
-    "mine_iron"
+    "mine_iron",
+    "mine_silver"
    ],
    "encounters": [
     "keep_gate",
@@ -122,7 +126,8 @@
    },
    "activities": [
     "fish_pike",
-    "forage_bogroot"
+    "forage_bogroot",
+    "fish_eel"
    ],
    "crafting": [
     "brew_potion",
@@ -145,7 +150,8 @@
    },
    "activities": [
     "mine_iron",
-    "mine_bone"
+    "mine_bone",
+    "mine_silver"
    ],
    "crafting": [
     "smelt_iron",

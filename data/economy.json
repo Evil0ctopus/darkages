@@ -1,0 +1,24 @@
+{
+  "shopLocations": ["harbor", "keep"],
+  "sell": {
+    "oak_log": 2, "ironbark_log": 6, "copper_ore": 3, "iron_ore": 7, "minnow": 2, "trout": 6, "herb": 2,
+    "pike": 10, "bogroot": 5, "bone_dust": 6, "ectoplasm": 15, "salmon": 14, "mushroom": 9, "silver_ore": 18, "eel": 16,
+    "raw_gem": 80, "pearl": 90, "glowcap": 60,
+    "copper_bar": 8, "iron_bar": 20, "cooked_minnow": 6, "grilled_trout": 16, "grilled_pike": 28, "healing_potion": 10,
+    "copper_sword": 20, "iron_sword": 50, "copper_knuckles": 20, "iron_knuckles": 50, "copper_dagger": 20, "iron_dagger": 50,
+    "ironbark_bow": 55, "ironbark_staff": 55, "iron_spear": 65, "bone_blade": 90,
+    "copper_mail": 25, "iron_mail": 60, "spirit_cloak": 100, "ironbark_vest": 45,
+    "swift_boots": 50, "bone_amulet": 60, "fen_charm": 55
+  },
+  "buy": { "herb": 5, "oak_log": 5, "copper_ore": 7, "minnow": 5, "healing_potion": 25 },
+  "tools": {
+    "copper_axe": { "name": "Copper axe", "skill": "woodcutting", "speed": 0.8, "gold": 40, "materials": { "copper_bar": 2 } },
+    "iron_axe": { "name": "Iron axe", "skill": "woodcutting", "speed": 0.6, "gold": 150, "materials": { "iron_bar": 3 } },
+    "copper_pickaxe": { "name": "Copper pickaxe", "skill": "mining", "speed": 0.8, "gold": 40, "materials": { "copper_bar": 2 } },
+    "iron_pickaxe": { "name": "Iron pickaxe", "skill": "mining", "speed": 0.6, "gold": 150, "materials": { "iron_bar": 3 } },
+    "oak_rod": { "name": "Oak rod", "skill": "fishing", "speed": 0.8, "gold": 30, "materials": { "oak_log": 4 } },
+    "ironbark_rod": { "name": "Ironbark rod", "skill": "fishing", "speed": 0.6, "gold": 120, "materials": { "ironbark_log": 4 } },
+    "copper_sickle": { "name": "Copper sickle", "skill": "foraging", "speed": 0.8, "gold": 30, "materials": { "copper_bar": 1 } },
+    "iron_sickle": { "name": "Iron sickle", "skill": "foraging", "speed": 0.6, "gold": 120, "materials": { "iron_bar": 2 } }
+  }
+}

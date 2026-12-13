@@ -47,7 +47,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 1. **Skill system v2 (DONE):** status effects (buff/debuff/poison/stun), AoE and self skills, new skill type handling in `battle.js` + AI; add 2-4 skills per job in `data/classes.json`.
 2. **Job points & skill learning (DONE):** earn JP in battle, learn skills per job, equip primary + secondary skill set.
 3. **Equipment depth (DONE):** accessory slot, more tiers/recipes (steel, bone, spirit), job weapon restrictions.
-4. **StepCraft economy:** tool upgrades (faster gathering), rare drops, shop/sell, offline "while you were away" summary, more activities per area.
+4. **StepCraft economy (DONE):** tool upgrades (faster gathering), rare drops, shop/sell, offline "while you were away" summary, more activities per area.
 5. **Quests & story:** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
 6. **Tactics depth:** terrain height, facing/back attacks, status zones, more enemy AI types.
 7. **More jobs:** Samurai, Time Mage, Summoner, Bard, Geomancer, Oracle (original names/skills).
@@ -62,6 +62,13 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 
 ## Equipment format (`data/equipment.json`)
 `{ slot: weapon|armor|accessory, type?: weapon type, atk?, def?, hp?, spd?, move? }`. Weapons need a `type` and a job can only equip types in its `weaponTypes` (classes.json): sword, fist, dagger, bow, staff, spear. Armor and accessories fit any job.
+
+## Economy (`data/economy.json`)
+- `state.gold`: earned by selling items (`sell` prices) at market towns (`shopLocations`: Port Haven, Ashen Keep) and from battle victories (`encounter.gold`, default xp/3).
+- Market sells basic goods (`buy`) and gathering tools (`tools`: gold + materials). The best owned tool per skill multiplies activity duration by its `speed` (0.8 copper, 0.6 iron).
+- Activities may have `rare: { item, chance }`, rolled once per completed cycle; rare items are sell-only valuables.
+- Returning after 60s+ away shows a "While you were away" summary (`src/away.js`).
+- Every gatherable, craftable or gear item must have a sell price (guarded in `test/economy.test.js`).
 
 ## Conventions
 - Content is data-first (JSON in `data/`); logic in `src/`; add tests in `test/` (`data.test.js` guards integrity).

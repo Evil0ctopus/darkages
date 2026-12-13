@@ -316,6 +316,7 @@ export function runEnemyTurns(b) {
   return cur;
 }
 
+export const goldReward = (enc) => enc.gold ?? Math.round(enc.xp / 3);
 export const jpReward = (enc) => enc.jp ?? Math.round(enc.xp / 3);
 
 export function applyRewards(state, b, defs = DEFS) {
@@ -325,5 +326,5 @@ export function applyRewards(state, b, defs = DEFS) {
   const party = (state.party ?? []).map((m) => (fought.has(m.id) ? { ...m, xp: (m.xp ?? 0) + enc.xp, jp: (m.jp ?? 0) + jpReward(enc) } : m));
   const inventory = { ...(state.inventory ?? {}) };
   for (const [k, n] of Object.entries(enc.drops ?? {})) inventory[k] = (inventory[k] ?? 0) + n;
-  return { ...state, party, inventory };
+  return { ...state, party, inventory, gold: (state.gold ?? 0) + goldReward(enc) };
 }

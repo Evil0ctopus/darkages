@@ -37,6 +37,10 @@
       "xp": 12,
       "yields": {
         "copper_ore": 1
+      },
+      "rare": {
+        "item": "raw_gem",
+        "chance": 0.03
       }
     },
     "mine_iron": {
@@ -47,6 +51,10 @@
       "xp": 28,
       "yields": {
         "iron_ore": 1
+      },
+      "rare": {
+        "item": "raw_gem",
+        "chance": 0.05
       }
     },
     "fish_minnow": {
@@ -67,6 +75,10 @@
       "xp": 26,
       "yields": {
         "trout": 1
+      },
+      "rare": {
+        "item": "pearl",
+        "chance": 0.04
       }
     },
     "forage_herbs": {
@@ -77,6 +89,10 @@
       "xp": 9,
       "yields": {
         "herb": 1
+      },
+      "rare": {
+        "item": "glowcap",
+        "chance": 0.04
       }
     },
     "fish_pike": {
@@ -107,6 +123,46 @@
       "xp": 50,
       "yields": {
         "bone_dust": 1
+      }
+    },
+    "fish_salmon": {
+      "name": "Fish salmon",
+      "skill": "fishing",
+      "levelReq": 5,
+      "durationMs": 20000,
+      "xp": 55,
+      "yields": {
+        "salmon": 1
+      }
+    },
+    "forage_mushroom": {
+      "name": "Forage mushrooms",
+      "skill": "foraging",
+      "levelReq": 4,
+      "durationMs": 16000,
+      "xp": 38,
+      "yields": {
+        "mushroom": 1
+      }
+    },
+    "mine_silver": {
+      "name": "Mine silver",
+      "skill": "mining",
+      "levelReq": 6,
+      "durationMs": 24000,
+      "xp": 70,
+      "yields": {
+        "silver_ore": 1
+      }
+    },
+    "fish_eel": {
+      "name": "Fish eels",
+      "skill": "fishing",
+      "levelReq": 6,
+      "durationMs": 22000,
+      "xp": 65,
+      "yields": {
+        "eel": 1
       }
     }
   }
