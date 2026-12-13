@@ -60,6 +60,16 @@ describe("view modules", () => {
     expect(renderParty()).toContain("Drake Panoply");
   });
 
+  it("renders paragon points and ascension perks", () => {
+    ctx.state = { ...full(), ascensions: 2, perks: { vigor: 1 }, party: [{ id: "knight", xp: 60000 }] };
+    ctx.ui = { tab: "party", sub: null, sel: "keep", member: "knight", recruiting: false };
+    expect(renderParty()).toContain("Paragon");
+    clean(renderParty());
+    const q = renderQuests();
+    expect(q).toContain("Ascension perks");
+    clean(q);
+  });
+
   it("renders the sheet for every job and the recruit list", () => {
     ctx.state = full();
     for (const c of classes) {

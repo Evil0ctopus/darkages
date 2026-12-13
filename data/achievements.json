@@ -18,5 +18,10 @@
   "rift_walker": { "name": "Rift Walker", "desc": "Clear floor 5 of a rift.", "type": "rift", "floor": 5, "gold": 300 },
   "rift_delver": { "name": "Rift Delver", "desc": "Clear floor 10 of a rift.", "type": "rift", "floor": 10, "gold": 800 },
   "rift_master": { "name": "Rift Master", "desc": "Clear floor 20 of a rift.", "type": "rift", "floor": 20, "gold": 2500 },
-  "rift_sovereign": { "name": "Rift Sovereign", "desc": "Clear floor 30 of a rift.", "type": "rift", "floor": 30, "gold": 6000 }
+  "rift_sovereign": { "name": "Rift Sovereign", "desc": "Clear floor 30 of a rift.", "type": "rift", "floor": 30, "gold": 6000 },
+  "paragon_1": { "name": "Beyond the Cap", "desc": "Reach paragon level 1 with any hero.", "type": "paragon", "level": 1, "gold": 500 },
+  "paragon_10": { "name": "Paragon", "desc": "Reach paragon level 10 with any hero.", "type": "paragon", "level": 10, "gold": 2000 },
+  "paragon_25": { "name": "Living Legend", "desc": "Reach paragon level 25 with any hero.", "type": "paragon", "level": 25, "gold": 5000 },
+  "perks_5": { "name": "Blessed", "desc": "Own 5 ranks of ascension perks.", "type": "perks", "ranks": 5, "gold": 1000 },
+  "perks_15": { "name": "Ascendant", "desc": "Own 15 ranks of ascension perks.", "type": "perks", "ranks": 15, "gold": 4000 }
 }

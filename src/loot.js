@@ -1,4 +1,5 @@
 import equipment from "../data/equipment.json";
+import { perkValue } from "./perks.js";
 
 // Rolled gear is an instance { uid, base, rarity, affixes }. Plain string ids (old saves, quest rewards) still work and count as common.
 export const RARITIES = {
@@ -73,7 +74,7 @@ export function rollGear(base, uid, rng = Math.random, defs = equipment, luck = 
 // Adds a freshly rolled piece to the state's gear list.
 export function addGear(state, base, rng = Math.random, defs = equipment) {
   const seq = (state.gearSeq ?? 0) + 1;
-  const inst = rollGear(base, `g${seq}`, rng, defs);
+  const inst = rollGear(base, `g${seq}`, rng, defs, perkValue(state.perks, "lucky"));
   return { state: { ...state, gear: [...(state.gear ?? []), inst], gearSeq: seq }, inst };
 }
 

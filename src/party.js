@@ -4,7 +4,24 @@ import tree from "../data/skilltree.json";
 export const MAX_PARTY = 4;
 export const MAX_NAME = 16;
 
-export const memberLevel = (m) => Math.floor(Math.sqrt((m.xp ?? 0) / 50)) + 1;
+export const LEVEL_CAP = 30;
+export const CAP_XP = 50 * (LEVEL_CAP - 1) ** 2;
+export const memberLevel = (m) => Math.min(LEVEL_CAP, Math.floor(Math.sqrt((m.xp ?? 0) / 50)) + 1);
+
+// Past the level cap, XP keeps counting as paragon levels (endless; level n needs PARAGON_XP * n^2 XP past the cap).
+// Each paragon level is a point to spend on a stat.
+export const PARAGON_XP = 500;
+export const paragonLevel = (m) => Math.floor(Math.sqrt(Math.max(0, (m.xp ?? 0) - CAP_XP) / PARAGON_XP));
+export const PARAGON_STATS = { hp: { label: "HP", per: 5 }, atk: { label: "ATK", per: 1 }, def: { label: "DEF", per: 1 }, spd: { label: "SPD", per: 0.5 } };
+export const paragonSpent = (m) => Object.values(m.paragon ?? {}).reduce((a, b) => a + b, 0);
+export const paragonPoints = (m) => paragonLevel(m) - paragonSpent(m);
+export const paragonBonus = (m) => Object.fromEntries(Object.entries(PARAGON_STATS).map(([k, s]) => [k, Math.floor((m.paragon?.[k] ?? 0) * s.per)]));
+
+export function spendParagon(state, memberId, stat) {
+  const m = (state.party ?? []).find((p) => p.id === memberId);
+  if (!m || !PARAGON_STATS[stat] || paragonPoints(m) <= 0) return state;
+  return { ...state, party: state.party.map((p) => (p.id === memberId ? { ...p, paragon: { ...p.paragon, [stat]: (p.paragon?.[stat] ?? 0) + 1 } } : p)) };
+}
 
 export const hasRecruited = (state, id) => (state.party ?? []).some((m) => m.id === id);
 
@@ -106,6 +123,7 @@ export function passiveTotals(member) {
     for (const [k, v] of Object.entries(p.bonus ?? {})) out.bonus[k] += v;
     for (const [k, v] of Object.entries(p.perk ?? {})) out.perk[k] += v;
   }
+  for (const [k, v] of Object.entries(paragonBonus(member))) out.bonus[k] += v;
   return out;
 }
 
@@ -127,7 +145,8 @@ export function toggleSquad(state, id) {
 export function battleParty(state) {
   const squad = squadOf(state);
   const members = state.party ?? [];
-  return [...squad.map((id) => members.find((m) => m.id === id)), ...members.filter((m) => !squad.includes(m.id))];
+  const ordered = [...squad.map((id) => members.find((m) => m.id === id)), ...members.filter((m) => !squad.includes(m.id))];
+  return ordered.map((m) => ({ ...m, asc: state.perks ?? {} })); // ascension perks ride along for memberStats
 }
 
 export function renameMember(state, id, name) {

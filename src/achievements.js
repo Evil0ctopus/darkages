@@ -1,5 +1,7 @@
 import data from "../data/achievements.json";
 import { skillLevel } from "./gather.js";
+import { paragonLevel } from "./party.js";
+import { perksSpent } from "./perks.js";
 
 export const achievementDefs = data;
 
@@ -20,6 +22,8 @@ export function achievementProgress(state, a) {
     case "quest": return { have: doneQuests(state).includes(a.quest) ? 1 : 0, need: 1 };
     case "ascend": return { have: Math.min(a.count, state.ascensions ?? 0), need: a.count };
     case "rift": return { have: Math.min(a.floor, state.riftBest ?? 0), need: a.floor };
+    case "paragon": return { have: Math.min(a.level, Math.max(0, ...(state.party ?? []).map(paragonLevel))), need: a.level };
+    case "perks": return { have: Math.min(a.ranks, perksSpent(state)), need: a.ranks };
     default: return { have: 0, need: 1 };
   }
 }
