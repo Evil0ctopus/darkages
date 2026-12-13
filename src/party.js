@@ -5,6 +5,7 @@ export const memberLevel = (m) => Math.floor(Math.sqrt((m.xp ?? 0) / 50)) + 1;
 export const hasRecruited = (state, id) => (state.party ?? []).some((m) => m.id === id);
 
 export function isUnlocked(state, cls) {
+  if (cls.quest && !(state.quests?.done ?? []).includes(cls.quest)) return false;
   if (!cls.unlock) return true;
   const m = (state.party ?? []).find((p) => p.id === cls.unlock.class);
   return !!m && memberLevel(m) >= cls.unlock.level;

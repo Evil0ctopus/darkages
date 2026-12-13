@@ -1,0 +1,64 @@
+{
+  "intro": "The Ashen Curse has crept out of the old keep. Port Haven needs a company of sworn blades to push it back.",
+  "quests": {
+    "first_catch": {
+      "name": "A Hungry Harbor", "at": "harbor",
+      "story": "Quartermaster Bren: \"The dockhands haven't eaten since the fog rolled in. Bring me five minnows and I'll see you paid.\"",
+      "objectives": [{ "type": "deliver", "item": "minnow", "qty": 5 }],
+      "rewards": { "gold": 30, "items": { "healing_potion": 1 } }
+    },
+    "muster": {
+      "name": "Muster the Company", "at": "harbor", "requires": ["first_catch"],
+      "story": "Bren: \"One blade won't hold a wall. Recruit a second sworn companion and report back.\"",
+      "objectives": [{ "type": "party", "count": 2 }],
+      "rewards": { "gold": 50 }
+    },
+    "wolves": {
+      "name": "Wolves of Whisperwood", "at": "forest", "requires": ["muster"],
+      "story": "A woodsman: \"Wolves have gone mad in the wood. Break the pack and the road to the interior opens.\"",
+      "objectives": [{ "type": "defeat", "encounter": "wolf_pack", "count": 1 }],
+      "rewards": { "gold": 70, "items": { "ironbark_log": 3 } }
+    },
+    "ruin_tools": {
+      "name": "Tools for the Ruins", "at": "ruins", "requires": ["muster"],
+      "story": "A scholar among the Sunken Ruins: \"Copper bars to brace the old galleries, and a smith with real skill to cast them.\"",
+      "objectives": [{ "type": "skill", "skill": "smithing", "level": 3 }, { "type": "deliver", "item": "copper_bar", "qty": 4 }],
+      "rewards": { "gold": 90, "items": { "iron_bar": 2 } }
+    },
+    "road_to_keep": {
+      "name": "The Road to Ashen Keep", "at": "forest", "requires": ["wolves"],
+      "story": "A scout: \"Bandits hold the road to Ashen Keep. Clear their camp and the way is yours.\"",
+      "objectives": [{ "type": "defeat", "encounter": "bandit_camp", "count": 1 }],
+      "rewards": { "gold": 120, "items": { "iron_bar": 2 } },
+      "unlocks": "Ashen Keep"
+    },
+    "fen_whispers": {
+      "name": "Whispers in the Fen", "at": "marsh", "requires": ["wolves"],
+      "story": "A fen hermit: \"Something stirs below the Hollow Crypt. Beat back the ambushers that guard the fen path and I'll show you the way.\"",
+      "objectives": [{ "type": "defeat", "encounter": "fen_ambush", "count": 1 }],
+      "rewards": { "gold": 120, "items": { "bogroot": 3 } },
+      "unlocks": "Hollow Crypt, Ninja"
+    },
+    "keep_siege": {
+      "name": "Siege of the Keep Gate", "at": "keep", "requires": ["road_to_keep"],
+      "story": "The captain of the gate-guard: \"Break the gate garrison and swear the oath of light. The Paladin's mantle is yours.\"",
+      "objectives": [{ "type": "defeat", "encounter": "keep_gate", "count": 1 }],
+      "rewards": { "gold": 250, "items": { "iron_bar": 3 } },
+      "unlocks": "Paladin"
+    },
+    "bones_below": {
+      "name": "Bones Below", "at": "crypt", "requires": ["fen_whispers"],
+      "story": "A pale voice: \"The Crypt Lord binds the Ashen Curse. Silence him and the sages will teach you their craft.\"",
+      "objectives": [{ "type": "defeat", "encounter": "crypt_lord", "count": 1 }],
+      "rewards": { "gold": 250, "items": { "ectoplasm": 3 } },
+      "unlocks": "Sage"
+    },
+    "ember_drake": {
+      "name": "The Ember Drake", "at": "keep", "requires": ["keep_siege", "bones_below"],
+      "story": "With gate and crypt broken, the curse's source is the drake in the keep roost. End it.",
+      "objectives": [{ "type": "defeat", "encounter": "drake_roost", "count": 1 }],
+      "rewards": { "gold": 600, "items": { "raw_gem": 2 } },
+      "ending": "The Ember Drake falls and the Ashen Curse fades from the land. Port Haven rings its bells for your company. Chapter 1 complete - the Darkages are yours to explore."
+    }
+  }
+}

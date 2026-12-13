@@ -48,7 +48,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 2. **Job points & skill learning (DONE):** earn JP in battle, learn skills per job, equip primary + secondary skill set.
 3. **Equipment depth (DONE):** accessory slot, more tiers/recipes (steel, bone, spirit), job weapon restrictions.
 4. **StepCraft economy (DONE):** tool upgrades (faster gathering), rare drops, shop/sell, offline "while you were away" summary, more activities per area.
-5. **Quests & story:** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
+5. **Quests & story (DONE):** quest data file, per-location goals, unlock gating of routes/jobs, boss milestones.
 6. **Tactics depth:** terrain height, facing/back attacks, status zones, more enemy AI types.
 7. **More jobs:** Samurai, Time Mage, Summoner, Bard, Geomancer, Oracle (original names/skills).
 8. **Art & polish:** replace/clean AI art, walk/attack frames, audio, balancing pass, notifications for arrivals.
@@ -69,6 +69,12 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 - Activities may have `rare: { item, chance }`, rolled once per completed cycle; rare items are sell-only valuables.
 - Returning after 60s+ away shows a "While you were away" summary (`src/away.js`).
 - Every gatherable, craftable or gear item must have a sell price (guarded in `test/economy.test.js`).
+
+## Quests (`data/quests.json`)
+- Quest: `{ name, at (turn-in town), story, requires?: [ids], objectives, rewards: { gold, items }, unlocks? (display), ending? }`. A quest is available once its `requires` are done; claim it in its `at` town when all objectives are met.
+- Objectives: `deliver {item, qty}` (consumed), `defeat {encounter, count}` (from `state.stats.wins`), `party {count}`, `skill {skill, level}`.
+- Gating: a location `requires` a quest id to be travelled to (Keep: road_to_keep, Crypt: fen_whispers); a class `quest` id gates recruiting (Paladin, Ninja, Sage). `test/quests.test.js` checks the whole chain stays completable (no softlocks).
+- Chain: A Hungry Harbor -> Muster -> Wolves / Ruin Tools -> Road to Keep / Fen Whispers -> Keep Siege / Bones Below -> Ember Drake (ending text).
 
 ## Conventions
 - Content is data-first (JSON in `data/`); logic in `src/`; add tests in `test/` (`data.test.js` guards integrity).

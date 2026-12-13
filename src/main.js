@@ -14,6 +14,7 @@ import encounterData from "../data/encounters.json";
 import { summarizeAway } from "./away.js";
 import { sell, buy, canBuy, buyTool, canBuyTool, ownsTool, isShopHere, goldOf } from "./economy.js";
 import eco from "../data/economy.json";
+import { availableQuests, questProgress, canClaim, claim, isDone, questDefs, routeOpen } from "./quests.js";
 import { loadState, saveState, resetState } from "./save.js";
 
 const itemName = (k) => k.replace(/_/g, " ");
@@ -35,6 +36,7 @@ const battleUi = createBattleUi(document.getElementById("battle"), (finished) =>
 const busyKey = () => state.location + (state.travel ? "|travel" : "") + (battleUi.isActive() ? "|battle" : "");
 
 function travel(to) {
+  if (!routeOpen(state, to)) return;
   const duration = world.locations[state.location].routes[to];
   state = startTrip(advance(state), to, duration);
   renderMap();
@@ -50,8 +52,9 @@ function renderMap() {
     b.style.left = loc.x + "%";
     b.style.top = loc.y + "%";
     const dur = here.routes[id];
-    b.textContent = dur && !state.travel ? `${loc.name} (${formatDuration(dur)})` : loc.name;
-    b.disabled = !!state.travel || !dur || battleUi.isActive();
+    const open = routeOpen(state, id);
+    b.textContent = !open && dur ? `${loc.name} (locked)` : dur && !state.travel ? `${loc.name} (${formatDuration(dur)})` : loc.name;
+    b.disabled = !!state.travel || !dur || !open || battleUi.isActive();
     b.onclick = () => travel(id);
     mapEl.append(b);
   }
@@ -62,6 +65,9 @@ const skillsEl = document.getElementById("skills");
 const inventoryEl = document.getElementById("inventory");
 
 const craftingEl = document.getElementById("crafting");
+const questsEl = document.getElementById("quest-list");
+const endingEl = document.getElementById("ending");
+const noQuestEl = document.getElementById("no-quests");
 const shopEl = document.getElementById("shop");
 const shopListEl = document.getElementById("shop-list");
 const goldEl = document.getElementById("gold");
@@ -151,6 +157,50 @@ function renderEncounters() {
   })));
 }
 
+let questsKey = "";
+let questRows = [];
+function renderQuests() {
+  const ids = availableQuests(state);
+  const key = ids.join();
+  if (key !== questsKey) {
+    questsKey = key;
+    questsEl.replaceChildren();
+    questRows = ids.map((id) => {
+      const q = questDefs[id];
+      const row = document.createElement("div");
+      row.className = "quest";
+      row.innerHTML = `<b>${q.name}</b> <small>(turn in at ${world.locations[q.at].name}${q.unlocks ? `; unlocks ${q.unlocks}` : ""})</small><div class="story"></div><ul></ul>`;
+      row.querySelector(".story").textContent = q.story;
+      const list = row.querySelector("ul");
+      const objs = q.objectives.map(() => list.appendChild(document.createElement("li")));
+      const btn = row.appendChild(document.createElement("button"));
+      btn.textContent = "Turn in";
+      btn.onclick = () => {
+        state = claim(advance(state), id);
+        renderMap();
+        refreshButtons();
+      };
+      questsEl.append(row);
+      return { id, objs, btn };
+    });
+  }
+  const ending = isDone(state, "ember_drake") ? questDefs.ember_drake.ending : "";
+  if (endingEl.textContent !== ending) endingEl.textContent = ending;
+  const intro = ids.length || ending ? "" : "No quests available right now.";
+  if (noQuestEl.textContent !== intro) noQuestEl.textContent = intro;
+  for (const { id, objs, btn } of questRows) {
+    questProgress(state, id).forEach((p, i) => {
+      const o = p.o;
+      const label = o.type === "deliver" ? `Deliver ${itemName(o.item)}` : o.type === "defeat" ? `Win: ${encounterData[o.encounter].name}`
+        : o.type === "party" ? "Recruits in party" : `${skillData.skills[o.skill]} level`;
+      const t = `${p.have >= p.need ? "[x]" : "[ ]"} ${label} ${p.have}/${p.need}`;
+      if (objs[i].textContent !== t) objs[i].textContent = t;
+    });
+    const ok = canClaim(state, id);
+    if (btn.disabled !== !ok) btn.disabled = !ok;
+  }
+}
+
 function renderShop() {
   const here = !state.travel && !battleUi.isActive() && isShopHere(state);
   shopEl.hidden = !here;
@@ -171,6 +221,7 @@ function renderShop() {
 }
 
 function refreshButtons() {
+  renderQuests();
   renderShop();
   renderActivities();
   renderCrafting();
@@ -268,7 +319,7 @@ function renderParty() {
     if (member) syncGear(member, selects);
     card.classList.toggle("recruited", !!member);
     const text = member ? `Recruited (Lv ${memberLevel(member)})`
-      : !isUnlocked(state, cls) ? `Locked: ${classData.find((c) => c.id === cls.unlock.class).name} Lv ${cls.unlock.level}`
+      : !isUnlocked(state, cls) ? (cls.quest && !isDone(state, cls.quest) ? `Locked: quest "${questDefs[cls.quest].name}"` : `Locked: ${classData.find((c) => c.id === cls.unlock.class).name} Lv ${cls.unlock.level}`)
       : "Recruit";
     if (button.textContent !== text) button.textContent = text;
     const disabled = hasRecruited(state, cls.id) || !canRecruit(state, cls.id);

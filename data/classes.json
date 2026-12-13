@@ -68,7 +68,7 @@
     ]
   },
   {
-    "id": "paladin", "name": "Paladin", "role": "Support tank", "weapon": "Mace & tower shield", "weaponTypes": ["sword"], "cost": { "iron_bar": 4 }, "unlock": { "class": "knight", "level": 4 },
+    "id": "paladin", "quest": "keep_siege", "name": "Paladin", "role": "Support tank", "weapon": "Mace & tower shield", "weaponTypes": ["sword"], "cost": { "iron_bar": 4 }, "unlock": { "class": "knight", "level": 4 },
     "stats": { "hp": 44, "atk": 8, "def": 8, "move": 2, "spd": 3 },
     "skills": [
       { "name": "Holy Strike", "type": "attack", "range": 1, "mult": 1.1, "magic": true }, { "name": "Lay Hands", "type": "heal", "range": 1, "mult": 1.5 },
@@ -76,7 +76,7 @@
     ]
   },
   {
-    "id": "ninja", "name": "Ninja", "role": "Striker", "weapon": "Throwing stars", "weaponTypes": ["dagger"], "cost": { "ironbark_log": 8 }, "unlock": { "class": "thief", "level": 4 },
+    "id": "ninja", "quest": "fen_whispers", "name": "Ninja", "role": "Striker", "weapon": "Throwing stars", "weaponTypes": ["dagger"], "cost": { "ironbark_log": 8 }, "unlock": { "class": "thief", "level": 4 },
     "stats": { "hp": 22, "atk": 10, "def": 2, "move": 5, "spd": 11 },
     "skills": [
       { "name": "Shuriken", "type": "attack", "range": 3, "mult": 0.9 }, { "name": "Shadow Cut", "type": "attack", "range": 1, "mult": 1.6 },
@@ -92,7 +92,7 @@
     ]
   },
   {
-    "id": "sage", "name": "Sage", "role": "Caster", "weapon": "Crystal staff", "weaponTypes": ["staff"], "cost": { "healing_potion": 3, "bone_dust": 2 }, "unlock": { "class": "black_mage", "level": 4 },
+    "id": "sage", "quest": "bones_below", "name": "Sage", "role": "Caster", "weapon": "Crystal staff", "weaponTypes": ["staff"], "cost": { "healing_potion": 3, "bone_dust": 2 }, "unlock": { "class": "black_mage", "level": 4 },
     "stats": { "hp": 26, "atk": 11, "def": 3, "move": 3, "spd": 5 },
     "skills": [
       { "name": "Arcane Bolt", "type": "attack", "range": 3, "mult": 1.2, "magic": true }, { "name": "Renew", "type": "heal", "range": 2, "mult": 1.1 },

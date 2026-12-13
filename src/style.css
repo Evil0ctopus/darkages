@@ -103,3 +103,8 @@ section { margin-top: 1rem; }
 
 #away { background: #23304a; border: 1px solid #4a6a9a; padding: 8px; border-radius: 4px; }
 #shop-list { display: flex; flex-wrap: wrap; gap: 4px; }
+
+#quests .quest { border: 1px solid #3a3f58; padding: 6px 8px; margin: 4px 0; border-radius: 4px; }
+#quests .story { opacity: 0.85; font-style: italic; margin: 2px 0; }
+#quests ul { margin: 2px 0 4px; padding-left: 4px; list-style: none; }
+#ending { color: #ffd166; }

@@ -113,7 +113,8 @@
     "forge_iron_spear",
     "forge_ironbark_vest",
     "forge_swift_boots"
-   ]
+   ],
+   "requires": "road_to_keep"
   },
   "marsh": {
    "name": "Gloomfen",
@@ -162,7 +163,8 @@
    "encounters": [
     "skeleton_patrol",
     "crypt_lord"
-   ]
+   ],
+   "requires": "fen_whispers"
   }
  }
 }
