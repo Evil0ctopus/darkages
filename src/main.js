@@ -7,7 +7,7 @@ import encounterData from "../data/encounters.json";
 import enemyData from "../data/enemies.json";
 import eco from "../data/economy.json";
 import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
-import { STARTERS, chooseHero, MAX_PARTY, MAX_NAME, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate, knownSkills } from "./party.js";
+import { STARTERS, chooseHero, MAX_PARTY, MAX_NAME, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, hasRecruited, isUnlocked, memberLevel, canLearn, learnSkill, isInnate, knownSkills, classSkills, canLearnPassive, learnPassive, passivesFor } from "./party.js";
 import { SLOTS, fitsJob, equip, unequip, setSecondary, canSetSecondary, secondarySkills } from "./equip.js";
 import { startCraft, stopCraft, canCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
@@ -253,7 +253,7 @@ function renderMember(m) {
   const squad = squadOf(state);
   const inSquad = squad.includes(m.id);
   const squadLocked = (inSquad && squad.length === 1) || (!inSquad && squad.length >= MAX_PARTY);
-  const statRows = STAT_ROWS.map(([k, label]) => `<tr><td>${label}</td><td>${stats.base[k]}</td><td class="${stats.gear[k] ? "plus" : ""}">${stats.gear[k] ? `+${stats.gear[k]}` : "–"}</td><td><b>${stats.total[k]}</b></td></tr>`).join("");
+  const statRows = STAT_ROWS.map(([k, label]) => `<tr><td>${label}</td><td>${stats.base[k]}</td><td class="${stats.gear[k] ? "plus" : ""}">${stats.gear[k] ? `+${stats.gear[k]}` : "–"}</td><td class="${stats.perks[k] ? "plus" : ""}">${stats.perks[k] ? `+${stats.perks[k]}` : "–"}</td><td><b>${stats.total[k]}</b></td></tr>`).join("");
 
   const slots = SLOTS.map((slot) => {
     const cur = m.equip?.[slot];
@@ -271,12 +271,29 @@ function renderMember(m) {
   const lent = secondarySkills(m, state.party);
 
   const known = new Set(knownSkills(m).map((k) => k.name));
-  const skills = cls.skills.map((k) => {
-    const innate = isInnate(k);
+  const branchOf = (k) => k.branch ?? (k.type === "attack" ? (k.status ? "Control" : "Offence") : k.type === "heal" ? "Restoration" : k.type === "buff" ? "Defence" : "Control");
+  const skillRow = (k) => {
     const has = known.has(k.name);
-    const action = has ? `<span class="chip ok">${innate ? "Innate" : "Learned"}</span>`
+    const gate = [k.lv > memberLevel(m) ? `Lv ${k.lv}` : "", k.requires && !known.has(k.requires) ? `needs ${k.requires}` : ""].filter(Boolean).join(", ");
+    const action = has ? `<span class="chip ok">${isInnate(k) ? "Innate" : "Learned"}</span>`
       : `<button class="small" data-act="learn" data-name="${esc(k.name)}" ${canLearn(state, m.id, k.name) ? "" : "disabled"}>Learn (${k.jp} JP)</button>`;
-    return `<div class="row"><div class="info"><b>${esc(k.name)}</b><small>${esc(skillLine(k))}</small></div>${action}</div>`;
+    return `<div class="row"><div class="info"><b>${esc(k.name)}</b><small>${esc(skillLine(k))}${gate ? ` · <span class="need">${esc(gate)}</span>` : ""}</small></div>${action}</div>`;
+  };
+  const all = classSkills(cls);
+  const skills = ["Offence", "Defence", "Restoration", "Control"].map((br) => {
+    const list = all.filter((k) => branchOf(k) === br);
+    return list.length ? `<h4>${br}</h4>${list.map(skillRow).join("")}` : "";
+  }).join("");
+  const mine = new Set(m.passives ?? []);
+  const passiveRow = (p) => {
+    const gate = [p.lv > memberLevel(m) ? `Lv ${p.lv}` : "", p.requires && !mine.has(p.requires) ? `needs ${passivesFor(m.id).find((x) => x.id === p.requires)?.name}` : ""].filter(Boolean).join(", ");
+    const action = mine.has(p.id) ? `<span class="chip ok">Unlocked</span>`
+      : `<button class="small" data-act="learn-passive" data-id="${p.id}" ${canLearnPassive(state, m.id, p.id) ? "" : "disabled"}>Unlock (${p.jp} JP)</button>`;
+    return `<div class="row"><div class="info"><b>${esc(p.name)}</b><small>${esc(p.desc)}${gate ? ` · <span class="need">${esc(gate)}</span>` : ""}</small></div>${action}</div>`;
+  };
+  const passives = ["Offence", "Defence", "Utility", "Job"].map((br) => {
+    const list = passivesFor(m.id).filter((p) => p.branch === br);
+    return list.length ? `<h4>${br === "Job" ? esc(cls.name) : br}</h4>${list.map(passiveRow).join("")}` : "";
   }).join("");
 
   return `<div class="member-head">${sprite(m.id, "portrait")}
@@ -286,12 +303,13 @@ function renderMember(m) {
       <div>JP: <b>${m.jp ?? 0}</b></div>
       <button data-act="squad" ${squadLocked ? "disabled" : ""}>${inSquad ? "In squad — move to bench" : "On bench — add to squad"}</button></div></div>
     <div class="cols">
-      <div class="group"><h3>Stats</h3><table class="stats"><tr><th></th><th>Base</th><th>Gear</th><th>Total</th></tr>${statRows}</table>
+      <div class="group"><h3>Stats</h3><table class="stats"><tr><th></th><th>Base</th><th>Gear</th><th>Perks</th><th>Total</th></tr>${statRows}</table>
         <h3>Second job</h3><select data-change="secondary">${secOpts}</select>
         <small class="note">${lent.length ? `Lends: ${esc(lent.map((k) => k.name).join(", "))}` : "Borrow skills from a job that has reached level 2."}</small></div>
       <div class="group"><h3>Equipment</h3>${slots}</div>
     </div>
-    <div class="group"><h3>Skills</h3>${skills}</div>`;
+    <div class="group"><h3>Skills</h3>${skills}</div>
+    <div class="group"><h3>Passive skills</h3><small class="note">Permanent bonuses unlocked with JP. They apply whatever the job is doing.</small>${passives}</div>`;
 }
 
 function recruitCards() {
@@ -456,6 +474,7 @@ const actions = {
   equip: sub((s, d) => equip(s, memberId(), d.id)),
   unequip: sub((s, d) => unequip(s, memberId(), d.slot)),
   learn: sub((s, d) => learnSkill(s, memberId(), d.name)),
+  "learn-passive": sub((s, d) => learnPassive(s, memberId(), d.id)),
   "event-choose": sub((s, d) => chooseEvent(s, Number(d.i))),
   "event-close": sub((s) => dismissEvent(s)),
 };

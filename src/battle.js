@@ -1,7 +1,7 @@
 import classes from "../data/classes.json";
 import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
-import { memberLevel, knownSkills, MAX_PARTY } from "./party.js";
+import { memberLevel, knownSkills, passiveTotals, MAX_PARTY } from "./party.js";
 import { recordWin } from "./quests.js";
 import { gearBonus, secondarySkills } from "./equip.js";
 
@@ -68,7 +68,8 @@ export function memberStats(member, classDefs = classes) {
   const lv = memberLevel(member);
   const base = { hp: scale(s.hp, 0.12, lv), atk: scale(s.atk, 0.1, lv), def: scale(s.def, 0.08, lv), move: s.move, spd: s.spd };
   const gear = gearBonus(member);
-  return { base, gear, total: Object.fromEntries(Object.keys(base).map((k) => [k, base[k] + gear[k]])) };
+  const perks = passiveTotals(member).bonus;
+  return { base, gear, perks, total: Object.fromEntries(Object.keys(base).map((k) => [k, base[k] + gear[k] + perks[k]])) };
 }
 
 function partyUnit(member, [x, y], defs, party) {
@@ -79,7 +80,7 @@ function partyUnit(member, [x, y], defs, party) {
   const known = new Set(own.map((k) => k.name));
   const skills = [...own, ...secondarySkills(member, party, defs.classes).filter((k) => !known.has(k.name))];
   return { uid: `p:${cls.id}`, side: "party", id: cls.id, name: member.name ?? cls.name, level: lv, x, y, hp: total.hp, maxHp: total.hp, statuses: [], facing: [...DEFAULT_FACING.party], ai: "brute",
-    atk: total.atk, def: total.def, move: total.move, spd: total.spd, skills };
+    atk: total.atk, def: total.def, move: total.move, spd: total.spd, skills, perk: passiveTotals(member).perk };
 }
 
 function enemyUnit(id, index, [x, y], defs) {
@@ -200,6 +201,11 @@ export function act(b, skillIndex, targetUid) {
       const flank = flankOf(nu, nt);
       nt.hp = Math.max(0, nt.hp - value);
       notes.push(`-${value} HP${flank === "front" ? "" : ` (${flank} hit)`}${nt.hp ? "" : " (defeated)"}`);
+      const back = alive(nt) && skill.range <= 1 && nt.perk?.counter ? Math.max(1, Math.round((value * nt.perk.counter) / 100)) : 0;
+      if (back) {
+        nu.hp = Math.max(0, nu.hp - back);
+        notes.push(`${nt.name} counters for ${back}${nu.hp ? "" : " (defeated)"}`);
+      }
     }
     if (skill.status && alive(nt)) {
       addStatus(nt, skill.status);
@@ -230,6 +236,11 @@ function startTurn(n) {
       u.hp += g;
       if (g) n.log.push(`${u.name} regenerates ${g} HP`);
     }
+  }
+  if (u.perk?.regen && alive(u) && u.hp < u.maxHp) {
+    const g = Math.min(Math.max(1, Math.round((u.maxHp * u.perk.regen) / 100)), u.maxHp - u.hp);
+    u.hp += g;
+    n.log.push(`${u.name} recovers ${g} HP`);
   }
   const zone = ZONES[zoneAt(n, u.x, u.y)];
   if (zone?.damage) {
@@ -396,7 +407,7 @@ export function applyRewards(state, b, defs = DEFS) {
   if (b.result !== "win") return state;
   const enc = defs.encounters[b.encounterId];
   const fought = new Set(b.units.filter((u) => u.side === "party").map((u) => u.id));
-  const party = (state.party ?? []).map((m) => (fought.has(m.id) ? { ...m, xp: (m.xp ?? 0) + enc.xp, jp: (m.jp ?? 0) + jpReward(enc) } : m));
+  const party = (state.party ?? []).map((m) => (fought.has(m.id) ? { ...m, xp: (m.xp ?? 0) + enc.xp, jp: (m.jp ?? 0) + Math.round((jpReward(enc) * (100 + passiveTotals(m).perk.jp)) / 100) } : m));
   const inventory = { ...(state.inventory ?? {}) };
   for (const [k, n] of Object.entries(enc.drops ?? {})) inventory[k] = (inventory[k] ?? 0) + n;
   return recordWin({ ...state, party, inventory, gold: (state.gold ?? 0) + goldReward(enc) }, b.encounterId);

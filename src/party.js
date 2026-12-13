@@ -1,4 +1,5 @@
 import classes from "../data/classes.json";
+import tree from "../data/skilltree.json";
 
 export const MAX_PARTY = 4;
 export const MAX_NAME = 16;
@@ -42,25 +43,70 @@ export function recruit(state, id, defs = classes) {
 // Skills without a `jp` cost are innate; the rest are learned by spending job points (JP) earned in battle.
 export const isInnate = (skill) => skill.jp === undefined;
 
+const extras = (cls) => tree.extra[cls.id] ?? [];
+// Base skills plus the extra skill-tree skills for a job.
+export const classSkills = (cls) => [...cls.skills, ...extras(cls)];
+export const PASSIVES = tree.passives;
+export const passivesFor = (id) => PASSIVES.filter((p) => !p.job || p.job === id);
+
 export function knownSkills(member, defs = classes) {
   const cls = defs.find((c) => c.id === member.id);
   const learned = new Set(member.learned ?? []);
-  return cls ? cls.skills.filter((k) => isInnate(k) || learned.has(k.name)) : [];
+  return cls ? classSkills(cls).filter((k) => isInnate(k) || learned.has(k.name)) : [];
 }
+
+const findSkill = (defs, id, name) => {
+  const cls = defs.find((c) => c.id === id);
+  return cls && classSkills(cls).find((k) => k.name === name);
+};
 
 export function canLearn(state, memberId, skillName, defs = classes) {
   const m = (state.party ?? []).find((p) => p.id === memberId);
-  const skill = m && defs.find((c) => c.id === memberId)?.skills.find((k) => k.name === skillName);
-  return !!skill && !isInnate(skill) && !(m.learned ?? []).includes(skillName) && (m.jp ?? 0) >= skill.jp;
+  const skill = m && findSkill(defs, memberId, skillName);
+  return (
+    !!skill && !isInnate(skill) && !(m.learned ?? []).includes(skillName) && (m.jp ?? 0) >= skill.jp &&
+    memberLevel(m) >= (skill.lv ?? 1) &&
+    (!skill.requires || knownSkills(m, defs).some((k) => k.name === skill.requires))
+  );
 }
 
 export function learnSkill(state, memberId, skillName, defs = classes) {
   if (!canLearn(state, memberId, skillName, defs)) return state;
-  const cost = defs.find((c) => c.id === memberId).skills.find((k) => k.name === skillName).jp;
+  const cost = findSkill(defs, memberId, skillName).jp;
   return {
     ...state,
     party: state.party.map((m) => (m.id === memberId ? { ...m, jp: (m.jp ?? 0) - cost, learned: [...(m.learned ?? []), skillName] } : m)),
   };
+}
+
+export function canLearnPassive(state, memberId, passiveId) {
+  const m = (state.party ?? []).find((p) => p.id === memberId);
+  const p = passivesFor(memberId).find((x) => x.id === passiveId);
+  return (
+    !!m && !!p && !(m.passives ?? []).includes(passiveId) && (m.jp ?? 0) >= p.jp &&
+    memberLevel(m) >= (p.lv ?? 1) && (!p.requires || (m.passives ?? []).includes(p.requires))
+  );
+}
+
+export function learnPassive(state, memberId, passiveId) {
+  if (!canLearnPassive(state, memberId, passiveId)) return state;
+  const cost = PASSIVES.find((x) => x.id === passiveId).jp;
+  return {
+    ...state,
+    party: state.party.map((m) => (m.id === memberId ? { ...m, jp: (m.jp ?? 0) - cost, passives: [...(m.passives ?? []), passiveId] } : m)),
+  };
+}
+
+// Summed passive effects: stat bonuses plus perks (regen %, counter %, jp %).
+export function passiveTotals(member) {
+  const out = { bonus: { hp: 0, atk: 0, def: 0, spd: 0, move: 0 }, perk: { regen: 0, counter: 0, jp: 0 } };
+  for (const id of member.passives ?? []) {
+    const p = PASSIVES.find((x) => x.id === id);
+    if (!p) continue;
+    for (const [k, v] of Object.entries(p.bonus ?? {})) out.bonus[k] += v;
+    for (const [k, v] of Object.entries(p.perk ?? {})) out.perk[k] += v;
+  }
+  return out;
 }
 
 // Squad: up to MAX_PARTY recruited jobs that fight, in spawn order. Unset means the first recruits.

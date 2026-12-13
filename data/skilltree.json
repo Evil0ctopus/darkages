@@ -1,0 +1,166 @@
+{
+  "extra": {
+    "knight": [
+      { "name": "Rending Blow", "jp": 120, "type": "attack", "range": 1, "mult": 1.4 },
+      { "name": "Fortify", "jp": 140, "requires": "Guard Up", "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 6 } },
+      { "name": "Vengeful Strike", "jp": 240, "lv": 4, "requires": "Rending Blow", "type": "attack", "range": 1, "mult": 1.9 }
+    ],
+    "archer": [
+      { "name": "Piercing Shot", "jp": 120, "type": "attack", "range": 4, "mult": 1.5 },
+      { "name": "Take Cover", "jp": 100, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 2, "amount": 5 } },
+      { "name": "Volley", "jp": 240, "lv": 4, "requires": "Piercing Shot", "type": "attack", "range": 4, "mult": 0.9, "aoe": 1 }
+    ],
+    "monk": [
+      { "name": "Rising Fist", "jp": 110, "type": "attack", "range": 1, "mult": 1.5 },
+      { "name": "Inner Calm", "jp": 120, "type": "buff", "range": 0, "status": { "kind": "regen", "turns": 3, "amount": 4 } },
+      { "name": "Hundred Fists", "jp": 240, "lv": 4, "requires": "Rising Fist", "type": "attack", "range": 1, "mult": 2.0 }
+    ],
+    "thief": [
+      { "name": "Cripple Slash", "jp": 100, "type": "attack", "range": 1, "mult": 1.2, "status": { "kind": "def_down", "turns": 2, "amount": 2 } },
+      { "name": "Shadow Step", "jp": 110, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 2, "amount": 5 } },
+      { "name": "Deathblow", "jp": 260, "lv": 5, "requires": "Cripple Slash", "type": "attack", "range": 1, "mult": 2.1 }
+    ],
+    "black_mage": [
+      { "name": "Dark Pulse", "jp": 120, "type": "attack", "range": 3, "mult": 1.5, "magic": true },
+      { "name": "Dark Veil", "jp": 120, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 4 } },
+      { "name": "Meteor", "jp": 260, "lv": 5, "requires": "Fire Burst", "type": "attack", "range": 4, "mult": 1.0, "aoe": 1, "magic": true }
+    ],
+    "white_healer": [
+      { "name": "Holy Light", "jp": 110, "type": "attack", "range": 3, "mult": 1.4, "magic": true },
+      { "name": "Greater Mend", "jp": 160, "lv": 3, "type": "heal", "range": 3, "mult": 2.8 },
+      { "name": "Sanctuary", "jp": 220, "lv": 5, "requires": "Bless", "type": "buff", "range": 3, "aoe": 1, "status": { "kind": "def_up", "turns": 3, "amount": 5 } }
+    ],
+    "lancer": [
+      { "name": "Impale", "jp": 120, "type": "attack", "range": 2, "mult": 1.7 },
+      { "name": "Brace", "jp": 110, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 5 } },
+      { "name": "Dragon Dive", "jp": 250, "lv": 5, "requires": "Impale", "type": "attack", "range": 2, "mult": 2.0 }
+    ],
+    "alchemist": [
+      { "name": "Corrosive Mist", "jp": 120, "type": "attack", "range": 3, "mult": 0.8, "aoe": 1, "status": { "kind": "def_down", "turns": 2, "amount": 2 } },
+      { "name": "Panacea", "jp": 170, "lv": 3, "type": "heal", "range": 3, "mult": 2.6 },
+      { "name": "Philosopher's Fire", "jp": 250, "lv": 5, "requires": "Toxin Flask", "type": "attack", "range": 3, "mult": 1.6, "magic": true }
+    ],
+    "paladin": [
+      { "name": "Judgement", "jp": 120, "type": "attack", "range": 1, "mult": 1.5, "magic": true },
+      { "name": "Divine Shield", "jp": 150, "requires": "Aegis", "type": "buff", "range": 2, "status": { "kind": "def_up", "turns": 3, "amount": 7 } },
+      { "name": "Radiant Wave", "jp": 240, "lv": 5, "type": "heal", "range": 2, "mult": 1.6, "aoe": 1 }
+    ],
+    "ninja": [
+      { "name": "Smoke Slash", "jp": 100, "type": "attack", "range": 1, "mult": 1.2, "status": { "kind": "atk_down", "turns": 2, "amount": 2 } },
+      { "name": "Blur", "jp": 120, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 2, "amount": 6 } },
+      { "name": "Thousand Cuts", "jp": 260, "lv": 5, "requires": "Smoke Slash", "type": "attack", "range": 1, "mult": 2.2 }
+    ],
+    "berserker": [
+      { "name": "Cleave", "jp": 110, "type": "attack", "range": 1, "mult": 1.1, "aoe": 1 },
+      { "name": "Thick Hide", "jp": 120, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 5 } },
+      { "name": "Doom Swing", "jp": 260, "lv": 5, "requires": "Cleave", "type": "attack", "range": 1, "mult": 2.3 }
+    ],
+    "sage": [
+      { "name": "Arcane Surge", "jp": 120, "type": "attack", "range": 3, "mult": 1.6, "magic": true },
+      { "name": "Mana Shield", "jp": 130, "requires": "Ward", "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 6 } },
+      { "name": "Cataclysm", "jp": 260, "lv": 5, "requires": "Arcane Surge", "type": "attack", "range": 3, "mult": 1.1, "aoe": 1, "magic": true }
+    ],
+    "duelist": [
+      { "name": "Riposte Cut", "jp": 110, "type": "attack", "range": 1, "mult": 1.6 },
+      { "name": "En Garde", "jp": 110, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 5 } },
+      { "name": "Final Flourish", "jp": 250, "lv": 5, "requires": "Riposte Cut", "type": "attack", "range": 1, "mult": 2.2 }
+    ],
+    "chronomancer": [
+      { "name": "Temporal Bolt", "jp": 120, "type": "attack", "range": 3, "mult": 1.5, "magic": true },
+      { "name": "Rewind", "jp": 160, "lv": 3, "type": "heal", "range": 3, "mult": 2.0 },
+      { "name": "Time Collapse", "jp": 270, "lv": 6, "requires": "Temporal Bolt", "type": "attack", "range": 3, "mult": 1.0, "aoe": 1, "magic": true, "status": { "kind": "stun", "turns": 1, "amount": 1 } }
+    ],
+    "conjurer": [
+      { "name": "Phantom Lance", "jp": 120, "type": "attack", "range": 3, "mult": 1.5 },
+      { "name": "Warding Spirit", "jp": 120, "requires": "Spirit Veil", "type": "buff", "range": 3, "status": { "kind": "def_up", "turns": 3, "amount": 5 } },
+      { "name": "Grand Summon", "jp": 260, "lv": 5, "requires": "Phantom Lance", "type": "attack", "range": 3, "mult": 1.1, "aoe": 1, "magic": true }
+    ],
+    "minstrel": [
+      { "name": "Discordant Note", "jp": 110, "type": "attack", "range": 3, "mult": 1.3, "status": { "kind": "def_down", "turns": 2, "amount": 2 } },
+      { "name": "Restful Verse", "jp": 170, "lv": 3, "type": "heal", "range": 3, "mult": 1.2, "aoe": 1 },
+      { "name": "Crescendo", "jp": 250, "lv": 5, "requires": "Discordant Note", "type": "attack", "range": 3, "mult": 1.0, "aoe": 1 }
+    ],
+    "earthshaper": [
+      { "name": "Boulder Crush", "jp": 120, "type": "attack", "range": 3, "mult": 1.5 },
+      { "name": "Granite Wall", "jp": 140, "requires": "Stone Skin", "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 4, "amount": 7 } },
+      { "name": "Earthquake", "jp": 260, "lv": 5, "requires": "Quake", "type": "attack", "range": 2, "mult": 1.0, "aoe": 1 }
+    ],
+    "seer": [
+      { "name": "Comet", "jp": 120, "type": "attack", "range": 3, "mult": 1.5, "magic": true },
+      { "name": "Fate Shield", "jp": 130, "requires": "Foresight", "type": "buff", "range": 3, "status": { "kind": "def_up", "turns": 3, "amount": 5 } },
+      { "name": "Doomsday Star", "jp": 270, "lv": 5, "requires": "Comet", "type": "attack", "range": 4, "mult": 1.1, "aoe": 1, "magic": true }
+    ],
+    "warden": [
+      { "name": "Spear Wall", "jp": 120, "type": "attack", "range": 2, "mult": 1.4 },
+      { "name": "Iron Resolve", "jp": 140, "requires": "Bulwark", "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 4, "amount": 7 } },
+      { "name": "Fortress Strike", "jp": 250, "lv": 5, "requires": "Shield Slam", "type": "attack", "range": 1, "mult": 1.8, "status": { "kind": "stun", "turns": 1, "amount": 1 } }
+    ],
+    "hexer": [
+      { "name": "Wither", "jp": 120, "type": "attack", "range": 3, "mult": 1.3, "magic": true, "status": { "kind": "atk_down", "turns": 2, "amount": 2 } },
+      { "name": "Dark Pact", "jp": 130, "type": "buff", "range": 0, "status": { "kind": "regen", "turns": 3, "amount": 5 } },
+      { "name": "Plague Wave", "jp": 260, "lv": 5, "requires": "Rot Cloud", "type": "attack", "range": 3, "mult": 0.9, "aoe": 1, "magic": true, "status": { "kind": "poison", "turns": 3, "amount": 3 } }
+    ],
+    "ranger": [
+      { "name": "Piercing Arrow", "jp": 120, "type": "attack", "range": 4, "mult": 1.5 },
+      { "name": "Camouflage", "jp": 110, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 5 } },
+      { "name": "Arrow Storm", "jp": 260, "lv": 5, "requires": "Piercing Arrow", "type": "attack", "range": 4, "mult": 0.9, "aoe": 1 }
+    ],
+    "druid": [
+      { "name": "Sunbeam", "jp": 110, "type": "attack", "range": 3, "mult": 1.3, "magic": true },
+      { "name": "Rejuvenate", "jp": 170, "requires": "Mending Bloom", "type": "heal", "range": 3, "mult": 1.2, "aoe": 1 },
+      { "name": "Wrath of Nature", "jp": 260, "lv": 5, "requires": "Sunbeam", "type": "attack", "range": 3, "mult": 1.0, "aoe": 1, "magic": true }
+    ],
+    "gladiator": [
+      { "name": "Trident Jab", "jp": 110, "type": "attack", "range": 2, "mult": 1.3 },
+      { "name": "Arena Guard", "jp": 120, "type": "buff", "range": 0, "status": { "kind": "def_up", "turns": 3, "amount": 6 } },
+      { "name": "Champion's Strike", "jp": 250, "lv": 5, "requires": "Trident Jab", "type": "attack", "range": 1, "mult": 2.0 }
+    ],
+    "artificer": [
+      { "name": "Frag Grenade", "jp": 120, "type": "attack", "range": 3, "mult": 0.9, "aoe": 1 },
+      { "name": "Repair Kit", "jp": 160, "lv": 3, "type": "heal", "range": 2, "mult": 2.2 },
+      { "name": "Overcharge", "jp": 270, "lv": 6, "requires": "Big Bang", "type": "attack", "range": 3, "mult": 1.5, "aoe": 1 }
+    ]
+  },
+  "passives": [
+    { "id": "brawn_1", "name": "Brawn I", "branch": "Offence", "jp": 80, "desc": "+1 ATK", "bonus": { "atk": 1 } },
+    { "id": "brawn_2", "name": "Brawn II", "branch": "Offence", "jp": 160, "requires": "brawn_1", "desc": "+2 ATK", "bonus": { "atk": 2 } },
+    { "id": "brawn_3", "name": "Brawn III", "branch": "Offence", "jp": 300, "lv": 5, "requires": "brawn_2", "desc": "+3 ATK", "bonus": { "atk": 3 } },
+    { "id": "tough_1", "name": "Toughness I", "branch": "Defence", "jp": 60, "desc": "+6 HP", "bonus": { "hp": 6 } },
+    { "id": "tough_2", "name": "Toughness II", "branch": "Defence", "jp": 130, "requires": "tough_1", "desc": "+10 HP", "bonus": { "hp": 10 } },
+    { "id": "tough_3", "name": "Toughness III", "branch": "Defence", "jp": 260, "lv": 5, "requires": "tough_2", "desc": "+16 HP", "bonus": { "hp": 16 } },
+    { "id": "ironskin_1", "name": "Iron Skin I", "branch": "Defence", "jp": 80, "desc": "+1 DEF", "bonus": { "def": 1 } },
+    { "id": "ironskin_2", "name": "Iron Skin II", "branch": "Defence", "jp": 170, "requires": "ironskin_1", "desc": "+2 DEF", "bonus": { "def": 2 } },
+    { "id": "ironskin_3", "name": "Iron Skin III", "branch": "Defence", "jp": 300, "lv": 5, "requires": "ironskin_2", "desc": "+2 DEF", "bonus": { "def": 2 } },
+    { "id": "second_wind", "name": "Second Wind", "branch": "Defence", "jp": 220, "lv": 3, "requires": "tough_2", "desc": "Recover 6% max HP at the start of each turn", "perk": { "regen": 6 } },
+    { "id": "retaliation", "name": "Retaliation", "branch": "Defence", "jp": 260, "lv": 4, "requires": "ironskin_2", "desc": "Strike back for 30% damage when hit in melee", "perk": { "counter": 30 } },
+    { "id": "quickstep", "name": "Quickstep", "branch": "Utility", "jp": 100, "desc": "+1 SPD", "bonus": { "spd": 1 } },
+    { "id": "fleet_foot", "name": "Fleet Foot", "branch": "Utility", "jp": 220, "lv": 3, "requires": "quickstep", "desc": "+1 MOV", "bonus": { "move": 1 } },
+    { "id": "quick_study", "name": "Quick Study", "branch": "Utility", "jp": 150, "desc": "+15% JP from battles", "perk": { "jp": 15 } },
+    { "id": "scholar", "name": "Scholar", "branch": "Utility", "jp": 300, "lv": 4, "requires": "quick_study", "desc": "+25% JP from battles", "perk": { "jp": 25 } },
+
+    { "id": "knight_sig", "job": "knight", "name": "Bulwark Stance", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 DEF, +6 HP", "bonus": { "def": 2, "hp": 6 } },
+    { "id": "archer_sig", "job": "archer", "name": "Eagle Eye", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 ATK, +1 SPD", "bonus": { "atk": 2, "spd": 1 } },
+    { "id": "monk_sig", "job": "monk", "name": "Iron Body", "branch": "Job", "jp": 140, "lv": 2, "desc": "+10 HP, +1 DEF", "bonus": { "hp": 10, "def": 1 } },
+    { "id": "thief_sig", "job": "thief", "name": "Light Fingers", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 SPD, +1 ATK", "bonus": { "spd": 2, "atk": 1 } },
+    { "id": "black_mage_sig", "job": "black_mage", "name": "Arcane Focus", "branch": "Job", "jp": 140, "lv": 2, "desc": "+3 ATK", "bonus": { "atk": 3 } },
+    { "id": "white_healer_sig", "job": "white_healer", "name": "Gentle Soul", "branch": "Job", "jp": 140, "lv": 2, "desc": "+8 HP, recover 4% max HP each turn", "bonus": { "hp": 8 }, "perk": { "regen": 4 } },
+    { "id": "lancer_sig", "job": "lancer", "name": "Reach Mastery", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 ATK, +1 DEF", "bonus": { "atk": 2, "def": 1 } },
+    { "id": "alchemist_sig", "job": "alchemist", "name": "Chemist's Insight", "branch": "Job", "jp": 140, "lv": 2, "desc": "+6 HP, +10% JP", "bonus": { "hp": 6 }, "perk": { "jp": 10 } },
+    { "id": "paladin_sig", "job": "paladin", "name": "Holy Aura", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 DEF, +8 HP", "bonus": { "def": 2, "hp": 8 } },
+    { "id": "ninja_sig", "job": "ninja", "name": "Phantom Reflex", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 SPD, +1 MOV", "bonus": { "spd": 2, "move": 1 } },
+    { "id": "berserker_sig", "job": "berserker", "name": "Bloodlust", "branch": "Job", "jp": 140, "lv": 2, "desc": "+3 ATK, +4 HP", "bonus": { "atk": 3, "hp": 4 } },
+    { "id": "sage_sig", "job": "sage", "name": "Deep Wisdom", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 ATK, +10% JP", "bonus": { "atk": 2 }, "perk": { "jp": 10 } },
+    { "id": "duelist_sig", "job": "duelist", "name": "Perfect Form", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 ATK, +1 SPD", "bonus": { "atk": 2, "spd": 1 } },
+    { "id": "chronomancer_sig", "job": "chronomancer", "name": "Time Sense", "branch": "Job", "jp": 140, "lv": 2, "desc": "+3 SPD", "bonus": { "spd": 3 } },
+    { "id": "conjurer_sig", "job": "conjurer", "name": "Spirit Bond", "branch": "Job", "jp": 140, "lv": 2, "desc": "+6 HP, +2 ATK", "bonus": { "hp": 6, "atk": 2 } },
+    { "id": "minstrel_sig", "job": "minstrel", "name": "Perfect Pitch", "branch": "Job", "jp": 140, "lv": 2, "desc": "+1 SPD, +10% JP", "bonus": { "spd": 1 }, "perk": { "jp": 10 } },
+    { "id": "earthshaper_sig", "job": "earthshaper", "name": "Stoneblood", "branch": "Job", "jp": 140, "lv": 2, "desc": "+12 HP, +1 DEF", "bonus": { "hp": 12, "def": 1 } },
+    { "id": "seer_sig", "job": "seer", "name": "Third Eye", "branch": "Job", "jp": 140, "lv": 2, "desc": "+1 DEF, +2 SPD", "bonus": { "def": 1, "spd": 2 } },
+    { "id": "warden_sig", "job": "warden", "name": "Unbreakable", "branch": "Job", "jp": 140, "lv": 2, "desc": "+3 DEF", "bonus": { "def": 3 } },
+    { "id": "hexer_sig", "job": "hexer", "name": "Malice", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 ATK, strike back for 15% damage when hit in melee", "bonus": { "atk": 2 }, "perk": { "counter": 15 } },
+    { "id": "ranger_sig", "job": "ranger", "name": "Trailblazer", "branch": "Job", "jp": 140, "lv": 2, "desc": "+1 MOV, +1 ATK", "bonus": { "move": 1, "atk": 1 } },
+    { "id": "druid_sig", "job": "druid", "name": "Verdant Blood", "branch": "Job", "jp": 140, "lv": 2, "desc": "+4 HP, recover 5% max HP each turn", "bonus": { "hp": 4 }, "perk": { "regen": 5 } },
+    { "id": "gladiator_sig", "job": "gladiator", "name": "Crowd Favorite", "branch": "Job", "jp": 140, "lv": 2, "desc": "+2 ATK, +6 HP", "bonus": { "atk": 2, "hp": 6 } },
+    { "id": "artificer_sig", "job": "artificer", "name": "Tinkerer", "branch": "Job", "jp": 140, "lv": 2, "desc": "+1 ATK, +1 SPD, +10% JP", "bonus": { "atk": 1, "spd": 1 }, "perk": { "jp": 10 } }
+  ]
+}

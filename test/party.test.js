@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { chooseHero, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, isUnlocked, learnSkill, canLearn, knownSkills } from "../src/party.js";
+import { chooseHero, squadOf, toggleSquad, battleParty, renameMember, canRecruit, recruit, isUnlocked, learnSkill, canLearnPassive, learnPassive, passiveTotals, canLearn, knownSkills } from "../src/party.js";
 import { createBattle } from "../src/battle.js";
 import { setSecondary } from "../src/equip.js";
 import classes from "../data/classes.json";
@@ -76,5 +76,17 @@ describe("party", () => {
       expect(createBattle(battleParty(named), "slime_swarm").units.find((u) => u.id === "thief").name).toBe("bSly Fox the Gre");
       expect(renameMember(named, "thief", "  ").party[1].name).toBeUndefined();
     });
+  });
+
+  it("extra skills and passives respect level, prerequisites and JP", () => {
+    let s = { party: [{ id: "knight", xp: 0, jp: 1000 }] };
+    expect(canLearn(s, "knight", "Fortify")).toBe(false); // needs Guard Up
+    expect(canLearn(s, "knight", "Rending Blow")).toBe(true);
+    expect(canLearn(s, "knight", "Vengeful Strike")).toBe(false);
+    expect(canLearnPassive(s, "knight", "brawn_2")).toBe(false);
+    s = learnPassive(learnPassive(s, "knight", "brawn_1"), "knight", "brawn_2");
+    expect(s.party[0]).toMatchObject({ jp: 760, passives: ["brawn_1", "brawn_2"] });
+    expect(passiveTotals(s.party[0]).bonus.atk).toBe(3);
+    expect(learnPassive(s, "knight", "archer_sig")).toBe(s);
   });
 });

@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import world from "../data/locations.json";
 import skills from "../data/skills.json";
+import tree from "../data/skilltree.json";
+import { classSkills, PASSIVES } from "../src/party.js";
 import recipes from "../data/recipes.json";
 import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
@@ -66,7 +68,7 @@ describe("game data integrity", () => {
 
   it("every skill is well-formed", () => {
     const kinds = ["atk_up", "atk_down", "def_up", "def_down", "poison", "regen", "stun"];
-    const all = [...classes.flatMap((c) => c.skills), ...Object.values(enemies).flatMap((e) => e.skills)];
+    const all = [...classes.flatMap((c) => classSkills(c)), ...Object.values(enemies).flatMap((e) => e.skills)];
     for (const k of all) {
       expect(["attack", "heal", "buff", "debuff"], k.name).toContain(k.type);
       if (k.type === "attack" || k.type === "heal") expect(k.mult, k.name).toBeGreaterThan(0);
@@ -94,5 +96,20 @@ describe("game data integrity", () => {
     }
     const types = new Set(Object.values(equipment).map((e) => e.type));
     for (const c of classes) expect(c.weaponTypes.some((t) => types.has(t)), `${c.id} has no craftable weapon`).toBe(true);
+  });
+
+  it("skill tree prerequisites and passives are consistent", () => {
+    for (const c of classes) {
+      const names = classSkills(c).map((k) => k.name);
+      expect(new Set(names).size, c.id).toBe(names.length);
+      expect(tree.extra[c.id]?.length, c.id).toBeGreaterThanOrEqual(3);
+      for (const k of classSkills(c)) if (k.requires) expect(names, `${c.id}:${k.name}`).toContain(k.requires);
+    }
+    for (const p of PASSIVES) {
+      if (p.requires) expect(PASSIVES.some((x) => x.id === p.requires && (!x.job || x.job === p.job)), p.id).toBe(true);
+      if (p.job) expect(classes.some((c) => c.id === p.job), p.id).toBe(true);
+      for (const k of Object.keys(p.bonus ?? {})) expect(["hp", "atk", "def", "spd", "move"]).toContain(k);
+      for (const k of Object.keys(p.perk ?? {})) expect(["regen", "counter", "jp"]).toContain(k);
+    }
   });
 });
