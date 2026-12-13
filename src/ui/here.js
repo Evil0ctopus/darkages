@@ -6,6 +6,7 @@ import eco from "../../data/economy.json";
 import { canDo, skillLevel } from "../gather.js";
 import { squadOf, memberLevel } from "../party.js";
 import { canCraft } from "../craft.js";
+import { keysOf, riftFloor, riftBest, riftEncounter, canEnterRift, canDescend, roundLimit, floorScale } from "../rift.js";
 import { formatDuration } from "../time.js";
 import { canBuy, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "../economy.js";
 import { sellValue } from "../loot.js";
@@ -90,6 +91,22 @@ export function renderMarket() {
     <div><div class="group"><h3>Buy <small>supplies</small></h3>${buyRows}</div><div class="group"><h3>Tools <small>work faster</small></h3>${toolRows}</div></div></div>`;
 }
 
+export function renderRift() {
+  const { state } = ctx;
+  const floor = riftFloor(state);
+  const next = floor || 1;
+  const en = riftEncounter(next);
+  const info = floor
+    ? `Floor ${floor}: ${esc(enemyCounts(en.enemies))}${bossBadge(en)} <small>foes x${floorScale(floor).toFixed(1)} · ${roundLimit(floor)} rounds · ${esc(plain(en.drops))}</small>`
+    : `Spend a rift key to open the rift. Each floor makes foes 15% stronger. Rare materials drop on every floor.`;
+  const action = floor
+    ? `<button class="fight" data-act="rift-descend" ${canDescend(state) && state.party?.length ? "" : "disabled"}>Fight floor ${floor}</button><button data-act="rift-leave">Leave</button>`
+    : `<button class="fight" data-act="rift-enter" ${canEnterRift(state) ? "" : "disabled"}>Enter (1 key)</button>`;
+  return `<div class="group"><h3>Rift <small>${keysOf(state)} keys · best floor ${riftBest(state)}</small></h3>
+    <div class="row"><div class="info">${info}</div>${action}</div>
+    <small class="note">Bosses drop rift keys. Losing, fleeing or leaving ends the run.</small></div>`;
+}
+
 export function renderBattleList() {
   const { state } = ctx;
   const loc = world.locations[state.location];
@@ -104,7 +121,7 @@ export function renderBattleList() {
       <div>${esc(enemyCounts(en.enemies))}</div><small>Rewards: ${en.xp} XP${en.drops ? `, ${esc(plain(en.drops))}` : ""}</small></div>
       <button class="fight" data-act="fight" data-id="${e}" ${squad.length ? "" : "disabled"}>Fight</button></div>`;
   }).join("");
-  return `${roster}<div class="group">${rows}</div>`;
+  return `${roster}${renderRift()}<div class="group">${rows}</div>`;
 }
 
 export function renderHere() {

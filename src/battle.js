@@ -4,6 +4,7 @@ import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
 import { memberLevel, knownSkills, passiveTotals, MAX_PARTY } from "./party.js";
 import { recordWin } from "./quests.js";
+import { RIFT_KEY } from "./riftKey.js";
 import { gearBonus, gearEffects, secondarySkills } from "./equip.js";
 
 export const W = 8;
@@ -84,17 +85,18 @@ function partyUnit(member, [x, y], defs, party) {
     atk: total.atk, def: total.def, move: total.move, spd: total.spd, skills, perk: passiveTotals(member).perk, fx: gearEffects(member) };
 }
 
-function enemyUnit(id, index, [x, y], defs) {
+function enemyUnit(id, index, [x, y], defs, mult = 1) {
   const e = defs.enemies[id];
-  return { uid: `e${index}`, side: "enemy", id, name: e.name, level: 1, x, y, hp: e.hp, maxHp: e.hp, statuses: [], facing: [...DEFAULT_FACING.enemy], ai: e.ai ?? "brute",
-    atk: e.atk, def: e.def, move: e.move, spd: e.spd, skills: e.skills, glyph: e.glyph, color: e.color };
+  const hp = Math.round(e.hp * mult);
+  return { uid: `e${index}`, side: "enemy", id, name: e.name, level: 1, x, y, hp, maxHp: hp, statuses: [], facing: [...DEFAULT_FACING.enemy], ai: e.ai ?? "brute",
+    atk: Math.round(e.atk * mult), def: Math.round(e.def * mult), move: e.move, spd: e.spd, skills: e.skills, glyph: e.glyph, color: e.color };
 }
 
 export function createBattle(party, encounterId, defs = DEFS) {
   const enc = defs.encounters[encounterId];
   const units = [
     ...party.slice(0, MAX_PARTY).map((m, i) => partyUnit(m, PARTY_SPAWNS[i], defs, party)),
-    ...enc.enemies.map((id, i) => enemyUnit(id, i, ENEMY_SPAWNS[i], defs)),
+    ...enc.enemies.map((id, i) => enemyUnit(id, i, ENEMY_SPAWNS[i], defs, enc.scale ?? 1)),
   ];
   // Fastest first; party wins ties so the player isn't punished by array order.
   const order = [...units]
@@ -290,7 +292,7 @@ export function endTurn(b) {
   if (n.result) return n;
   n.turnState = { moved: false, acted: false };
   // Safety net against stalemates: the party loses if the fight drags on.
-  if (n.round > MAX_ROUNDS) {
+  if (n.round > (n.maxRounds ?? MAX_ROUNDS)) {
     n.result = "lose";
     n.log.push("The battle drags on too long. You retreat.");
   }
@@ -419,12 +421,14 @@ export const jpReward = (enc) => enc.jp ?? Math.round(enc.xp / 3);
 
 export function applyRewards(state, b, defs = DEFS) {
   if (b.result !== "win") return state;
-  const enc = defs.encounters[b.encounterId];
+  const enc = b.enc ?? defs.encounters[b.encounterId];
   const bonus = ascensionBonus(state);
   const firstClear = enc.boss && !state.stats?.wins?.[b.encounterId] ? enc.firstClearGold ?? 0 : 0;
   const fought = new Set(b.units.filter((u) => u.side === "party").map((u) => u.id));
   const party = (state.party ?? []).map((m) => (fought.has(m.id) ? { ...m, xp: (m.xp ?? 0) + Math.round(enc.xp * bonus), jp: (m.jp ?? 0) + Math.round((jpReward(enc) * (100 + passiveTotals(m).perk.jp)) / 100) } : m));
   const inventory = { ...(state.inventory ?? {}) };
   for (const [k, n] of Object.entries(enc.drops ?? {})) inventory[k] = (inventory[k] ?? 0) + n;
-  return recordWin({ ...state, party, inventory, gold: (state.gold ?? 0) + Math.round(goldReward(enc) * bonus) + firstClear }, b.encounterId);
+  if (enc.boss && !b.rift) inventory[RIFT_KEY] = (inventory[RIFT_KEY] ?? 0) + 1; // story bosses drop a rift key
+  const next = { ...state, party, inventory, gold: (state.gold ?? 0) + Math.round(goldReward(enc) * bonus) + firstClear };
+  return b.rift ? next : recordWin(next, b.encounterId);
 }

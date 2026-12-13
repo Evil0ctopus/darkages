@@ -3,6 +3,8 @@ import { battleSounds } from "./battleSounds.js";
 import encounters from "../data/encounters.json";
 import { jpReward, goldReward, heightAt, zoneAt, facingOf, flankOf, skillValue, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, aiTurn, effAtk, effDef, W, H } from "./battle.js";
 
+const encOf = (b) => b.enc ?? encounters[b.encounterId];
+
 const ENEMY_DELAY_MS = 450;
 
 const STATUS_ICON = { atk_up: "ATK+", atk_down: "ATK-", def_up: "DEF+", def_down: "DEF-", poison: "PSN", regen: "RGN", stun: "STN" };
@@ -124,7 +126,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
 
     let controls;
     if (b.result) {
-      const enc = encounters[b.encounterId];
+      const enc = encOf(b);
       const loot = Object.entries(enc.drops ?? {}).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(", ") || "none";
       const msg = b.result === "win" ? `Victory! Party gains ${enc.xp} XP, ${jpReward(enc)} JP and ${goldReward(enc)} gold. Loot: ${loot}.`
         : b.result === "flee" ? "You fled the battle." : "Defeat. Your party limps back to town.";
@@ -142,8 +144,8 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     }
 
     const hadFocus = root.contains(document.activeElement) && document.activeElement.classList.contains("cell");
-    root.innerHTML = `<h2>${encounters[b.encounterId].name} <small>Round ${b.round}</small></h2>
-      <div class="grid biome-${encounters[b.encounterId].biome ?? "grass"}" role="grid" aria-label="Battlefield" style="grid-template-columns: repeat(${W}, 64px)">${cells}</div>
+    root.innerHTML = `<h2>${encOf(b).name} <small>Round ${b.round}</small></h2>
+      <div class="grid biome-${encOf(b).biome ?? "grass"}" role="grid" aria-label="Battlefield" style="grid-template-columns: repeat(${W}, 64px)">${cells}</div>
       <div class="controls">${controls}</div>
       <small class="note">Keys: arrows + Enter on the grid, M move, 1-9 skills, E end turn, Esc cancel.</small>
       <div class="log" role="log" aria-live="polite">${b.log.slice(-6).map((l) => `<div>${l}</div>`).join("")}</div>`;
@@ -248,10 +250,10 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   return {
     isActive: () => !!b,
     // What the audio engine needs to pick music: whether a fight is on, if it is a boss, and if a result is showing.
-    sound: () => ({ battle: !!b, boss: !!(b && encounters[b.encounterId]?.boss), result: !!b?.result }),
+    sound: () => ({ battle: !!b, boss: !!(b && encOf(b)?.boss), result: !!b?.result }),
     // Restores a saved battle; ignores one whose encounter no longer exists.
     resume(saved) {
-      if (!saved || !encounters[saved.encounterId]) return false;
+      if (!saved || !(saved.enc ?? encounters[saved.encounterId])) return false;
       b = saved;
       mode = null;
       shown = saved;
@@ -259,9 +261,10 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
       stepEnemies();
       return true;
     },
-    start(party, encounterId) {
+    // `made` can supply a prebuilt battle (rift floors); otherwise the encounter id is used.
+    start(party, encounterId, made = null) {
       shown = null;
-      b = createBattle(party, encounterId);
+      b = made ?? createBattle(party, encounterId);
       mode = null;
       render();
       stepEnemies();

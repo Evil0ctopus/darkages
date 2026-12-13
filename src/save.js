@@ -1,7 +1,7 @@
 const KEY = "darkages-save-v1";
 export const BACKUP_KEY = "darkages-save-corrupt-backup";
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export function newState(startLocation, now = Date.now()) {
   return { version: SAVE_VERSION, location: startLocation, travel: null, speed: 1, lastTick: now };
@@ -12,6 +12,7 @@ export function migrate(save) {
   let s = { ...save };
   if ((s.version ?? 1) < 2) s = { ...s, achievements: s.achievements ?? [], ascensions: s.ascensions ?? 0 };
   if ((s.version ?? 1) < 3) s = { ...s, gear: s.gear ?? [], gearSeq: s.gearSeq ?? 0 };
+  if ((s.version ?? 1) < 4) s = { ...s, rift: s.rift ?? null, riftBest: s.riftBest ?? 0 };
   return { ...s, version: SAVE_VERSION };
 }
 
