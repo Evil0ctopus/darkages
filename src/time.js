@@ -1,17 +1,19 @@
 // Timestamp-based progress. Never rely on setInterval ticks: background tabs are throttled.
 // A speed multiplier scales game time; changing it mid-trip is safe because progress is accumulated.
 
+import { progressActivity } from "./gather.js";
+
 export function startTrip(state, to, durationMs, now = Date.now()) {
-  return { ...state, travel: { to, duration: durationMs, elapsed: 0 }, lastTick: now };
+  return { ...state, activity: null, travel: { to, duration: durationMs, elapsed: 0 }, lastTick: now };
 }
 
 // Gaps longer than offlineGapMs (tab closed) run at 1x so boosts don't stack offline.
 export function advance(state, now = Date.now(), { offlineGapMs = 5000 } = {}) {
   const dt = Math.max(0, now - state.lastTick);
-  const speed = dt > offlineGapMs ? 1 : state.speed;
+  const scaled = dt * (dt > offlineGapMs ? 1 : state.speed);
   const next = { ...state, lastTick: now };
-  if (!state.travel) return next;
-  const elapsed = state.travel.elapsed + dt * speed;
+  if (!state.travel) return progressActivity(next, scaled);
+  const elapsed = state.travel.elapsed + scaled;
   if (elapsed >= state.travel.duration) {
     return { ...next, location: state.travel.to, travel: null };
   }

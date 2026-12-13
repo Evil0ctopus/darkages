@@ -1,4 +1,6 @@
 import world from "../data/locations.json";
+import skillData from "../data/skills.json";
+import { startActivity, stopActivity, canDo, skillLevel } from "./gather.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { loadState, saveState, resetState } from "./save.js";
 
@@ -12,6 +14,7 @@ function travel(to) {
   const duration = world.locations[state.location].routes[to];
   state = startTrip(advance(state), to, duration);
   renderMap();
+  renderActivities();
 }
 
 function renderMap() {
@@ -30,10 +33,44 @@ function renderMap() {
   }
 }
 
+const activitiesEl = document.getElementById("activities");
+const skillsEl = document.getElementById("skills");
+const inventoryEl = document.getElementById("inventory");
+
+function renderActivities() {
+  activitiesEl.innerHTML = "";
+  if (state.travel) return;
+  for (const id of world.locations[state.location].activities ?? []) {
+    const a = skillData.activities[id];
+    const b = document.createElement("button");
+    const running = state.activity?.id === id;
+    b.className = running ? "active" : "";
+    b.textContent = canDo(state, id)
+      ? `${running ? "Stop: " : ""}${a.name} (${formatDuration(a.durationMs)})`
+      : `${a.name} (needs ${skillData.skills[a.skill]} ${a.levelReq})`;
+    b.disabled = !canDo(state, id);
+    b.onclick = () => {
+      state = running ? stopActivity(advance(state)) : startActivity(advance(state), id);
+      renderActivities();
+    };
+    activitiesEl.append(b);
+  }
+}
+
+function renderPanels() {
+  skillsEl.textContent = "Skills: " + Object.entries(skillData.skills)
+    .map(([id, name]) => `${name} ${skillLevel(state.skills?.[id] ?? 0)} (${state.skills?.[id] ?? 0} xp)`).join(" | ");
+  const items = Object.entries(state.inventory ?? {}).map(([k, v]) => `${k.replace(/_/g, " ")} x${v}`);
+  inventoryEl.textContent = "Inventory: " + (items.join(", ") || "empty");
+}
+
 function renderStatus() {
   const p = travelProgress(state);
   if (!p) {
-    statusEl.textContent = `At ${world.locations[state.location].name}. Pick a destination.`;
+    const act = state.activity && skillData.activities[state.activity.id];
+    statusEl.innerHTML = `At ${world.locations[state.location].name}. ` + (act
+      ? `${act.name}...<div class="bar"><div style="width:${(state.activity.elapsed / act.durationMs) * 100}%"></div></div>`
+      : "Pick a destination or an activity.");
     return;
   }
   statusEl.innerHTML = `Traveling to ${world.locations[state.travel.to].name} - ${formatDuration(p.remainingMs)} left
@@ -41,11 +78,15 @@ function renderStatus() {
 }
 
 let wasTraveling = !!state.travel;
+let lastSig = "";
 function frame() {
   state = advance(state);
   if (wasTraveling !== !!state.travel) renderMap();
   wasTraveling = !!state.travel;
   renderStatus();
+  renderPanels();
+  const sig = [state.location, !!state.travel, state.activity?.id, ...Object.values(state.skills ?? {}).map(skillLevel)].join("|");
+  if (sig !== lastSig) { lastSig = sig; renderActivities(); }
   saveState(state);
 }
 

@@ -1,0 +1,33 @@
+import data from "../data/skills.json";
+
+export const skillLevel = (xp) => Math.floor(Math.sqrt(xp / 50)) + 1;
+
+export function canDo(state, activityId, defs = data.activities) {
+  const a = defs[activityId];
+  return !!a && skillLevel(state.skills?.[a.skill] ?? 0) >= a.levelReq;
+}
+
+export function startActivity(state, activityId, defs = data.activities) {
+  if (state.travel || !canDo(state, activityId, defs)) return state;
+  return { ...state, activity: { id: activityId, elapsed: 0 } };
+}
+
+export function stopActivity(state) {
+  return { ...state, activity: null };
+}
+
+// Repeats automatically (idle style). scaledMs is already multiplied by game speed.
+export function progressActivity(state, scaledMs, defs = data.activities) {
+  const act = state.activity;
+  if (!act || !defs[act.id]) return state;
+  const def = defs[act.id];
+  let elapsed = act.elapsed + scaledMs;
+  const done = Math.floor(elapsed / def.durationMs);
+  elapsed -= done * def.durationMs;
+  if (!done) return { ...state, activity: { ...act, elapsed } };
+
+  const inventory = { ...(state.inventory ?? {}) };
+  for (const [item, qty] of Object.entries(def.yields)) inventory[item] = (inventory[item] ?? 0) + qty * done;
+  const skills = { ...(state.skills ?? {}), [def.skill]: (state.skills?.[def.skill] ?? 0) + def.xp * done };
+  return { ...state, inventory, skills, activity: { ...act, elapsed } };
+}

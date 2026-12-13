@@ -1,9 +1,9 @@
 {
   "start": "harbor",
   "locations": {
-    "harbor": { "name": "Port Haven", "x": 15, "y": 70, "routes": { "forest": 30000, "ruins": 90000 } },
-    "forest": { "name": "Whisperwood", "x": 45, "y": 30, "routes": { "harbor": 30000, "ruins": 60000, "keep": 120000 } },
-    "ruins": { "name": "Sunken Ruins", "x": 50, "y": 80, "routes": { "harbor": 90000, "forest": 60000 } },
-    "keep": { "name": "Ashen Keep", "x": 85, "y": 25, "routes": { "forest": 120000 } }
+    "harbor": { "name": "Port Haven", "x": 15, "y": 70, "routes": { "forest": 30000, "ruins": 90000 }, "activities": ["fish_minnow", "fish_trout"] },
+    "forest": { "name": "Whisperwood", "x": 45, "y": 30, "routes": { "harbor": 30000, "ruins": 60000, "keep": 120000 }, "activities": ["chop_oak", "chop_ironbark", "forage_herbs"] },
+    "ruins": { "name": "Sunken Ruins", "x": 50, "y": 80, "routes": { "harbor": 90000, "forest": 60000 }, "activities": ["mine_copper", "mine_iron"] },
+    "keep": { "name": "Ashen Keep", "x": 85, "y": 25, "routes": { "forest": 120000 }, "activities": ["mine_iron"] }
   }
 }

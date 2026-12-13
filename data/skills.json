@@ -1,0 +1,17 @@
+{
+  "skills": {
+    "woodcutting": "Woodcutting",
+    "mining": "Mining",
+    "fishing": "Fishing",
+    "foraging": "Foraging"
+  },
+  "activities": {
+    "chop_oak": { "name": "Chop oak", "skill": "woodcutting", "levelReq": 1, "durationMs": 8000, "xp": 10, "yields": { "oak_log": 1 } },
+    "chop_ironbark": { "name": "Chop ironbark", "skill": "woodcutting", "levelReq": 3, "durationMs": 14000, "xp": 25, "yields": { "ironbark_log": 1 } },
+    "mine_copper": { "name": "Mine copper", "skill": "mining", "levelReq": 1, "durationMs": 10000, "xp": 12, "yields": { "copper_ore": 1 } },
+    "mine_iron": { "name": "Mine iron", "skill": "mining", "levelReq": 3, "durationMs": 16000, "xp": 28, "yields": { "iron_ore": 1 } },
+    "fish_minnow": { "name": "Fish minnows", "skill": "fishing", "levelReq": 1, "durationMs": 9000, "xp": 10, "yields": { "minnow": 1 } },
+    "fish_trout": { "name": "Fish trout", "skill": "fishing", "levelReq": 3, "durationMs": 15000, "xp": 26, "yields": { "trout": 1 } },
+    "forage_herbs": { "name": "Forage herbs", "skill": "foraging", "levelReq": 1, "durationMs": 7000, "xp": 9, "yields": { "herb": 1 } }
+  }
+}
