@@ -24,3 +24,17 @@ describe("progression gates", () => {
     expect(wins("drake_roost", 8, "iron")).toBe(true);
   });
 });
+
+describe("every job is playable", () => {
+  it("a level 4 pair of any job plus a healer beats the Slime Swarm", async () => {
+    const { default: classes } = await import("../data/classes.json");
+    const failed = [];
+    for (const c of classes) {
+      const party = [{ id: c.id, xp: xpFor(4) }, ...(c.id === "white_healer" ? [] : [{ id: "white_healer", xp: xpFor(4) }])];
+      let b = createBattle(party, "slime_swarm");
+      for (let i = 0; i < 2000 && !b.result; i++) b = aiTurn(b);
+      if (b.result !== "win") failed.push(c.id);
+    }
+    expect(failed).toEqual([]);
+  });
+});

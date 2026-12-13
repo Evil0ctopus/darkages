@@ -8,7 +8,7 @@ const STATUS_ICON = { atk_up: "ATK+", atk_down: "ATK-", def_up: "DEF+", def_down
 const skillLabel = (s) => [{ heal: "heal", buff: "buff", debuff: "debuff" }[s.type] ?? "atk", s.aoe && "area", s.status && s.type === "attack" && s.status.kind.replace("_", " ")].filter(Boolean).join(", ");
 const ARROWS = { "1,0": "\u2192", "-1,0": "\u2190", "0,1": "\u2193", "0,-1": "\u2191" };
 // Every job has an `{id}_attack.png` pose (tools/slice_attacks.py) shown while the unit attacks.
-const ATTACK_ART = new Set(["knight", "archer", "monk", "thief", "black_mage", "white_healer", "lancer", "alchemist", "paladin", "ninja", "berserker", "sage", "duelist", "chronomancer", "conjurer", "minstrel", "earthshaper", "seer"]);
+const ATTACK_ART = new Set(["knight", "archer", "monk", "thief", "black_mage", "white_healer", "lancer", "alchemist", "paladin", "ninja", "berserker", "sage", "duelist", "chronomancer", "conjurer", "minstrel", "earthshaper", "seer", "warden", "hexer", "ranger", "druid", "gladiator", "artificer"]);
 const badges = (u) => (u.statuses ?? []).map((st) => `<i class="st ${st.kind}">${STATUS_ICON[st.kind]}${st.turns}</i>`).join("");
 
 // Renders and drives one battle inside `root`. Calls onFinish(battle) once the player dismisses the result.

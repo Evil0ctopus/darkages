@@ -24,8 +24,14 @@ SHEETS = {
         ["conjurer", "minstrel"],
         ["earthshaper", "seer"],
     ],
+    "classes-sheet-v4.png": [  # green key
+        ["warden", "hexer"],
+        ["ranger", "druid"],
+        ["gladiator", "artificer"],
+    ],
 }
 OUT_SIZE = 256
+COMPONENT_SHEETS = {"classes-sheet-v4.png"}  # figures overlap grid lines
 
 
 def is_key(r, g, b):
@@ -63,17 +69,57 @@ def key_out(img):
     return img
 
 
+def split_components(sheet, cols, rows):
+    """Cut a keyed sheet into cols x rows cells by connected component, so figures that overlap grid lines stay whole."""
+    sheet = key_out(sheet)
+    px = sheet.load()
+    w, h = sheet.size
+    label = {}
+    comps = []
+    for sy in range(h):
+        for sx in range(w):
+            if px[sx, sy][3] == 0 or (sx, sy) in label:
+                continue
+            pts, stack = [], [(sx, sy)]
+            label[(sx, sy)] = len(comps)
+            while stack:
+                x, y = stack.pop()
+                pts.append((x, y))
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1), (x + 1, y + 1), (x - 1, y - 1), (x + 1, y - 1), (x - 1, y + 1)):
+                    if 0 <= nx < w and 0 <= ny < h and px[nx, ny][3] and (nx, ny) not in label:
+                        label[(nx, ny)] = len(comps)
+                        stack.append((nx, ny))
+            comps.append(pts)
+    cw, ch = w / cols, h / rows
+    cells = {}
+    for pts in comps:
+        if len(pts) < 40:
+            continue
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        cells.setdefault((int(cy // ch), int(cx // cw)), []).extend(pts)
+    out = {}
+    for key, pts in cells.items():
+        cell = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        cp = cell.load()
+        for x, y in pts:
+            cp[x, y] = px[x, y]
+        out[key] = cell
+    return out
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for sheet_name, rows in SHEETS.items():
         sheet = Image.open(ROOT / "art/sprites" / sheet_name)
         cw, ch = sheet.width // 4, sheet.height // len(rows)
+        split = split_components(sheet.convert("RGBA"), 4, len(rows)) if sheet_name in COMPONENT_SHEETS else None
         for row, names in enumerate(rows):
             for i, name in enumerate(names):
                 for j, view in enumerate(("front", "back")):
                     col = i * 2 + j
-                    cell = sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch)).convert("RGBA")
-                    if cell.getpixel((0, 0))[3] != 0:
+                    cell = split[(row, col)] if split else sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch)).convert("RGBA")
+                    if not split and cell.getpixel((0, 0))[3] != 0:
                         cell = key_out(cell)
                     sprite = cell.crop(cell.getbbox())
                     fit = (OUT_SIZE - 8) / max(sprite.size)

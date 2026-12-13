@@ -4,6 +4,7 @@
 |---|---|---|
 | `sprites/classes-sheet-v1/v2/v3.png` | AI-generated, original designs | Style-referenced from earlier sheets in this repo only |
 | `sprites/attack-sheet-v1/v2/v3.png` | AI-generated, original designs | Style-referenced from the class sheets in this repo |
+| `sprites/classes-sheet-v4.png`, `sprites/attack-sheet-v4.png` | AI-generated, original designs | Style-referenced from earlier sheets in this repo only |
 | `sprites/enemies-sheet-v1/v2.png` | AI-generated, original designs | |
 | `sprites/tiles-sheet-v1/v2.png` | AI-generated, original designs | |
 | `concepts/world-map-v1.png` | AI-generated, original design | Shipped as `public/map.jpg` |
