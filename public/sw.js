@@ -1,5 +1,5 @@
 // Caches the app shell and assets so the game opens offline. Navigations are network-first, other same-origin GETs cache-first.
-const CACHE = "darkages-v1";
+const CACHE = "darkages-v2";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(self.skipWaiting());

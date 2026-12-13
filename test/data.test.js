@@ -8,7 +8,7 @@ import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
 import equipment from "../data/equipment.json";
 import classes from "../data/classes.json";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const locs = Object.entries(world.locations);
 
@@ -111,5 +111,15 @@ describe("game data integrity", () => {
       for (const k of Object.keys(p.bonus ?? {})) expect(["hp", "atk", "def", "spd", "move"]).toContain(k);
       for (const k of Object.keys(p.perk ?? {})) expect(["regen", "counter", "jp"]).toContain(k);
     }
+  });
+});
+
+describe("item icons", () => {
+  it("every item that can be owned has an icon", () => {
+    const eco = JSON.parse(readFileSync("data/economy.json", "utf8"));
+    const ids = new Set([...Object.keys(equipment), ...Object.keys(eco.sell)]);
+    for (const r of Object.values(recipes.recipes)) for (const k of [...Object.keys(r.inputs), ...Object.keys(r.outputs)]) ids.add(k);
+    const missing = [...ids].filter((k) => !existsSync(`public/items/${k}.png`));
+    expect(missing).toEqual([]);
   });
 });

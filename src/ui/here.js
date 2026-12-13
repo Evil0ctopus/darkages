@@ -10,7 +10,7 @@ import { formatDuration } from "../time.js";
 import { canBuy, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "../economy.js";
 import { itemName, statText, gearKind } from "../items.js";
 import { ctx } from "./ctx.js";
-import { esc, owned, nameOf, gold, costChips, plain, reqChip, bar } from "./util.js";
+import { esc, itemIcon, owned, nameOf, gold, costChips, plain, reqChip, bar } from "./util.js";
 import { bossBadge, enemyCounts } from "./world.js";
 
 export function locationSubs() {
@@ -58,7 +58,7 @@ export function renderCraft() {
       const r = recipeData.recipes[id];
       const running = state.craft?.id === id;
       const lvOk = lv >= r.levelReq;
-      const out = Object.keys(r.outputs).map((k) => `<b>${esc(itemName(k))}</b>${r.outputs[k] > 1 ? ` ×${r.outputs[k]}` : ""}${statText(k) ? ` <small class="stat">${esc(gearKind(k))} · ${esc(statText(k))}</small>` : ""}`).join(", ");
+      const out = Object.keys(r.outputs).map((k) => `${itemIcon(k)}<b>${esc(itemName(k))}</b>${r.outputs[k] > 1 ? ` ×${r.outputs[k]}` : ""}${statText(k) ? ` <small class="stat">${esc(gearKind(k))} · ${esc(statText(k))}</small>` : ""}`).join(", ");
       return `<div class="row ${running ? "active" : ""}"><div class="info">${out}
         <div class="chips">${costChips(r.inputs)}</div><small>${formatDuration(r.durationMs)} · ${r.xp} XP</small></div>
         ${lvOk ? "" : reqChip(skill, r.levelReq)}
@@ -71,11 +71,11 @@ export function renderCraft() {
 export function renderMarket() {
   const { state } = ctx;
   const sellable = Object.entries(state.inventory ?? {}).filter(([k, n]) => n > 0 && eco.sell[k]);
-  const sellRows = sellable.length ? sellable.map(([k, n]) => `<div class="row"><div class="info"><b>${esc(itemName(k))}</b> <small>×${n}${statText(k) ? ` · ${esc(statText(k))}` : ""}</small></div>
+  const sellRows = sellable.length ? sellable.map(([k, n]) => `<div class="row"><div class="info">${itemIcon(k)}<b>${esc(itemName(k))}</b> <small>×${n}${statText(k) ? ` · ${esc(statText(k))}` : ""}</small></div>
       <span class="price">${gold(eco.sell[k])} ea</span>
       <button data-act="sell" data-id="${k}" data-qty="1">Sell 1</button>${n > 1 ? `<button data-act="sell" data-id="${k}" data-qty="all">All (${gold(n * eco.sell[k])})</button>` : ""}</div>`).join("")
     : `<p class="note">Nothing to sell yet. Gather or craft something first.</p>`;
-  const buyRows = Object.entries(eco.buy).map(([k, p]) => `<div class="row"><div class="info"><b>${esc(itemName(k))}</b> <small>You own ${owned(k)}</small></div>
+  const buyRows = Object.entries(eco.buy).map(([k, p]) => `<div class="row"><div class="info">${itemIcon(k)}<b>${esc(itemName(k))}</b> <small>You own ${owned(k)}</small></div>
       <span class="price">${gold(p)}</span><button data-act="buy" data-id="${k}" ${canBuy(state, k) ? "" : "disabled"}>Buy</button></div>`).join("");
   const toolRows = Object.entries(eco.tools).map(([id, t]) => {
     const has = ownsTool(state, id);

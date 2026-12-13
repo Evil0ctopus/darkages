@@ -4,7 +4,7 @@ import { skillLevel } from "../gather.js";
 import { goldOf } from "../economy.js";
 import { itemName, itemCategory, CATEGORIES, statText, gearKind } from "../items.js";
 import { ctx } from "./ctx.js";
-import { esc, gold, bar } from "./util.js";
+import { esc, itemIcon, gold, bar } from "./util.js";
 
 // ---- Bag --------------------------------------------------------------------------------
 export function renderBag() {
@@ -13,7 +13,7 @@ export function renderBag() {
   const sections = CATEGORIES.map(([cat, title]) => {
     const rows = items.filter(([k]) => itemCategory(k) === cat).sort(([a], [b]) => a.localeCompare(b));
     if (!rows.length) return "";
-    return `<div class="group"><h3>${title}</h3><div class="bag-grid">${rows.map(([k, n]) => `<div class="bag-item"><b>${esc(itemName(k))}</b><span>×${n}</span>
+    return `<div class="group"><h3>${title}</h3><div class="bag-grid">${rows.map(([k, n]) => `<div class="bag-item">${itemIcon(k)}<b>${esc(itemName(k))}</b><span>×${n}</span>
       <small>${statText(k) ? esc(`${gearKind(k)} · ${statText(k)}`) : eco.sell[k] ? `worth ${eco.sell[k]}g` : ""}</small></div>`).join("")}</div></div>`;
   }).join("");
   const tools = (state.tools ?? []).map((id) => `<span class="chip ok">${esc(eco.tools[id].name)}</span>`).join("");
