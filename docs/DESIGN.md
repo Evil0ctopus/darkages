@@ -41,7 +41,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 | Little StepCraft-style progression | Gathering tiers per location, shops/market, daily-style tasks, offline summary |
 | Only 4 gathering activity types per area | More resources, rare finds, tools affecting speed |
 | Art is AI-generated (final); walk/attack are code animations | Accepted: no hand-drawn frames planned |
-| Class selection limited to recruit | Roster management, party size, names, class change |
+| ~~Class selection limited to recruit~~ | Done: squad of 4 chosen from all recruits, custom names (`src/party.js`) |
 
 ## Roadmap (ordered; each step is shippable with tests)
 1. **Skill system v2 (DONE):** status effects (buff/debuff/poison/stun), AoE and self skills, new skill type handling in `battle.js` + AI; add 2-4 skills per job in `data/classes.json`.
@@ -86,6 +86,9 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 ## Conventions
 - Content is data-first (JSON in `data/`); logic in `src/`; add tests in `test/` (`data.test.js` guards integrity).
 - Run `npm test` before every commit; keep PLAN.md milestones in sync.
+
+## Roster
+Recruits can be benched or added to the squad (max 4, at least 1; `state.squad`, unset = first recruits). Benched members still lend secondary skills. Members can be given a custom name (max 16 chars, markup stripped).
 
 ## Damage formula
 `damage = max(1, round(atk * mult * K / (K + def)))` with `K = DEF_SCALE` (8 in `src/battle.js`); magic uses `floor(def / 2)`. Ratio defense keeps gear useful without ever reducing hits to 1. Retune with AI-vs-AI simulations and keep `test/balance.test.js` passing.

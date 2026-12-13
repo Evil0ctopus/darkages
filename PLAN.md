@@ -20,7 +20,7 @@ A browser, time-based idle/tactical RPG. Heavily inspired by StepCraft's gamepla
 - All art must be original or properly licensed (Kenney, OpenGameArt, itch.io, commissions). Keep license records in `art/LICENSES.md`.
 
 ## Classes (initial 8)
-Knight, Archer, Monk, Thief, Black Mage, White Healer, Lancer, Alchemist. Later: Ninja, Samurai, Time Mage, Summoner, Bard, Geomancer, Oracle. See `data/classes.json`.
+Knight, Archer, Monk, Thief, Black Mage, White Healer, Lancer, Alchemist. Later jobs are built under original names: Ninja (Ninja), Duelist (Samurai-style), Chronomancer (Time Mage-style), Conjurer (Summoner-style), Minstrel (Bard-style), Earthshaper (Geomancer-style), Seer (Oracle-style). 18 jobs total. See `data/classes.json`.
 Concept sheet: `art/concepts/classes-v1.png`.
 
 ## Art direction
