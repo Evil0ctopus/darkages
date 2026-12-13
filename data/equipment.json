@@ -15,5 +15,9 @@
   "copper_mail": {"slot": "armor", "def": 2, "hp": 4},
   "iron_mail": {"slot": "armor", "def": 4, "hp": 8},
   "bone_blade": {"slot": "weapon", "type": "sword", "atk": 7},
-  "spirit_cloak": {"slot": "armor", "def": 5, "hp": 10}
+  "spirit_cloak": {"slot": "armor", "def": 5, "hp": 10},
+  "silver_sword": {"slot": "weapon", "type": "sword", "atk": 9},
+  "silver_mail": {"slot": "armor", "def": 6, "hp": 12},
+  "silver_ring": {"slot": "accessory", "atk": 3, "spd": 1},
+  "tide_pendant": {"slot": "accessory", "hp": 16, "def": 2}
 }

@@ -312,6 +312,51 @@
       "outputs": {
         "fen_charm": 1
       }
+    },
+    "smelt_silver": {
+      "name": "Smelt silver bar",
+      "skill": "smithing",
+      "levelReq": 6,
+      "durationMs": 24000,
+      "xp": 60,
+      "inputs": { "silver_ore": 2 },
+      "outputs": { "silver_bar": 1 }
+    },
+    "forge_silver_sword": {
+      "name": "Forge silver sword",
+      "skill": "smithing",
+      "levelReq": 7,
+      "durationMs": 40000,
+      "xp": 150,
+      "inputs": { "silver_bar": 3, "ironbark_log": 1 },
+      "outputs": { "silver_sword": 1 }
+    },
+    "forge_silver_mail": {
+      "name": "Forge silver mail",
+      "skill": "smithing",
+      "levelReq": 7,
+      "durationMs": 44000,
+      "xp": 170,
+      "inputs": { "silver_bar": 4, "iron_bar": 2 },
+      "outputs": { "silver_mail": 1 }
+    },
+    "forge_silver_ring": {
+      "name": "Forge silver ring",
+      "skill": "smithing",
+      "levelReq": 6,
+      "durationMs": 30000,
+      "xp": 100,
+      "inputs": { "silver_bar": 2, "bone_dust": 2 },
+      "outputs": { "silver_ring": 1 }
+    },
+    "craft_tide_pendant": {
+      "name": "Craft tide pendant",
+      "skill": "alchemy",
+      "levelReq": 5,
+      "durationMs": 26000,
+      "xp": 90,
+      "inputs": { "pearl": 1, "silver_bar": 1, "herb": 3 },
+      "outputs": { "tide_pendant": 1 }
     }
   }
 }

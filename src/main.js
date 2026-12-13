@@ -20,6 +20,7 @@ import { play, isMuted, setMuted } from "./audio.js";
 import { arrivedAt, notifyArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState } from "./save.js";
 import { itemName, itemCategory, CATEGORIES, statText, gearKind } from "./items.js";
+import { maybeTrigger, eventDef, canChoose, chooseEvent, dismissEvent } from "./events.js";
 
 const BASE = import.meta.env.BASE_URL;
 const loaded = loadState(world.start);
@@ -384,6 +385,25 @@ function renderStatus() {
     <div class="bar"><div style="width:${p.fraction * 100}%"></div></div>`;
 }
 
+function renderEvent() {
+  const el = $("event-modal");
+  const ev = state.event;
+  el.hidden = !ev || battleUi.isActive();
+  if (!ev) return setHtml(el, "");
+  const def = eventDef(ev.id);
+  if (ev.result) {
+    const g = ev.gained;
+    const bits = [g.gold ? `${g.gold > 0 ? "+" : ""}${g.gold}g` : "", ...Object.entries(g.items).map(([k, n]) => `+${n} ${itemName(k)}`)].filter(Boolean);
+    return setHtml(el, `<div class="event-window"><h2>${esc(def.title)}</h2><p>${esc(ev.result)}</p>
+      ${bits.length ? `<p class="gain ${ev.won ? "" : "bad"}">${esc(bits.join(" · "))}</p>` : ""}
+      <button class="go" data-act="event-close">Continue</button></div>`);
+  }
+  setHtml(el, `<div class="event-window"><div class="event-tag">Event · ${esc(world.locations[state.location].name)}</div>
+    <h2>${esc(def.title)}</h2><p>${esc(def.text)}</p>
+    <div class="event-choices">${def.choices.map((c, i) =>
+      `<button data-act="event-choose" data-i="${i}" ${canChoose(state, i) ? "" : "disabled"}>${esc(c.label)}${c.chance != null ? ` <small>(risky)</small>` : ""}</button>`).join("")}</div></div>`);
+}
+
 function render() {
   const inBattle = battleUi.isActive();
   document.body.classList.toggle("in-battle", inBattle);
@@ -395,6 +415,7 @@ function render() {
   }).join(""));
   for (const [id, el] of Object.entries(panels)) el.hidden = id !== ui.tab;
   renderStatus();
+  renderEvent();
   if (inBattle) return;
   switch (ui.tab) {
     case "world":
@@ -435,6 +456,8 @@ const actions = {
   equip: sub((s, d) => equip(s, memberId(), d.id)),
   unequip: sub((s, d) => unequip(s, memberId(), d.slot)),
   learn: sub((s, d) => learnSkill(s, memberId(), d.name)),
+  "event-choose": sub((s, d) => chooseEvent(s, Number(d.i))),
+  "event-close": sub((s) => dismissEvent(s)),
 };
 
 document.addEventListener("click", (e) => {
@@ -525,6 +548,7 @@ if (!(state.party ?? []).length) showHeroSelect();
 function frame() {
   const prev = state;
   state = advance(state);
+  state = maybeTrigger(state);
   const arrived = arrivedAt(prev, state);
   if (arrived) {
     play("arrive");

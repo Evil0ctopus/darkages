@@ -476,5 +476,45 @@
     "flame"
    ]
   ]
+ },
+ "gull_tide": {
+  "name": "Tidepool Slimes",
+  "enemies": ["slime", "slime", "slime", "slime"],
+  "walls": [[3, 2], [4, 3]],
+  "xp": 75,
+  "drops": { "minnow": 3 },
+  "biome": "grass"
+ },
+ "skerry_swarm": {
+  "name": "Skerry Bat Colony",
+  "enemies": ["bat", "bat", "bat", "bat", "bat"],
+  "walls": [[3, 1], [3, 4], [4, 2]],
+  "xp": 150,
+  "drops": { "pearl": 1 },
+  "biome": "marsh"
+ },
+ "falls_hunters": {
+  "name": "Falls Poachers",
+  "enemies": ["bandit_archer", "bandit_archer", "bandit_archer", "wolf", "wolf"],
+  "walls": [[3, 1], [3, 4], [4, 2], [4, 3]],
+  "xp": 200,
+  "drops": { "ironbark_log": 3 },
+  "biome": "forest"
+ },
+ "pine_deserters": {
+  "name": "Pine Ridge Deserters",
+  "enemies": ["bandit", "bandit", "bandit", "bandit_archer", "bandit_archer"],
+  "walls": [[3, 2], [4, 2], [4, 3]],
+  "xp": 260,
+  "drops": { "iron_ore": 3 },
+  "biome": "forest"
+ },
+ "quarry_sentinels": {
+  "name": "Quarry Sentinels",
+  "enemies": ["golem", "golem", "slime", "slime"],
+  "walls": [[3, 0], [3, 5], [4, 2], [4, 3]],
+  "xp": 340,
+  "drops": { "silver_ore": 3 },
+  "biome": "ruins"
  }
 }

@@ -1,0 +1,114 @@
+{
+  "minDelayMs": 120000,
+  "maxDelayMs": 300000,
+  "events": {
+    "lost_purse": {
+      "title": "A Lost Purse",
+      "text": "A coin purse lies half-buried in the mud at your feet. No owner in sight.",
+      "weight": 3,
+      "choices": [
+        { "label": "Pocket it", "text": "Finders keepers. A few coins richer.", "gold": 25 },
+        { "label": "Leave it", "text": "You walk on with a clear conscience." }
+      ]
+    },
+    "wandering_merchant": {
+      "title": "Wandering Merchant",
+      "text": "A hooded peddler waves you down. \"Healing draughts, cheap! Only 15 gold apiece.\"",
+      "weight": 2,
+      "choices": [
+        { "label": "Buy a potion (15g)", "cost": 15, "text": "You trade coin for a stoppered vial.", "items": { "healing_potion": 1 } },
+        { "label": "Decline", "text": "The peddler shrugs and vanishes into the haze." }
+      ]
+    },
+    "dock_gossip": {
+      "title": "Dockside Gossip",
+      "text": "A sailor with a missing tooth swears he saw something huge circling the ruins last night.",
+      "weight": 3,
+      "at": ["harbor"],
+      "choices": [
+        { "label": "Buy him a drink (10g)", "cost": 10, "text": "He lets slip where he stashed his catch. You find a few fine fish.", "items": { "trout": 3 } },
+        { "label": "Ignore the tall tale", "text": "Sailors will say anything." }
+      ]
+    },
+    "hunters_offer": {
+      "title": "The Hunter's Offer",
+      "text": "A bowman in a moss-green cloak offers to share the day's kill if you'll carry his pelts to the road.",
+      "weight": 3,
+      "at": ["forest", "falls"],
+      "choices": [
+        { "label": "Help carry", "text": "Your back aches, but he pays in wood and coin.", "gold": 15, "items": { "ironbark_log": 2 } },
+        { "label": "Refuse politely", "text": "He tips his hood and heads off alone." }
+      ]
+    },
+    "will_o_wisp": {
+      "title": "Will-o'-the-Wisp",
+      "text": "A pale light bobs between the reeds. Following it may lead to treasure, or a drowning.",
+      "weight": 3,
+      "at": ["marsh"],
+      "choices": [
+        { "label": "Follow the light", "chance": 0.5, "text": "It leads you to a sunken chest of glowcaps.", "items": { "glowcap": 1, "herb": 2 }, "failText": "The ground gives way. You crawl out soaked and short of coin.", "failGold": -15 },
+        { "label": "Keep to the path", "text": "Wisps are best left alone." }
+      ]
+    },
+    "unquiet_grave": {
+      "title": "An Unquiet Grave",
+      "text": "A cracked headstone hums with cold. Something stirs beneath it.",
+      "weight": 3,
+      "at": ["crypt"],
+      "choices": [
+        { "label": "Pay your respects (5g)", "cost": 5, "text": "The cold fades. A wisp of ectoplasm drifts into your hands.", "items": { "ectoplasm": 1 } },
+        { "label": "Dig it up", "chance": 0.4, "text": "You find old coins and bone dust.", "gold": 40, "items": { "bone_dust": 2 }, "failText": "The dead object. You flee, dropping a few coins.", "failGold": -20 }
+      ]
+    },
+    "deserters_plea": {
+      "title": "Deserter's Plea",
+      "text": "A ragged soldier begs for passage out of the keep's shadow and offers his last coins.",
+      "weight": 3,
+      "at": ["keep", "pine"],
+      "choices": [
+        { "label": "Show him the road", "text": "He thanks you and presses his coins into your palm.", "gold": 30 },
+        { "label": "Send him away", "text": "He slinks off into the ash." }
+      ]
+    },
+    "bottle_message": {
+      "title": "Message in a Bottle",
+      "text": "A corked bottle rolls up with the tide. Inside is a smudged map and a small pearl.",
+      "weight": 3,
+      "at": ["gull", "skerry", "harbor"],
+      "choices": [
+        { "label": "Take the pearl", "text": "A fine prize from the sea.", "items": { "pearl": 1 } },
+        { "label": "Sell the map in town", "text": "A collector pays well for odd charts.", "gold": 35 }
+      ]
+    },
+    "salmon_run": {
+      "title": "Salmon Run",
+      "text": "The river boils with silver backs. If you're quick, there's a haul to be had.",
+      "weight": 3,
+      "at": ["falls", "skerry"],
+      "choices": [
+        { "label": "Wade in", "text": "Cold hands, full baskets.", "items": { "salmon": 4 } },
+        { "label": "Watch from the bank", "text": "A pretty sight, at least." }
+      ]
+    },
+    "toll_collectors": {
+      "title": "Toll Collectors",
+      "text": "Armed men block the ridge road. \"Twenty gold to pass, friend.\"",
+      "weight": 3,
+      "at": ["pine"],
+      "choices": [
+        { "label": "Pay the toll (20g)", "cost": 20, "text": "They wave you through, and one tosses you a spare ore chunk.", "items": { "iron_ore": 2 } },
+        { "label": "Talk your way past", "chance": 0.5, "text": "Your silver tongue works. They even give you a few coins.", "gold": 10, "failText": "They are not amused, and relieve you of some gold.", "failGold": -20 }
+      ]
+    },
+    "rich_vein": {
+      "title": "A Glittering Seam",
+      "text": "A recent rockfall has bared a seam of bright ore in the cliff face.",
+      "weight": 3,
+      "at": ["quarry", "ruins"],
+      "choices": [
+        { "label": "Chip some free", "text": "An easy bounty.", "items": { "silver_ore": 2 } },
+        { "label": "Mark it and move on", "text": "Perhaps another day." }
+      ]
+    }
+  }
+}

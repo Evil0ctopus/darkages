@@ -189,7 +189,7 @@
    "routes": { "harbor": 40000, "forest": 70000 },
    "activities": ["fish_minnow", "fish_trout", "forage_herbs"],
    "crafting": ["cook_minnow", "grill_trout", "brew_potion"],
-   "encounters": ["slime_swarm"]
+   "encounters": ["slime_swarm", "gull_tide"]
   },
   "skerry": {
    "name": "Skerry Isle",
@@ -198,8 +198,8 @@
    "y": 84,
    "routes": { "harbor": 60000, "ruins": 80000 },
    "activities": ["fish_trout", "fish_salmon", "fish_pike", "fish_eel"],
-   "crafting": ["grill_trout", "grill_pike"],
-   "encounters": ["bat_swarm"],
+   "crafting": ["grill_trout", "grill_pike", "craft_tide_pendant", "smelt_silver"],
+   "encounters": ["bat_swarm", "skerry_swarm"],
    "requires": "ruin_tools"
   },
   "falls": {
@@ -210,7 +210,7 @@
    "routes": { "forest": 50000, "keep": 100000 },
    "activities": ["chop_ironbark", "forage_herbs", "forage_mushroom", "fish_trout"],
    "crafting": ["brew_potion", "forge_ironbark_bow", "forge_ironbark_staff"],
-   "encounters": ["wolf_pack"],
+   "encounters": ["wolf_pack", "falls_hunters"],
    "requires": "wolves"
   },
   "pine": {
@@ -220,8 +220,8 @@
    "y": 58,
    "routes": { "crypt": 60000, "keep": 80000, "quarry": 50000 },
    "activities": ["chop_ironbark", "mine_iron", "forage_mushroom"],
-   "crafting": ["smelt_iron", "forge_iron_spear", "forge_ironbark_vest"],
-   "encounters": ["bandit_camp"],
+   "crafting": ["smelt_iron", "smelt_silver", "forge_iron_spear", "forge_ironbark_vest", "forge_silver_ring"],
+   "encounters": ["bandit_camp", "pine_deserters"],
    "requires": "road_to_keep"
   },
   "quarry": {
@@ -231,8 +231,8 @@
    "y": 88,
    "routes": { "ruins": 100000, "pine": 50000 },
    "activities": ["mine_iron", "mine_silver", "mine_copper"],
-   "crafting": ["smelt_copper", "smelt_iron", "forge_iron_sword", "forge_iron_mail"],
-   "encounters": ["ruin_guardians"],
+   "crafting": ["smelt_copper", "smelt_iron", "smelt_silver", "forge_iron_sword", "forge_iron_mail", "forge_silver_sword", "forge_silver_mail"],
+   "encounters": ["ruin_guardians", "quarry_sentinels"],
    "requires": "bones_below"
   }
  }

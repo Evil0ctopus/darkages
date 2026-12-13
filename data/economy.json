@@ -8,7 +8,8 @@
     "copper_sword": 20, "iron_sword": 50, "copper_knuckles": 20, "iron_knuckles": 50, "copper_dagger": 20, "iron_dagger": 50,
     "ironbark_bow": 55, "ironbark_staff": 55, "iron_spear": 65, "bone_blade": 90,
     "copper_mail": 25, "iron_mail": 60, "spirit_cloak": 100, "ironbark_vest": 45,
-    "swift_boots": 50, "bone_amulet": 60, "fen_charm": 55
+    "swift_boots": 50, "bone_amulet": 60, "fen_charm": 55,
+    "silver_bar": 40, "silver_sword": 140, "silver_mail": 160, "silver_ring": 130, "tide_pendant": 150
   },
   "buy": { "herb": 5, "oak_log": 5, "copper_ore": 7, "minnow": 5, "healing_potion": 25 },
   "tools": {
