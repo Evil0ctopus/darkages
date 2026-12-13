@@ -1,0 +1,27 @@
+{
+  "name": "darkages",
+  "version": "1.0.0",
+  "description": "Time-based pixel-art tactical RPG for the browser. See [PLAN.md](PLAN.md).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Evil0ctopus/darkages.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Evil0ctopus/darkages/issues"
+  },
+  "homepage": "https://github.com/Evil0ctopus/darkages#readme",
+  "devDependencies": {
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}
