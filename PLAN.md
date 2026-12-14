@@ -50,5 +50,27 @@ Post-roadmap work: `main.js` split into `src/ui/*` view modules, save-storage, U
 ## Endgame
 Gear tiers (mithril, dragonbone, starforged), rolled rarity and affixes, rifts (scaling endless dungeon fed by boss keys), 2/3-piece sets, legendary powers, enchanting and the Mystic, paragon levels past level 30 and permanent ascension perks. All shipped; see the closed endgame issues.
 
+## Status (updated 2026-12-14)
+Live: https://evil0ctopus.github.io/darkages/ (GitHub Pages). All PRs #25-#36 are merged and every issue is closed.
+
+Done since the endgame phases:
+- Daily/weekly goals, gzip share codes with file download/import, cloud save through a private GitHub Gist (token in the browser)
+- Service-worker arrival alerts (best-effort when the tab is closed)
+- Refactor: enemy AI in `battleAi.js`, hero select in `ui/heroSelect.js`
+- Accessibility and mobile polish: tab roles, global reduced motion, responsive battle grid
+- Starfall Spire: post-game location (needs The Ashen Gauntlet), Star Wisp, Spire Warden, Void Seraph boss, "Fallen Starlight" quest, starstone mining, new biome art/music/ambience
+- Icons for all 72 items, ingredients and tools (shown in gather, craft, shop and bag views)
+
+Deploy note: pushes made from the Copilot session stop at "action_required", so run the workflow by hand: `gh workflow run deploy.yml --ref main` (or approve the runs in the Actions tab).
+
+Still to do / ideas:
+- Hand playtest in a real browser: jobs, ascension, offline cap, Starfall Spire difficulty, map node position (74,70) on the existing map art
+- Repaint the world map to show Starfall Spire (the node sits on existing art)
+- Icons for map locations, achievements, perks and rift keys; larger icon size in the bag
+- Cloud save is untested against live GitHub; add a conflict check if two devices upload
+- Closed-tab alerts need a push server to be reliable
+- More content: another region past the Spire, more bosses, more rift variety
+- Balance pass on ascension perks and paragon levels after real play
+
 ## Effort estimate
 Prototype (map, travel timers, saves): a few days. Skills/crafting/combat: a few weeks. Art and balance: ongoing.
