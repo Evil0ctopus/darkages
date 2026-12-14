@@ -42,6 +42,11 @@ self.addEventListener("message", (e) => {
   }
 });
 
+// Web Push from the worker in worker/: the push carries no data, so the text is generic and the tag replaces a local alert.
+self.addEventListener("push", (e) => {
+  e.waitUntil(self.registration.showNotification("Darkages", { body: "Something you started has finished.", tag: "arrival", icon: "icon-192.png" }));
+});
+
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((all) => (all[0] ? all[0].focus() : self.clients.openWindow("./"))));

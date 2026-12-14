@@ -18,6 +18,7 @@ import { ensureGoals, claimGoal, unclaimedGoals } from "./goals.js";
 import { sell, sellGear, buy, buyTool, goldOf, toolMultiplier } from "./economy.js";
 import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
+import { syncPush, clearPush } from "./push.js";
 import { arrivedAt, notifyArrival, armArrival, disarmArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState, shareCode, importCode } from "./save.js";
 import { getToken, setToken, cloudUpload, cloudDownload, ConflictError } from "./cloud.js";
@@ -269,6 +270,7 @@ notifyBtn.hidden = !notifySupported();
 notifyBtn.onclick = async () => {
   await setNotify(!notifyEnabled());
   syncNotify();
+  if (!notifyEnabled()) clearPush();
   if (notifyEnabled() && state.travel) armArrival(state.travel, world.locations[state.travel.to].name);
 };
 syncNotify();
@@ -426,6 +428,7 @@ function frame() {
     disarmArrival();
     ui.sel = arrived;
   }
+  syncPush(state);
   render();
   if (!saveState(state) && !saveWarned) {
     saveWarned = true;
