@@ -19,6 +19,7 @@
 | `concepts/achievements-sheet-v1.png`, `concepts/achievements-sheet-v2.png`, `public/achievements/*.png`, `public/perks/*.png` | AI-generated, original designs | Achievement and ascension perk icons, sliced by `tools/slice_icons.py` |
 | `concepts/items-sheet-v7.png`, `public/items/ember_*.png` | AI-generated, original designs | Ember gear icons |
 | `concepts/world-map-v2.png`, `public/map.jpg` | AI-generated edit of world-map-v1, original design | World map repainted with Starfall Spire and Emberfall Caldera |
+| `public/items/{emberfin,rift_feast,fire_ward,bog_ward,aegis_draught}.png` | Hand-drawn programmatically (Pillow), original designs | Placeholder rift supply icons |
 
 No third-party, ripped, traced or recolored sprites are used. Inspiration (StepCraft look, tactics-style jobs) is mechanical/stylistic only; all names and characters are original.
 
