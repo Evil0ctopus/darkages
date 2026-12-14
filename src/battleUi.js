@@ -13,6 +13,9 @@ const skillLabel = (s) => [{ heal: "heal", buff: "buff", debuff: "debuff" }[s.ty
 const ARROWS = { "1,0": "\u2192", "-1,0": "\u2190", "0,1": "\u2193", "0,-1": "\u2191" };
 // Every job has an `{id}_attack.png` pose (tools/slice_attacks.py) shown while the unit attacks.
 const ATTACK_ART = new Set(["knight", "archer", "monk", "thief", "black_mage", "white_healer", "lancer", "alchemist", "paladin", "ninja", "berserker", "sage", "duelist", "chronomancer", "conjurer", "minstrel", "earthshaper", "seer", "warden", "hexer", "ranger", "druid", "gladiator", "artificer"]);
+const animOf = (e) => (e.cls === "hit" ? "anim-hit" : e.lunge ? "anim-attack" : "anim-idle");
+// Stagger idle loops so units don't breathe in lockstep.
+const idleDelay = (uid) => -((uid.split("").reduce((n, c) => n + c.charCodeAt(0), 0) % 12) / 10);
 const badges = (u) => (u.statuses ?? []).map((st) => `<i class="st ${st.kind}">${STATUS_ICON[st.kind]}${st.turns}</i>`).join("");
 
 // Renders and drives one battle inside `root`. Calls onFinish(battle) once the player dismisses the result.
@@ -64,12 +67,17 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
 
   function unitHtml(u, isActive) {
     const e = fx.units.get(u.uid) ?? {};
-    const pose = e.lunge && ATTACK_ART.has(u.id) ? "attack" : "front";
-    const src = u.side === "party" ? `${import.meta.env.BASE_URL}sprites/${u.id}_${pose}.png` : `${import.meta.env.BASE_URL}sprites/${u.id}_enemy.png`;
+    const base = `${import.meta.env.BASE_URL}sprites/`;
+    const stem = u.side === "party" ? `${u.id}_front` : `${u.id}_enemy`;
     const classes = ["token", u.side, e.cls, e.lunge && `lunge-${e.lunge}`, e.walk && "walk", isActive && !b.result && "bob"].filter(Boolean).join(" ");
     const pct = Math.max(0, (u.hp / u.maxHp) * 100);
     const float = e.text ? `<span class="float ${e.cls}">${e.text}</span>` : "";
-    return `<img class="${classes}" alt="${u.name}" src="${src}"${e.walk ? ` style="${e.walk}"` : ""} />${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div><div class="sts">${badges(u)}</div><span class="face">${ARROWS[facingOf(u).join()]}</span>`;
+    // Jobs with a painted attack pose swap to it; everyone else plays the frame strip (idle, attack, hit) from tools/make_frames.py.
+    const painted = e.lunge && u.side === "party" && ATTACK_ART.has(u.id);
+    const sprite = painted
+      ? `<img class="${classes}" alt="${u.name}" src="${base}${u.id}_attack.png"${e.walk ? ` style="${e.walk}"` : ""} />`
+      : `<span class="${classes}" role="img" aria-label="${u.name}"${e.walk ? ` style="${e.walk}"` : ""}><span class="sprite ${animOf(e)}" style="--sheet:url(${base}${stem}_anim.png);--d:${idleDelay(u.uid)}s"></span></span>`;
+    return `${sprite}${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div><div class="sts">${badges(u)}</div><span class="face">${ARROWS[facingOf(u).join()]}</span>`;
   }
 
   function ghostHtml(u) {

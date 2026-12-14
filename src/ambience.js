@@ -64,6 +64,13 @@ export const AMBIENCE = {
     ],
     blips: { every: [3, 9], sounds: [[tick(1800, 0.04, 0.08), chirp(300, 120, 0.4, 0.05, "sawtooth", 0.02)]] },
   },
+  glacier: {
+    layers: [
+      { filter: "highpass", f: 1800, q: 0.4, gain: 0.07, lfo: { rate: 0.09, depth: 0.7 } },
+      { filter: "lowpass", f: 260, q: 0.5, gain: 0.11, lfo: { rate: 0.05, depth: 0.5 } },
+    ],
+    blips: { every: [4, 11], sounds: [[chirp(3000, 3600, 0.6, 0.03, "sine", 0.02), tick(2600, 0.03, 0.05)]] },
+  },
   quarry: {
     layers: [{ filter: "bandpass", f: 500, q: 0.4, gain: 0.09, lfo: { rate: 0.06, depth: 0.6 } }],
     blips: { every: [3, 8], sounds: [[tick(2500, 0.05, 0.07), chirp(1400, 1350, 0.25, 0.04, "sine", 0.01)]] },

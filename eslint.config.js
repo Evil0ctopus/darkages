@@ -13,6 +13,10 @@ export default [
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
+    files: ["worker/**/*.{js,mjs}"],
+    languageOptions: { globals: { ...globals.serviceworker, ...globals.node } },
+  },
+  {
     rules: {
       "no-empty": ["error", { allowEmptyCatch: true }],
       "no-unused-vars": ["error", { varsIgnorePattern: "^_", ignoreRestSiblings: true }],
