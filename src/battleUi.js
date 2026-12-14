@@ -146,7 +146,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
 
     const hadFocus = root.contains(document.activeElement) && document.activeElement.classList.contains("cell");
     root.innerHTML = `<h2>${encOf(b).name} <small>Round ${b.round}</small></h2>
-      <div class="grid biome-${encOf(b).biome ?? "grass"}" role="grid" aria-label="Battlefield" style="grid-template-columns: repeat(${W}, 64px)">${cells}</div>
+      <div class="grid biome-${encOf(b).biome ?? "grass"}" role="grid" aria-label="Battlefield" style="grid-template-columns: repeat(${W}, var(--cell, 64px))">${cells}</div>
       <div class="controls">${controls}</div>
       <small class="note">Keys: arrows + Enter on the grid, M move, 1-9 skills, E end turn, Esc cancel.</small>
       <div class="log" role="log" aria-live="polite">${b.log.slice(-6).map((l) => `<div>${l}</div>`).join("")}</div>`;
