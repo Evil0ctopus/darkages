@@ -33,5 +33,8 @@
   "dragon_fang": {"slot": "accessory", "atk": 5, "def": 3, "hp": 10},
   "starforged_blade": {"slot": "weapon", "type": "sword", "atk": 22},
   "starforged_plate": {"slot": "armor", "def": 14, "hp": 28},
-  "star_pendant": {"slot": "accessory", "atk": 4, "def": 4, "hp": 20, "spd": 2}
+  "star_pendant": {"slot": "accessory", "atk": 4, "def": 4, "hp": 20, "spd": 2},
+  "ember_blade": {"slot": "weapon", "type": "sword", "atk": 28},
+  "ember_plate": {"slot": "armor", "def": 17, "hp": 34},
+  "ember_charm": {"slot": "accessory", "atk": 6, "def": 5, "hp": 26, "spd": 2}
 }

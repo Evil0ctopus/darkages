@@ -187,6 +187,20 @@
         "item": "mithril_ore",
         "chance": 0.3
       }
+    },
+    "mine_emberstone": {
+      "name": "Mine emberstone",
+      "skill": "mining",
+      "levelReq": 14,
+      "durationMs": 50000,
+      "xp": 220,
+      "yields": {
+        "ember_core": 1
+      },
+      "rare": {
+        "item": "star_shard",
+        "chance": 0.15
+      }
     }
   }
 }

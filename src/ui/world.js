@@ -8,7 +8,7 @@ import { travelProgress, formatDuration } from "../time.js";
 import { isDone, questDefs, routeOpen } from "../quests.js";
 import { itemName } from "../items.js";
 import { ctx } from "./ctx.js";
-import { esc, plural, plain, reqChip } from "./util.js";
+import { esc, plural, plain, reqChip, locIcon } from "./util.js";
 
 export function updateMarker() {
   const { state } = ctx;
@@ -39,7 +39,7 @@ export function renderMap() {
     const dur = here.routes[id];
     const label = dur && !state.travel && routeOpen(state, id) ? ` (${formatDuration(dur)})` : "";
     const cls = ["node", id === state.location && "current", id === ui.sel && "selected", dur && !routeOpen(state, id) && "locked"].filter(Boolean).join(" ");
-    return `<button class="${cls}" style="left:${loc.x}%;top:${loc.y}%" data-act="select" data-id="${id}">${esc(loc.name)}${label}${dur && !routeOpen(state, id) ? " 🔒" : ""}</button>`;
+    return `<button class="${cls}" style="left:${loc.x}%;top:${loc.y}%" data-act="select" data-id="${id}">${locIcon(id)}${esc(loc.name)}${label}${dur && !routeOpen(state, id) ? " 🔒" : ""}</button>`;
   }).join("");
 }
 
@@ -84,6 +84,6 @@ export function renderLocInfo() {
   }))) : "";
   const qs = quests.length ? block("📜", "Quests", list(quests.map(([, q]) => `<b>${esc(q.name)}</b>${q.unlocks ? ` <small>(unlocks ${esc(q.unlocks)})</small>` : ""}`))) : "";
 
-  return `<div class="loc-head"><div><h2>${esc(loc.name)} ${here ? '<span class="badge">You are here</span>' : ""}</h2><p class="desc">${esc(loc.desc ?? "")}</p></div><div class="loc-go">${go}</div></div>
+  return `<div class="loc-head"><div><h2>${locIcon(id)}${esc(loc.name)} ${here ? '<span class="badge">You are here</span>' : ""}</h2><p class="desc">${esc(loc.desc ?? "")}</p></div><div class="loc-go">${go}</div></div>
     <div class="info-grid">${gather}${craft}${market}${fights}${qs}</div>`;
 }

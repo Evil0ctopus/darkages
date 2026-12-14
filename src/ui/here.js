@@ -7,13 +7,13 @@ import { canDo, skillLevel } from "../gather.js";
 import { squadOf, memberLevel } from "../party.js";
 import { canCraft } from "../craft.js";
 import { allPieces, pieceAffixes, enchantCost, rerollCost, canEnchant, canReroll, MAX_ENCHANT } from "../mystic.js";
-import { keysOf, riftFloor, riftBest, riftEncounter, canEnterRift, canDescend, roundLimit, floorScale } from "../rift.js";
+import { keysOf, riftFloor, riftBest, riftEncounter, modifierOf, canEnterRift, canDescend, roundLimit, floorScale } from "../rift.js";
 import { formatDuration } from "../time.js";
 import { canBuy, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "../economy.js";
 import { sellValue, RARITIES } from "../loot.js";
 import { itemName, statText, gearKind } from "../items.js";
 import { ctx } from "./ctx.js";
-import { esc, owned, nameOf, gold, costChips, plain, reqChip, bar, itemIcon, gearLabel, gearText } from "./util.js";
+import { locIcon, esc, owned, nameOf, gold, costChips, plain, reqChip, bar, itemIcon, gearLabel, gearText } from "./util.js";
 import { bossBadge, enemyCounts } from "./world.js";
 
 export function locationSubs() {
@@ -116,8 +116,8 @@ export function renderRift() {
   const next = floor || 1;
   const en = riftEncounter(next);
   const info = floor
-    ? `Floor ${floor}: ${esc(enemyCounts(en.enemies))}${bossBadge(en)} <small>foes x${floorScale(floor).toFixed(1)} · ${roundLimit(floor)} rounds · ${esc(plain(en.drops))}</small>`
-    : `Spend a rift key to open the rift. Each floor makes foes 15% stronger. Rare materials drop on every floor.`;
+    ? `Floor ${floor}: ${esc(enemyCounts(en.enemies))}${bossBadge(en)} ${modifierOf(floor) ? ` <span class="badge" title="${esc(modifierOf(floor).desc)}">${esc(modifierOf(floor).name)}: ${esc(modifierOf(floor).desc)}</span>` : ""} <small>foes x${floorScale(floor).toFixed(1)} · ${roundLimit(floor)} rounds · ${esc(plain(en.drops))}</small>`
+    : `Spend a rift key to open the rift. Each floor makes foes 15% stronger, later floors add modifiers and rotating bosses. Rare materials drop on every floor.`;
   const action = floor
     ? `<button class="fight" data-act="rift-descend" ${canDescend(state) && state.party?.length ? "" : "disabled"}>Fight floor ${floor}</button><button data-act="rift-leave">Leave</button>`
     : `<button class="fight" data-act="rift-enter" ${canEnterRift(state) ? "" : "disabled"}>Enter (1 key)</button>`;
@@ -150,5 +150,5 @@ export function renderHere() {
   if (!subs.some(([id]) => id === ui.sub)) ui.sub = subs[0]?.[0] ?? null;
   const nav = subs.map(([id, label]) => `<button class="subtab ${id === ui.sub ? "on" : ""}" data-act="sub" data-sub="${id}">${label}</button>`).join("");
   const body = { gather: renderGather, craft: renderCraft, market: renderMarket, mystic: renderMystic, battle: renderBattleList }[ui.sub]?.() ?? "";
-  return `<div class="loc-title"><h2>${esc(world.locations[state.location].name)}</h2><span class="note">${esc(world.locations[state.location].desc ?? "")}</span></div><div class="subnav">${nav}</div>${body}`;
+  return `<div class="loc-title"><h2>${locIcon(state.location)}${esc(world.locations[state.location].name)}</h2><span class="note">${esc(world.locations[state.location].desc ?? "")}</span></div><div class="subnav">${nav}</div>${body}`;
 }

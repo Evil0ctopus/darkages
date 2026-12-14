@@ -10,6 +10,7 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export const sprite = (id, cls = "") => `<img class="${cls}" alt="" src="${BASE}sprites/${id}_front.png" />`;
 export const itemIcon = (k) => (ITEM_ICONS.has(k) ? `<img class="item-icon" alt="" src="${BASE}items/${k}.png" />` : "");
+export const locIcon = (id) => `<img class="loc-icon" alt="" src="${BASE}locations/${id}.png" />`;
 // Name (with icon) of a plain id or rolled piece, coloured by rarity.
 export const gearLabel = (ref) => `<span class="rar-${rarityOf(ref)}">${itemIcon(baseId(ref))}${esc(itemName(baseId(ref)))}</span>`;
 export { gearText };

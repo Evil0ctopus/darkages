@@ -22,6 +22,11 @@ SHEETS = {
         "wraith": (10, 480, 450, 1010),
         "drake": (430, 500, 1020, 1010),
     },
+    "enemies-sheet-v3.png": {  # 1536x1024, white background
+        "cinder_imp": (10, 470, 340, 920),
+        "magma_colossus": (340, 250, 940, 920),
+        "caldera_tyrant": (950, 40, 1530, 960),
+    },
 }
 OUT_SIZE = 256
 
