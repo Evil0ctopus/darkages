@@ -272,13 +272,25 @@
    "name": "Starfall Spire",
    "biome": "spire",
    "desc": "A tower of black stone struck by fallen stars, rising from the cliffs beyond the keep. Its wardens guard the star-metal, and a fallen seraph guards the summit.",
-   "x": 74,
-   "y": 70,
-   "routes": { "keep": 110000, "quarry": 90000 },
+   "x": 76,
+   "y": 68,
+   "routes": { "keep": 110000, "quarry": 90000, "caldera": 100000 },
    "activities": ["mine_starstone", "mine_mithril"],
    "crafting": ["smelt_mithril"],
    "encounters": ["spire_wardens", "starfall_patrol", "void_seraph"],
    "requires": "ashen_end"
+  },
+  "caldera": {
+   "name": "Emberfall Caldera",
+   "biome": "caldera",
+   "desc": "A crater of black basalt and rivers of fire beyond the Spire. Cinder imps nest in the rock and the Caldera Tyrant rules the molten heart.",
+   "x": 91,
+   "y": 71,
+   "routes": { "spire": 100000 },
+   "activities": ["mine_emberstone", "mine_mithril"],
+   "crafting": ["smelt_mithril", "forge_ember_blade", "forge_ember_plate", "craft_ember_charm"],
+   "encounters": ["cinder_swarm", "magma_guard", "caldera_tyrant"],
+   "requires": "void_seraph"
   }
  }
 }

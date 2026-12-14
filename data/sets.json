@@ -18,5 +18,10 @@
     "name": "Starforged Raiment",
     "pieces": ["starforged_blade", "starforged_plate", "star_pendant"],
     "bonuses": { "2": { "atk": 6, "spd": 2 }, "3": { "def": 6, "hp": 40, "fx": { "crit": 15, "venom": 3 } } }
+  },
+  "emberbound": {
+    "name": "Emberbound Regalia",
+    "pieces": ["ember_blade", "ember_plate", "ember_charm"],
+    "bonuses": { "2": { "atk": 8, "hp": 20 }, "3": { "def": 8, "hp": 50, "fx": { "crit": 20, "thorns": 25 } } }
   }
 }

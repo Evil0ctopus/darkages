@@ -13,6 +13,11 @@
 | `concepts/world-map-v1.png` | AI-generated, original design | Shipped as `public/map.jpg` |
 | `public/icon-192.png`, `public/icon-512.png` | Derived from `public/sprites/knight_front.png` (AI-generated, original) | Cropped, padded and scaled for the web app manifest |
 | `public/items/*.png` | AI-generated, original designs | Per-item icons (materials, food, gear, tools) sliced from generated sheets (`concepts/items-sheet-v1..6.png` and earlier), background keyed out and scaled to 96px |
+| `concepts/caldera-background-v1.png`, `public/backgrounds/caldera.webp` | AI-generated, original design | Emberfall Caldera biome scene |
+| `sprites/enemies-sheet-v3.png`, `public/sprites/{cinder_imp,magma_colossus,caldera_tyrant}_enemy.png` | AI-generated, original designs | Caldera enemies, sliced by `tools/slice_enemies.py` |
+| `concepts/icons-sheet-v1.png`, `public/locations/*.png`, `public/items/{rift_key,ember_core}.png` | AI-generated, original designs | Location icons and new item icons, sliced by `tools/slice_icons.py` |
+| `concepts/items-sheet-v7.png`, `public/items/ember_*.png` | AI-generated, original designs | Ember gear icons |
+| `concepts/world-map-v2.png`, `public/map.jpg` | AI-generated edit of world-map-v1, original design | World map repainted with Starfall Spire and Emberfall Caldera |
 
 No third-party, ripped, traced or recolored sprites are used. Inspiration (StepCraft look, tactics-style jobs) is mechanical/stylistic only; all names and characters are original.
 

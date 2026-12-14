@@ -143,6 +143,14 @@
       "story": "A starstruck hermit: \"The seraph fell with the stars and cannot leave. Break its wardens, then end its sorrow, and the sky is yours.\"",
       "objectives": [{ "type": "defeat", "encounter": "spire_wardens", "count": 1 }, { "type": "defeat", "encounter": "void_seraph", "count": 1 }],
       "rewards": { "gold": 1000, "items": { "star_shard": 3 } }
+    },
+    "caldera_tyrant": {
+      "name": "Heart of the Caldera",
+      "at": "caldera",
+      "requires": ["void_seraph"],
+      "story": "A scorched cartographer: \"Beyond the Spire the ground itself burns. The Tyrant crowns himself in cinders and sends his imps to the lowlands. Break his guard, then break him.\"",
+      "objectives": [{ "type": "defeat", "encounter": "magma_guard", "count": 1 }, { "type": "defeat", "encounter": "caldera_tyrant", "count": 1 }],
+      "rewards": { "gold": 2000, "items": { "ember_core": 3 } }
     }
   }
 }

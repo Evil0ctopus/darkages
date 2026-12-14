@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import enemies from "../data/enemies.json";
-import { riftEncounter, createRiftBattle, enterRift, canEnterRift, afterRiftBattle, leaveRift, floorScale, isBossFloor, RIFT_KEY } from "../src/rift.js";
+import { riftEncounter, createRiftBattle, enterRift, canEnterRift, afterRiftBattle, leaveRift, floorScale, isBossFloor, modifierOf, MODIFIERS, RIFT_KEY } from "../src/rift.js";
 import { applyRewards, endTurn, MAX_ROUNDS, getUnit } from "../src/battle.js";
 import { checkAchievements } from "../src/achievements.js";
 import { migrate } from "../src/save.js";
@@ -21,6 +21,21 @@ describe("rifts", () => {
     expect(b.units.find((u) => u.side === "enemy").maxHp).toBe(Math.round(slimeHp * floorScale(4)));
     expect(isBossFloor(5)).toBe(true);
     expect(riftEncounter(5).enemies[0]).toBe("drake");
+  });
+
+  it("floors past 2 rotate modifiers, bosses rotate and modifiers change the battle", () => {
+    expect(modifierOf(2)).toBeNull();
+    expect(modifierOf(5)).toBeNull();
+    const seen = new Set(Array.from({ length: 40 }, (_, i) => modifierOf(i + 1)?.id).filter(Boolean));
+    expect(seen.size).toBe(MODIFIERS.length);
+    expect([5, 10, 15, 20].map((f) => riftEncounter(f).enemies[0])).toEqual(["drake", "void_seraph", "caldera_tyrant", "drake"]);
+    const armored = Array.from({ length: 40 }, (_, i) => i + 1).find((f) => modifierOf(f)?.id === "armored");
+    const b = createRiftBattle(base.party, armored);
+    const foe = b.units.find((u) => u.side === "enemy");
+    expect(foe.def).toBe(Math.round(enemies[foe.id].def * floorScale(armored) * 1.3));
+    const inferno = Array.from({ length: 40 }, (_, i) => i + 1).find((f) => modifierOf(f)?.id === "inferno");
+    expect(createRiftBattle(base.party, inferno).zones.length).toBeGreaterThan(0);
+    for (let f = 1; f <= 40; f++) expect(riftEncounter(f).enemies.length).toBeLessThanOrEqual(6);
   });
 
   it("costs a key to enter and ends on defeat", () => {

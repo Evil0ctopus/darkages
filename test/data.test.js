@@ -14,6 +14,13 @@ import { ITEM_ICONS } from "../src/items.js";
 const locs = Object.entries(world.locations);
 
 describe("game data integrity", () => {
+  it("every location has an icon and a background for its biome", () => {
+    for (const [id, loc] of locs) {
+      expect(existsSync(`public/locations/${id}.png`), `${id} icon`).toBe(true);
+      expect(existsSync(`public/backgrounds/${loc.biome}.webp`), `${id} background`).toBe(true);
+    }
+  });
+
   it("routes point at real locations and are two-way", () => {
     for (const [id, loc] of locs) {
       for (const [to, ms] of Object.entries(loc.routes)) {

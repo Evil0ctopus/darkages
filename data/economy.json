@@ -14,7 +14,8 @@
     "mithril_sword": 300, "mithril_knuckles": 300, "mithril_dagger": 280, "mithril_bow": 300, "mithril_staff": 300,
     "mithril_spear": 330, "mithril_mail": 380, "mithril_ring": 280,
     "dragonbone_blade": 650, "dragonbone_mail": 720, "dragon_fang": 600,
-    "starforged_blade": 1400, "starforged_plate": 1600, "star_pendant": 1300
+    "starforged_blade": 1400, "starforged_plate": 1600, "star_pendant": 1300,
+    "ember_core": 320, "ember_blade": 2200, "ember_plate": 2500, "ember_charm": 2000
   },
   "buy": { "herb": 5, "oak_log": 5, "copper_ore": 7, "minnow": 5, "healing_potion": 25 },
   "tools": {

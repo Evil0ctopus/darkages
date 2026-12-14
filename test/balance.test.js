@@ -6,7 +6,8 @@ import { aiTurn } from "../src/battleAi.js";
 const xpFor = (lv) => 50 * (lv - 1) ** 2;
 const WEAPON = { knight: "iron_sword", archer: "ironbark_bow", white_healer: "ironbark_staff", black_mage: "ironbark_staff" };
 const MITHRIL = { knight: "mithril_sword", archer: "mithril_bow", white_healer: "mithril_staff", black_mage: "mithril_staff" };
-const gear = { mithril: (id) => ({ armor: "mithril_mail", weapon: MITHRIL[id] }), none: () => ({}), copper: () => ({ armor: "copper_mail" }), iron: (id) => ({ armor: "iron_mail", weapon: WEAPON[id] }) };
+const EMBER = { knight: "ember_blade", archer: "mithril_bow", white_healer: "mithril_staff", black_mage: "mithril_staff" };
+const gear = { ember: (id) => ({ armor: "ember_plate", weapon: EMBER[id], accessory: "ember_charm" }), mithril: (id) => ({ armor: "mithril_mail", weapon: MITHRIL[id] }), none: () => ({}), copper: () => ({ armor: "copper_mail" }), iron: (id) => ({ armor: "iron_mail", weapon: WEAPON[id] }) };
 
 function wins(encounter, level, tier) {
   let b = createBattle(Object.keys(WEAPON).map((id) => ({ id, xp: xpFor(level), equip: gear[tier](id) })), encounter);
@@ -44,6 +45,16 @@ describe("progression gates", () => {
     expect(wins("void_seraph", 24, "iron")).toBe(false);
     expect(wins("void_seraph", 10, "mithril")).toBe(false);
     expect(wins("void_seraph", 18, "mithril")).toBe(true);
+  });
+
+  it("Emberfall Caldera is gated by gear: mithril struggles, ember gear beats the Tyrant", () => {
+    expect(wins("cinder_swarm", 14, "iron")).toBe(false);
+    expect(wins("cinder_swarm", 18, "mithril")).toBe(true);
+    expect(wins("magma_guard", 18, "mithril")).toBe(false);
+    expect(wins("magma_guard", 14, "ember")).toBe(true);
+    expect(wins("caldera_tyrant", 22, "mithril")).toBe(false);
+    expect(wins("caldera_tyrant", 10, "ember")).toBe(false);
+    expect(wins("caldera_tyrant", 22, "ember")).toBe(true);
   });
 
   it("optional fights stay in their tier: easy early, elite late", () => {

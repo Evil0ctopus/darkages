@@ -60,16 +60,18 @@ Done since the endgame phases:
 - Accessibility and mobile polish: tab roles, global reduced motion, responsive battle grid
 - Starfall Spire: post-game location (needs The Ashen Gauntlet), Star Wisp, Spire Warden, Void Seraph boss, "Fallen Starlight" quest, starstone mining, new biome art/music/ambience
 - Icons for all 72 items, ingredients and tools (shown in gather, craft, shop and bag views)
+- Emberfall Caldera: new post-Spire region (needs "Fallen Starlight"), Cinder Imp, Magma Colossus, Caldera Tyrant boss, emberstone mining, ember gear and set, "Heart of the Caldera" quest, new biome art/music/ambience
+- Rifts: rotating floor modifiers (Inferno, Mire, Sanctuary, Armored, Swift, Bountiful) and rotating bosses (Ember Drake, Void Seraph, Caldera Tyrant)
+- Art: world map repainted with the Spire and Caldera, icons for every location, rift key and ember items, bigger bag icons
 
 Deploy note: pushes made from the Copilot session stop at "action_required", so run the workflow by hand: `gh workflow run deploy.yml --ref main` (or approve the runs in the Actions tab).
 
 Still to do / ideas:
 - Hand playtest in a real browser: jobs, ascension, offline cap, Starfall Spire difficulty, map node position (74,70) on the existing map art
-- Repaint the world map to show Starfall Spire (the node sits on existing art)
-- Icons for map locations, achievements, perks and rift keys; larger icon size in the bag
+- Icons for achievements and perks
 - Cloud save is untested against live GitHub; add a conflict check if two devices upload
 - Closed-tab alerts need a push server to be reliable
-- More content: another region past the Spire, more bosses, more rift variety
+- More content: further regions past the Caldera, more rift modifiers and bosses
 - Balance pass on ascension perks and paragon levels after real play
 
 ## Effort estimate

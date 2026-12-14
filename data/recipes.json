@@ -492,6 +492,33 @@
       "xp": 90,
       "inputs": { "pearl": 1, "silver_bar": 1, "herb": 3 },
       "outputs": { "tide_pendant": 1 }
+    },
+    "forge_ember_blade": {
+      "name": "Forge ember blade",
+      "skill": "smithing",
+      "levelReq": 17,
+      "durationMs": 130000,
+      "xp": 1100,
+      "inputs": { "mithril_bar": 6, "ember_core": 3, "star_shard": 2 },
+      "outputs": { "ember_blade": 1 }
+    },
+    "forge_ember_plate": {
+      "name": "Forge ember plate",
+      "skill": "smithing",
+      "levelReq": 17,
+      "durationMs": 140000,
+      "xp": 1200,
+      "inputs": { "mithril_bar": 7, "ember_core": 4, "star_shard": 3 },
+      "outputs": { "ember_plate": 1 }
+    },
+    "craft_ember_charm": {
+      "name": "Craft ember charm",
+      "skill": "alchemy",
+      "levelReq": 15,
+      "durationMs": 100000,
+      "xp": 800,
+      "inputs": { "ember_core": 2, "pearl": 1, "mithril_bar": 1 },
+      "outputs": { "ember_charm": 1 }
     }
   }
 }

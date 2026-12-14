@@ -20,6 +20,7 @@ export const THEMES = {
   falls: { bpm: 78, root: 52, scale: "mixolydian", prog: [0, 4, 5, 3], pad: "triangle", bass: "sine", lead: "triangle", density: 0.5, bassPattern: "half" },
   quarry: { bpm: 88, root: 50, scale: "minor", prog: [0, 6, 5, 6], pad: "triangle", bass: "triangle", lead: "square", density: 0.3, bassPattern: "half", leadGain: 0.6 },
   spire: { bpm: 70, root: 53, scale: "lydian", prog: [0, 2, 5, 4], pad: "sine", bass: "sine", lead: "triangle", density: 0.4, bassPattern: "half", leadGain: 0.55 },
+  caldera: { bpm: 84, root: 45, scale: "phrygian", prog: [0, 1, 5, 4], pad: "sawtooth", bass: "sine", lead: "triangle", density: 0.4, bassPattern: "half", padGain: 0.25, leadGain: 0.5 },
   battle: { bpm: 132, root: 50, scale: "minor", prog: [0, 0, 5, 6], pad: "sawtooth", bass: "square", lead: "square", density: 0.6, bassPattern: "eighth", drums: "battle", padGain: 0.3, leadGain: 0.7 },
   boss: { bpm: 148, root: 45, scale: "harmonic", prog: [0, 1, 5, 4], pad: "sawtooth", bass: "sawtooth", lead: "sawtooth", density: 0.7, bassPattern: "drive", drums: "boss", padGain: 0.3, leadGain: 0.6 },
 };

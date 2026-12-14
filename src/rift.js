@@ -11,14 +11,28 @@ export const BOSS_EVERY = 5;
 export const KEY_REFUND_EVERY = 10;
 
 // Weakest to strongest; deeper floors unlock more of the list.
-const ORDER = ["slime", "wolf", "bandit", "bandit_archer", "bat", "crab", "skeleton", "wraith", "harpy", "golem", "fallen_knight", "dire_bear", "crystal_golem", "drake"];
+const ORDER = ["slime", "wolf", "bandit", "bandit_archer", "bat", "crab", "skeleton", "wraith", "harpy", "golem", "fallen_knight", "dire_bear", "crystal_golem", "drake", "cinder_imp", "magma_colossus"];
+// Boss floors rotate through the story bosses.
+const BOSSES = ["drake", "void_seraph", "caldera_tyrant"];
 const BIOMES = ["ruins", "crypt", "marsh", "forest", "keep"];
 const WALLS = [[[3, 1], [4, 4]], [[3, 2], [3, 3], [4, 1]], [[4, 0], [4, 5], [3, 3]], [[3, 1], [3, 4], [4, 2], [4, 3]]];
+
+// Rotating floor modifiers (never on boss floors or the first two floors); each changes the battlefield, the foes or the rewards.
+export const MODIFIERS = [
+  { id: "inferno", name: "Inferno", desc: "flame tiles scorch the field", zones: [[2, 1, "flame"], [5, 4, "flame"], [2, 4, "flame"], [5, 1, "flame"]] },
+  { id: "mire", name: "Mire", desc: "poisonous bog tiles", zones: [[2, 2, "mire"], [5, 3, "mire"], [2, 3, "mire"], [5, 2, "mire"]] },
+  { id: "sanctuary", name: "Sanctuary", desc: "healing springs mend everyone", zones: [[2, 2, "spring"], [5, 3, "spring"]] },
+  { id: "armored", name: "Armored", desc: "foes have +30% DEF", foe: { defMult: 1.3 } },
+  { id: "swift", name: "Swift", desc: "foes are faster (+3 SPD, +1 MOVE)", foe: { spd: 3, move: 1 } },
+  { id: "bountiful", name: "Bountiful", desc: "an extra foe, but +50% XP and gold", extra: 1, reward: 1.5 },
+];
 
 export const isBossFloor = (floor) => floor % BOSS_EVERY === 0;
 export const floorScale = (floor) => FLOOR_GROWTH ** floor;
 // Boss floors get a longer clock; the party loses when the rounds run out.
 export const roundLimit = (floor) => (isBossFloor(floor) ? 18 : 12);
+
+export const modifierOf = (floor) => (floor < 3 || isBossFloor(floor) ? null : MODIFIERS[(floor * 5 + Math.floor(floor / 3)) % MODIFIERS.length]);
 
 export function riftDrops(floor) {
   const drops = { mithril_ore: 1 + Math.floor(floor / 4) };
@@ -32,13 +46,15 @@ export function riftDrops(floor) {
 export function riftEncounter(floor) {
   const unlocked = ORDER.slice(0, Math.min(ORDER.length, 4 + Math.floor(floor / 2)));
   const boss = isBossFloor(floor);
-  const count = Math.min(6, 3 + Math.floor(floor / 4));
+  const mod = modifierOf(floor);
+  const count = Math.min(6, 3 + Math.floor(floor / 4) + (mod?.extra ?? 0));
   const foes = Array.from({ length: count }, (_, i) => unlocked[(floor * 7 + i * 5) % unlocked.length]);
-  if (boss) foes[0] = "drake";
-  const xp = Math.round(70 * 1.12 ** floor);
+  if (boss) foes[0] = BOSSES[(floor / BOSS_EVERY - 1) % BOSSES.length];
+  const xp = Math.round(70 * 1.12 ** floor * (mod?.reward ?? 1));
   return {
     name: `Rift Floor ${floor}`, enemies: foes, walls: WALLS[floor % WALLS.length], xp, gold: Math.round(xp / 3),
     drops: riftDrops(floor), biome: BIOMES[floor % BIOMES.length], boss, scale: floorScale(floor), rounds: roundLimit(floor),
+    ...(mod && { modifier: mod.id, zones: mod.zones, foe: mod.foe }),
   };
 }
 
