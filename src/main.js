@@ -31,6 +31,7 @@ import { renderParty } from "./ui/party.js";
 import { renderBag } from "./ui/bag.js";
 import { renderQuests } from "./ui/quests.js";
 import { showHeroSelect } from "./ui/heroSelect.js";
+import { nextStep } from "./guide.js";
 
 const loaded = loadState(world.start);
 const startedAt = Date.now();
@@ -86,6 +87,15 @@ function renderStatus() {
     <div class="bar"><div style="width:${p.fraction * 100}%"></div></div>`;
 }
 
+const HINTS_KEY = "darkages-hints-off";
+function renderGuide() {
+  const el = $("guide");
+  const step = localStorage.getItem(HINTS_KEY) || battleUi.isActive() ? null : nextStep(state);
+  el.hidden = !step;
+  if (!step) return setHtml(el, "");
+  setHtml(el, `<span class="hint-tag">Next</span> ${esc(step.text)} ${step.tab ? `<button data-act="tab" data-tab="${step.tab}">Go ▸</button>` : ""}<button class="hint-off" data-act="hints-off" title="Hide hints (re-enable in Settings)">✕</button>`);
+}
+
 function renderEvent() {
   const el = $("event-modal");
   const ev = state.event;
@@ -120,6 +130,7 @@ function render() {
   }).join(""));
   for (const [id, el] of Object.entries(panels)) el.hidden = id !== ui.tab;
   renderStatus();
+  renderGuide();
   renderEvent();
   if (inBattle) return;
   switch (ui.tab) {
@@ -142,6 +153,7 @@ const memberId = () => ui.member;
 
 const actions = {
   tab: (d) => { ui.tab = d.tab; },
+  "hints-off": () => { localStorage.setItem(HINTS_KEY, "1"); $("hints").checked = false; },
   sub: (d) => { ui.sub = d.sub; },
   select: (d) => { ui.sel = d.id; },
   travel: (d) => travel(d.id),
@@ -321,6 +333,12 @@ if (linked) {
   history.replaceState(null, "", location.pathname + location.search);
   if (confirm("This link contains a saved game. Replace your current progress with it?")) loadCode(linked);
 }
+$("hints").checked = !localStorage.getItem(HINTS_KEY);
+$("hints").onchange = (e) => {
+  if (e.target.checked) localStorage.removeItem(HINTS_KEY);
+  else localStorage.setItem(HINTS_KEY, "1");
+  render();
+};
 $("cloud-token").value = getToken();
 $("cloud-token").onchange = (e) => setToken(e.target.value);
 $("cloud-up").onclick = async () => {

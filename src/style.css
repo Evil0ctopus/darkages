@@ -210,6 +210,9 @@ section[hidden], #battle[hidden] { display: none; }
 div.panel { margin-top: 14px; }
 body.in-battle #tabs, body.in-battle .panel { display: none !important; }
 #status { margin-top: 12px; }
+#guide { margin-top: 8px; padding: 8px 12px; border: 2px solid #d4a72c; border-radius: 6px; background: #2a2410; color: #ffe9a8; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#guide .hint-tag { background: #d4a72c; color: #000; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+#guide .hint-off { margin-left: auto; }
 h3 { margin: 10px 0 6px; font-size: 16px; color: var(--gold); }
 h3 small, .group h3 small { color: var(--cream); opacity: 0.7; font-weight: normal; }
 small { opacity: 0.8; font-size: 13px; }
