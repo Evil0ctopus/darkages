@@ -38,8 +38,9 @@ export function renderMap() {
   return svg + Object.entries(world.locations).map(([id, loc]) => {
     const dur = here.routes[id];
     const label = dur && !state.travel && routeOpen(state, id) ? ` (${formatDuration(dur)})` : "";
-    const cls = ["node", id === state.location && "current", id === ui.sel && "selected", dur && !routeOpen(state, id) && "locked"].filter(Boolean).join(" ");
-    return `<button class="${cls}" style="left:${loc.x}%;top:${loc.y}%" data-act="select" data-id="${id}">${locIcon(id)}${esc(loc.name)}${label}${dur && !routeOpen(state, id) ? " 🔒" : ""}</button>`;
+    const side = loc.x < 25 ? "edge-l" : loc.x > 75 ? "edge-r" : "";
+    const cls = ["node", side, id === state.location && "current", id === ui.sel && "selected", dur && !routeOpen(state, id) && "locked"].filter(Boolean).join(" ");
+    return `<button class="${cls}" style="left:${loc.x}%;top:${loc.y}%" data-act="select" data-id="${id}" aria-label="${esc(loc.name)}" title="${esc(loc.name)}">${locIcon(id)}<span class="nlabel">${esc(loc.name)}${label}${dur && !routeOpen(state, id) ? " 🔒" : ""}</span></button>`;
   }).join("");
 }
 

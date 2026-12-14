@@ -318,7 +318,24 @@ main { max-width: 1240px; }
 #map .road { stroke: #f4ead0; stroke-opacity: 0.35; stroke-width: 0.5; stroke-dasharray: 1.5 1.2; vector-effect: non-scaling-stroke; stroke-width: 2px; }
 #map .road.on { stroke: #ffd96a; stroke-opacity: 0.9; }
 .node { z-index: 1; white-space: nowrap; }
-@media (max-width: 700px) { .node { font-size: 11px; padding: 4px 6px; } #map { min-height: 300px; } }
+/* Phones: the whole map fits the screen; nodes shrink to icon buttons and only the selected one shows its name. */
+@media (max-width: 700px) {
+  #map-scroll #map-wrap { min-width: 0; }
+  #map { min-height: 0; }
+  .node { width: 36px; height: 36px; min-height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .node .loc-icon { width: 22px; height: 22px; margin: 0; }
+  .node .nlabel { display: none; }
+  .node.selected { z-index: 4; }
+  .node.selected .nlabel { display: block; position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 3px 8px; font-size: 12px; background: #1c2358; border: 2px solid var(--cream); border-radius: 6px; box-shadow: 0 3px 0 var(--ink); }
+  .node.edge-l.selected .nlabel { left: 0; transform: none; }
+  .node.edge-r.selected .nlabel { left: auto; right: 0; transform: none; }
+  .row { flex-wrap: wrap; }
+  .row .info { flex: 1 1 220px; }
+  header { padding-bottom: 6px; }
+  header h1 { font-size: 26px; margin: 0; }
+  header label { display: flex; align-items: center; gap: 6px; }
+  header input[type="range"] { width: 90px; }
+}
 
 /* Random events */
 #event-modal { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: #050615cc; }
@@ -366,6 +383,6 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .ascend-box { margin: 12px 0; padding: 10px; border: 2px dashed var(--gold); }
 
 /* Shrink the battle grid to fit narrow screens (8 columns) */
-@media (max-width: 600px) { #battle { --cell: calc((100vw - 28px) / 8); } }
+@media (max-width: 600px) { #battle { --cell: calc((100vw - 54px) / 8); } }
 /* Honour reduced motion everywhere, not just in battle */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
