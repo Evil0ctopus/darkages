@@ -285,6 +285,7 @@ td.plus { color: #9fe8a5; }
 
 .bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
 .item-icon { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
+.chip .item-icon { width: 16px; height: 16px; margin-right: 3px; }
 .bag-item { display: grid; grid-template-columns: 1fr auto; background: #0f1546aa; border: 2px solid #3a4aa8; border-radius: 6px; padding: 4px 8px; }
 .rar-common { color: #c9cde6; }
 .rar-magic { color: #6fa8ff; }
