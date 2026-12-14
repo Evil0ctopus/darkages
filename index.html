@@ -70,11 +70,18 @@
           <h3>Save data</h3>
           <p class="note">Saves live in this browser. Export a copy before clearing site data or switching devices.</p>
           <button id="export" title="Copy a share code of your save to the clipboard">Export</button>
+          <button id="link" title="Copy a link that loads your save on any device">Link</button>
           <button id="download" title="Save your share code as a file">Download</button>
           <button id="import" title="Load a save from a share code">Import</button>
           <button id="import-file" title="Load a save from a downloaded file">Import file</button>
           <input id="import-input" type="file" accept=".txt,text/plain" hidden />
           <button id="reset" class="danger">Reset</button>
+        </div>
+        <div class="group">
+          <h3>Email my save</h3>
+          <p class="note">Enter your address and your email app opens with a link to your save. Open it on any device to continue.</p>
+          <input id="email" type="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address" />
+          <button id="email-send">Email me</button>
         </div>
         <div class="group">
           <h3>Cloud save</h3>
