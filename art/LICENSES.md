@@ -20,6 +20,10 @@
 | `concepts/items-sheet-v7.png`, `public/items/ember_*.png` | AI-generated, original designs | Ember gear icons |
 | `concepts/world-map-v2.png`, `public/map.jpg` | AI-generated edit of world-map-v1, original design | World map repainted with Starfall Spire and Emberfall Caldera |
 | `public/items/{emberfin,rift_feast,fire_ward,bog_ward,aegis_draught}.png` | Hand-drawn programmatically (Pillow), original designs | Placeholder rift supply icons |
+| `concepts/background-frostveil-v1.png`, `public/backgrounds/glacier.webp` | AI-generated, original design | Frostveil Reach background |
+| `sprites/enemies-sheet-v4.png`, `public/sprites/{frost_sprite,glacier_golem,glacial_wyrm}_enemy.png` | AI-generated, original designs | Frostveil enemies |
+| `concepts/icons-sheet-v2.png`, `public/locations/frostveil.png` | AI-generated, original design | Frostveil Reach location icon |
+| `concepts/world-map-v3.png`, `public/map.jpg` | AI-generated edit of world-map-v2, original design | World map repainted with Frostveil Reach |
 
 No third-party, ripped, traced or recolored sprites are used. Inspiration (StepCraft look, tactics-style jobs) is mechanical/stylistic only; all names and characters are original.
 

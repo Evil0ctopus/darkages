@@ -27,6 +27,7 @@ SHEETS = {
         ("achievements/starfallen", "achievements/emberlord", "perks/vigor", "perks/might", "perks/fortune"),
         ("perks/gatherer", "perks/lucky", "perks/headstart", None, None),
     ],
+    "icons-sheet-v2.png": [("locations/frostveil",)],  # 1x1, 1024x1024
     "items-sheet-v7.png": [("items/ember_blade", "items/ember_plate", "items/ember_charm")],  # 3x1, 1536x1024
 }
 

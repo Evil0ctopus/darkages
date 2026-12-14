@@ -27,6 +27,11 @@ SHEETS = {
         "magma_colossus": (340, 250, 940, 920),
         "caldera_tyrant": (950, 40, 1530, 960),
     },
+    "enemies-sheet-v4.png": {  # 1536x1024, white background
+        "frost_sprite": (0, 430, 330, 900),
+        "glacier_golem": (330, 240, 920, 940),
+        "glacial_wyrm": (920, 10, 1536, 1000),
+    },
 }
 OUT_SIZE = 256
 
