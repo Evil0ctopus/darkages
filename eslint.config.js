@@ -2,14 +2,14 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["dist/", "node_modules/", "public/sw.js"] },
+  { ignores: ["dist/", "node_modules/", "public/sw.js", "test-results/", "playwright-report/"] },
   js.configs.recommended,
   {
     files: ["src/**/*.js"],
     languageOptions: { globals: { ...globals.browser } },
   },
   {
-    files: ["test/**/*.js", "vite.config.js", "tools/**/*.js"],
+    files: ["test/**/*.js", "e2e/**/*.js", "vite.config.js", "playwright.config.js", "tools/**/*.js"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
