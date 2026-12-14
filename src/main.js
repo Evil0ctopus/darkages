@@ -288,12 +288,38 @@ $("download").onclick = async () => {
   link.click();
   URL.revokeObjectURL(link.href);
 };
+$("link").onclick = async () => {
+  const url = `${location.origin}${location.pathname}#save=${encodeURIComponent(await shareCode(state))}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("Save link copied. Email it to yourself and open it on any device.");
+  } catch {
+    prompt("Copy your save link:", url);
+  }
+};
+const EMAIL_KEY = "darkages-email";
+$("email").value = localStorage.getItem(EMAIL_KEY) ?? "";
+$("email-send").onclick = async () => {
+  const to = $("email").value.trim();
+  if (!$("email").checkValidity() || !to) return toast("Enter a valid email address.");
+  localStorage.setItem(EMAIL_KEY, to);
+  const url = `${location.origin}${location.pathname}#save=${encodeURIComponent(await shareCode(state))}`;
+  const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("My Darkages save")}&body=${encodeURIComponent(`Open this link to continue your game:\n\n${url}`)}`;
+  // Mail apps reject very long links; fall back to the clipboard.
+  if (mailto.length > 7000) return $("link").click();
+  location.href = mailto;
+};
 async function loadCode(text) {
   const imported = await importCode(text, (s) => !!world.locations[s.location]);
   if (!imported) return toast("That save could not be read.");
   state = { ...imported, lastTick: Date.now() };
   saveState(state);
   location.reload();
+}
+const linked = new URLSearchParams(location.hash.slice(1)).get("save");
+if (linked) {
+  history.replaceState(null, "", location.pathname + location.search);
+  if (confirm("This link contains a saved game. Replace your current progress with it?")) loadCode(linked);
 }
 $("cloud-token").value = getToken();
 $("cloud-token").onchange = (e) => setToken(e.target.value);
