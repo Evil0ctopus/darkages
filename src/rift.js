@@ -29,10 +29,24 @@ export const MODIFIERS = [
   { id: "bountiful", name: "Bountiful", desc: "an extra foe, but +50% XP and gold", extra: 1, reward: 1.5 },
 ];
 
+// Supplies are crafted consumables spent inside a run and last until the rift closes. `party` multiplies party HP/ATK; `counters` cancel those modifiers.
+export const SUPPLIES = {
+  rift_feast: { name: "Rift feast", desc: "+15% party HP and +10% ATK", party: { hp: 0.15, atk: 0.1 } },
+  fire_ward: { name: "Fire ward", desc: "negates Inferno", counters: ["inferno"] },
+  bog_ward: { name: "Bog ward", desc: "negates Mire", counters: ["mire"] },
+  aegis_draught: { name: "Aegis draught", desc: "negates Frenzied and Swift", counters: ["frenzied", "swift"] },
+};
+
 export const isBossFloor = (floor) => floor % BOSS_EVERY === 0;
 export const floorScale = (floor) => FLOOR_GROWTH ** floor;
+// Bosses already hit and tank far harder than other foes, so boss floors scale ATK slowly, DEF slower still
+// (DEF is a ratio, so compounding it made bosses unhittable) and carry less HP. Tuned with `npm run sim`.
+export const BOSS_EXP = 0.6;
+export const DEF_EXP = 0.1;
+export const BOSS_HP_MULT = 0.25;
+export const bossScale = (floor) => floorScale(floor) ** BOSS_EXP;
 // Boss floors get a longer clock; the party loses when the rounds run out.
-export const roundLimit = (floor) => (isBossFloor(floor) ? 18 : 12);
+export const roundLimit = (floor) => (isBossFloor(floor) ? 30 : 12);
 
 // The weekly seed shifts which modifier lands on which floor, so every week's rift plays differently.
 export const weekSeed = (now = Date.now()) => Math.floor((now / 86400000 + 3) / 7);
@@ -47,30 +61,39 @@ export function riftDrops(floor) {
 }
 
 // Deterministic per floor so a saved rift battle and a rebuilt one always agree.
-export function riftEncounter(floor, seed = 0) {
+export function riftEncounter(floor, seed = 0, supplies = []) {
   const unlocked = ORDER.slice(0, Math.min(ORDER.length, 4 + Math.floor(floor / 2)));
   const boss = isBossFloor(floor);
-  const mod = modifierOf(floor, seed);
+  const found = modifierOf(floor, seed);
+  const warded = found && supplies.some((id) => SUPPLIES[id]?.counters?.includes(found.id));
+  const mod = warded ? null : found;
   const count = Math.min(6, 3 + Math.floor(floor / 4) + (mod?.extra ?? 0));
   const foes = Array.from({ length: count }, (_, i) => unlocked[(floor * 7 + i * 5) % unlocked.length]);
   if (boss) foes[0] = BOSSES[(floor / BOSS_EVERY - 1) % BOSSES.length];
   const xp = Math.round(70 * 1.12 ** floor * (mod?.reward ?? 1));
   return {
     name: `Rift Floor ${floor}`, enemies: foes, walls: WALLS[floor % WALLS.length], xp, gold: Math.round(xp / 3),
-    drops: riftDrops(floor), biome: BIOMES[floor % BIOMES.length], boss, scale: floorScale(floor), rounds: roundLimit(floor),
+    drops: riftDrops(floor), biome: BIOMES[floor % BIOMES.length], boss, scale: boss ? bossScale(floor) : floorScale(floor), ...(boss && { defScale: floorScale(floor) ** DEF_EXP, foe: { hpMult: BOSS_HP_MULT } }), rounds: roundLimit(floor),
+    ...(warded && { warded: found.id }),
     ...(mod && { modifier: mod.id, zones: mod.zones, foe: mod.foe }),
   };
 }
 
-export function createRiftBattle(party, floor, seed = 0) {
-  const enc = riftEncounter(floor, seed);
-  const b = createBattle(party, "rift", { classes, enemies, encounters: { ...encounters, rift: enc } });
-  return { ...b, rift: floor, enc, maxRounds: enc.rounds, log: [`${enc.name} (enemies x${enc.scale.toFixed(1)})`] };
+const partyBoost = (supplies, stat) => supplies.reduce((n, id) => n + (SUPPLIES[id]?.party?.[stat] ?? 0), 0);
+
+export function createRiftBattle(party, floor, seed = 0, supplies = []) {
+  const enc = riftEncounter(floor, seed, supplies);
+  const made = createBattle(party, "rift", { classes, enemies, encounters: { ...encounters, rift: enc } });
+  const [hp, atk] = [1 + partyBoost(supplies, "hp"), 1 + partyBoost(supplies, "atk")];
+  const units = made.units.map((u) => (u.side === "party" ? { ...u, hp: Math.round(u.hp * hp), maxHp: Math.round(u.maxHp * hp), atk: Math.round(u.atk * atk) } : u));
+  const log = [`${enc.name} (enemies x${enc.scale.toFixed(1)})`, ...(enc.warded ? [`Your ward negates ${MODIFIERS.find((m) => m.id === enc.warded).name}.`] : [])];
+  return { ...made, units, rift: floor, enc, maxRounds: enc.rounds, log };
 }
 
 export const keysOf = (state) => state.inventory?.[RIFT_KEY] ?? 0;
 export const riftFloor = (state) => state.rift?.floor ?? 0;
 export const riftSeed = (state) => state.rift?.seed ?? 0;
+export const riftSupplies = (state) => state.rift?.supplies ?? [];
 export const riftBest = (state) => state.riftBest ?? 0;
 
 const idle = (state) => !state.travel && !state.battle && (state.party ?? []).length > 0;
@@ -83,6 +106,13 @@ export function canEnterRift(state) {
 export function enterRift(state, seed = weekSeed()) {
   if (!canEnterRift(state)) return state;
   return { ...state, inventory: { ...state.inventory, [RIFT_KEY]: keysOf(state) - 1 }, rift: { floor: 1, seed } };
+}
+
+export const canUseSupply = (state, id) => idle(state) && !!state.rift && !!SUPPLIES[id] && (state.inventory?.[id] ?? 0) > 0 && !riftSupplies(state).includes(id);
+
+export function useSupply(state, id) {
+  if (!canUseSupply(state, id)) return state;
+  return { ...state, inventory: { ...state.inventory, [id]: state.inventory[id] - 1 }, rift: { ...state.rift, supplies: [...riftSupplies(state), id] } };
 }
 
 export const canDescend = (state) => idle(state) && !!state.rift;

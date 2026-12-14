@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import enemies from "../data/enemies.json";
-import { riftEncounter, createRiftBattle, enterRift, canEnterRift, afterRiftBattle, leaveRift, floorScale, isBossFloor, modifierOf, weekSeed, MODIFIERS, RIFT_KEY } from "../src/rift.js";
+import { riftEncounter, createRiftBattle, enterRift, canEnterRift, afterRiftBattle, leaveRift, floorScale, isBossFloor, modifierOf, weekSeed, useSupply, canUseSupply, MODIFIERS, RIFT_KEY } from "../src/rift.js";
 import { applyRewards, endTurn, MAX_ROUNDS, getUnit } from "../src/battle.js";
 import { checkAchievements } from "../src/achievements.js";
 import { migrate } from "../src/save.js";
@@ -86,6 +86,23 @@ describe("rifts", () => {
     b = { ...b, round: b.maxRounds, turn: b.order.length - 1 };
     expect(endTurn(b).result).toBe("lose");
     expect(getUnit(b, "p:knight")).toBeDefined();
+  });
+
+  it("supplies buff the party, ward off modifiers and are spent once per run", () => {
+    const inferno = Array.from({ length: 40 }, (_, i) => i + 1).find((f) => modifierOf(f)?.id === "inferno");
+    const run = { ...enterRift(base, 0), inventory: { fire_ward: 1, rift_feast: 1 } };
+    expect(canUseSupply({ ...run, inventory: {} }, "fire_ward")).toBe(false);
+    const ready = useSupply(useSupply(run, "fire_ward"), "rift_feast");
+    expect(ready.rift.supplies).toEqual(["fire_ward", "rift_feast"]);
+    expect(ready.inventory.fire_ward).toBe(0);
+    expect(canUseSupply(ready, "fire_ward")).toBe(false);
+    const plain = createRiftBattle(base.party, inferno);
+    const warded = createRiftBattle(base.party, inferno, 0, ready.rift.supplies);
+    expect(plain.zones.length).toBeGreaterThan(0);
+    expect(warded.zones).toEqual([]);
+    const [a, b] = [plain, warded].map((x) => getUnit(x, "p:knight"));
+    expect(b.maxHp).toBe(Math.round(a.maxHp * 1.15));
+    expect(b.atk).toBe(Math.round(a.atk * 1.1));
   });
 
   it("unlocks rift achievements and migrates old saves", () => {
