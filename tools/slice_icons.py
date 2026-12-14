@@ -1,7 +1,7 @@
-"""Slice art/concepts/icons-sheet-v*.png and items-sheet-v7.png (white background grids) into location and item icons.
+"""Slice art/concepts/icons-sheet-v*.png, achievements-sheet-v*.png and items-sheet-v7.png (white background grids) into location, item, achievement and perk icons.
 
 Usage: python3 tools/slice_icons.py   (requires Pillow)
-Locations go to public/locations/{id}.png, items to public/items/{id}.png (96px, like the other item icons).
+Locations go to public/locations/{id}.png, items to public/items/{id}.png, achievements and perks to public/achievements and public/perks (96px).
 """
 from pathlib import Path
 from PIL import Image
@@ -14,6 +14,18 @@ SHEETS = {
         ("locations/marsh", "locations/crypt", "locations/gull", "locations/skerry"),
         ("locations/falls", "locations/pine", "locations/quarry", "locations/spire"),
         ("locations/caldera", "items/rift_key", "items/ember_core", None),
+    ],
+    "achievements-sheet-v1.png": [  # 4x4, 1536x1024
+        ("achievements/first_blood", "achievements/veteran", "achievements/company", "achievements/tradesman"),
+        ("achievements/master", "achievements/pursed", "achievements/storyteller", "achievements/drake_slayer"),
+        ("achievements/reborn", "achievements/fighting_fit", "achievements/legend", "achievements/hoarder"),
+        ("achievements/chronicler", "achievements/completionist", "achievements/gauntlet_breaker", "achievements/thrice_born"),
+    ],
+    "achievements-sheet-v2.png": [  # 5x4: rift and paragon badges, perks and late-game achievements
+        ("achievements/rift_walker", "achievements/rift_delver", "achievements/rift_master", "achievements/rift_sovereign", "achievements/paragon_1"),
+        ("achievements/paragon_10", None, "achievements/paragon_25", "achievements/perks_5", "achievements/perks_15"),
+        ("achievements/starfallen", "achievements/emberlord", "perks/vigor", "perks/might", "perks/fortune"),
+        ("perks/gatherer", "perks/lucky", "perks/headstart", None, None),
     ],
     "items-sheet-v7.png": [("items/ember_blade", "items/ember_plate", "items/ember_charm")],  # 3x1, 1536x1024
 }

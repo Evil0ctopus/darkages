@@ -377,7 +377,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 
 /* Achievements, bosses and ascension */
 .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-.ach { padding: 8px; border: 2px solid #0d0e15; background: #272a3d; opacity: 0.75; }
+.ach { padding: 8px; border: 2px solid #0d0e15; background: #272a3d; opacity: 0.75; display: flex; gap: 8px; align-items: center; }
+.badge-icon { width: 40px; height: 40px; flex: none; image-rendering: pixelated; }
+.ach:not(.done) .badge-icon { filter: grayscale(1) brightness(1.1) contrast(0.9); }
 .ach.done { opacity: 1; border-color: var(--gold); }
 .badge.boss { background: #a3262a; color: #fff; }
 .ascend-box { margin: 12px 0; padding: 10px; border: 2px dashed var(--gold); }
