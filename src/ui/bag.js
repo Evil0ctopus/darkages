@@ -21,7 +21,7 @@ export function renderBag() {
   const rolled = (state.gear ?? []).length
     ? `<div class="group"><h3>Crafted gear</h3><div class="bag-grid">${state.gear.map((g) => `<div class="bag-item"><b>${gearLabel(g)}</b><span>${esc(rarityLabel(g))}</span><small>${esc(gearText(g))}</small></div>`).join("")}</div></div>`
     : "";
-  const tools = (state.tools ?? []).map((id) => `<span class="chip ok">${esc(eco.tools[id].name)}</span>`).join("");
+  const tools = (state.tools ?? []).map((id) => `<span class="chip ok">${itemIcon(id)}${esc(eco.tools[id].name)}</span>`).join("");
   const skills = Object.entries(skillData.skills).map(([id, name]) => {
     const xp = state.skills?.[id] ?? 0;
     const lv = skillLevel(xp);

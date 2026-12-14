@@ -12,7 +12,7 @@
 | `concepts/spire-background-v1.png` → `public/backgrounds/spire.webp` | AI-generated, original design | Starfall Spire page background, resized and converted to WebP |
 | `concepts/world-map-v1.png` | AI-generated, original design | Shipped as `public/map.jpg` |
 | `public/icon-192.png`, `public/icon-512.png` | Derived from `public/sprites/knight_front.png` (AI-generated, original) | Cropped, padded and scaled for the web app manifest |
-| `public/items/*.png` | AI-generated, original designs | Per-item icons sliced from generated sheets, background keyed out and scaled to 96px |
+| `public/items/*.png` | AI-generated, original designs | Per-item icons (materials, food, gear, tools) sliced from generated sheets (`concepts/items-sheet-v1..6.png` and earlier), background keyed out and scaled to 96px |
 
 No third-party, ripped, traced or recolored sprites are used. Inspiration (StepCraft look, tactics-style jobs) is mechanical/stylistic only; all names and characters are original.
 

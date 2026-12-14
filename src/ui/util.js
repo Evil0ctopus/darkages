@@ -26,8 +26,8 @@ export function setHtml(el, html) {
   el.innerHTML = html;
 }
 
-export const chip = (have, need, label) => `<span class="chip ${have >= need ? "ok" : "no"}">${have}/${need} ${esc(label)}</span>`;
-export const costChips = (o) => Object.entries(o).map(([k, n]) => chip(owned(k), n, itemName(k))).join("");
+export const chip = (have, need, label, icon = "") => `<span class="chip ${have >= need ? "ok" : "no"}">${icon}${have}/${need} ${esc(label)}</span>`;
+export const costChips = (o) => Object.entries(o).map(([k, n]) => chip(owned(k), n, itemName(k), itemIcon(k))).join("");
 export const plain = (o) => Object.entries(o).map(([k, n]) => `${n} ${itemName(k)}`).join(", ");
 export const levelOf = (skill) => skillLevel(ctx.state.skills?.[skill] ?? 0);
 export const reqChip = (skill, lvl) => `<span class="chip ${levelOf(skill) >= lvl ? "ok" : "no"}">${esc(skillData.skills[skill])} Lv ${lvl}</span>`;

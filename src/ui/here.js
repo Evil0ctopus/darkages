@@ -41,7 +41,7 @@ export function renderGather() {
       const a = skillData.activities[id];
       const running = state.activity?.id === id;
       const ok = canDo(state, id);
-      return `<div class="row ${running ? "active" : ""}"><div class="info"><b>${esc(a.name)}</b>
+      return `<div class="row ${running ? "active" : ""}"><div class="info"><b>${itemIcon(Object.keys(a.yields)[0])}${esc(a.name)}</b>
         <small>Yields ${esc(plain(a.yields))}${a.rare ? ` · ${Math.round(a.rare.chance * 100)}% ${esc(itemName(a.rare.item))}` : ""} · ${a.xp} XP · ${formatDuration(a.durationMs * toolMultiplier(state, skill))}</small></div>
         ${ok ? "" : reqChip(skill, a.levelReq)}
         <button data-act="gather" data-id="${id}" ${ok ? "" : "disabled"} class="${running ? "stop" : ""}">${running ? "Stop" : "Start"}</button></div>`;
@@ -81,11 +81,11 @@ export function renderMarket() {
       <span class="price">${gold(eco.sell[k])} ea</span>
       <button data-act="sell" data-id="${k}" data-qty="1">Sell 1</button>${n > 1 ? `<button data-act="sell" data-id="${k}" data-qty="all">All (${gold(n * eco.sell[k])})</button>` : ""}</div>`).join("")
     : `<p class="note">Nothing to sell yet. Gather or craft something first.</p>`;
-  const buyRows = Object.entries(eco.buy).map(([k, p]) => `<div class="row"><div class="info"><b>${esc(itemName(k))}</b> <small>You own ${owned(k)}</small></div>
+  const buyRows = Object.entries(eco.buy).map(([k, p]) => `<div class="row"><div class="info"><b>${itemIcon(k)}${esc(itemName(k))}</b> <small>You own ${owned(k)}</small></div>
       <span class="price">${gold(p)}</span><button data-act="buy" data-id="${k}" ${canBuy(state, k) ? "" : "disabled"}>Buy</button></div>`).join("");
   const toolRows = Object.entries(eco.tools).map(([id, t]) => {
     const has = ownsTool(state, id);
-    return `<div class="row ${has ? "active" : ""}"><div class="info"><b>${esc(t.name)}</b> <small>${Math.round((1 - t.speed) * 100)}% faster ${esc(skillData.skills[t.skill])}</small>
+    return `<div class="row ${has ? "active" : ""}"><div class="info"><b>${itemIcon(id)}${esc(t.name)}</b> <small>${Math.round((1 - t.speed) * 100)}% faster ${esc(skillData.skills[t.skill])}</small>
       ${has ? "" : `<div class="chips"><span class="chip ${goldOf(state) >= t.gold ? "ok" : "no"}">${goldOf(state)}/${t.gold}g</span>${costChips(t.materials)}</div>`}</div>
       <button data-act="tool" data-id="${id}" ${has || !canBuyTool(state, id) ? "disabled" : ""}>${has ? "Owned" : "Buy"}</button></div>`;
   }).join("");

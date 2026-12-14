@@ -91,3 +91,18 @@ describe("view modules", () => {
     }
   });
 });
+
+describe("item icons", () => {
+  it("every item, tool and ingredient the game can show has an icon file", async () => {
+    const { existsSync } = await import("node:fs");
+    const { ITEM_ICONS } = await import("../src/items.js");
+    const eco = (await import("../data/economy.json")).default;
+    const recipes = (await import("../data/recipes.json")).default.recipes;
+    const acts = (await import("../data/skills.json")).default.activities;
+    const ids = new Set([...Object.keys(eco.tools), ...Object.keys((await import("../data/equipment.json")).default)]);
+    for (const r of Object.values(recipes)) [...Object.keys(r.inputs), ...Object.keys(r.outputs)].forEach((k) => ids.add(k));
+    for (const a of Object.values(acts)) { Object.keys(a.yields).forEach((k) => ids.add(k)); if (a.rare) ids.add(a.rare.item); }
+    const missing = [...ids].filter((k) => !ITEM_ICONS.has(k) || !existsSync(`public/items/${k}.png`));
+    expect(missing).toEqual([]);
+  });
+});
