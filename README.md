@@ -4,12 +4,20 @@ Time-based pixel-art tactical RPG for the browser. Travel, gather, craft and fig
 
 **Play:** https://evil0ctopus.github.io/darkages/
 
+## Screenshots
+| World map | Frostveil Reach | Battle | Rift supplies |
+|---|---|---|---|
+| ![World map with Frostveil Reach](docs/screenshots/world-frostveil.png) | ![Frostveil Reach location](docs/screenshots/frostveil-reach.png) | ![Animated battle sprites](docs/screenshots/battle-frostveil.png) | ![Rift floor with supplies](docs/screenshots/rift-supplies.png) |
+
 ## Features
 - **Time, not steps:** trips, gathering and crafting use timestamps, so progress continues offline (credited for up to 12 h) with a "while you were away" summary. Speed x1 / x2 / x10.
 - **Tactical battles:** grid combat with speed-based turns, terrain height, facing, status effects and enemy AI types.
 - **24 jobs:** recruit, level and unlock jobs, learn skills with job points, borrow a secondary job's skills, unlock passives.
 - **Economy and crafting:** gathering skills, tool upgrades, forged gear, shops, rare drops.
 - **Quests, events, achievements and ascension** for long-term goals.
+- **Rift:** endless floors with rotating bosses; cook and brew supplies (feast, wards, draught) to prepare. Beyond the Caldera lies **Frostveil Reach** and the Glacial Wyrm.
+- **Animated battles:** idle, attack and hit frames for every unit (`tools/make_frames.py`).
+- **Alerts:** local arrival notifications, plus optional closed-tab push alerts through a small Cloudflare Worker, see [worker/README.md](worker/README.md).
 - **Installable (PWA)** and playable offline after the first load. Saves live in `localStorage`; use Export / Import to back them up.
 
 Keyboard: keys `1`-`6` switch tabs; battles are fully playable from the keyboard (arrows + Enter, `M`, `1`-`9`, `E`).

@@ -1,0 +1,14 @@
+name = "darkages-push"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://evil0ctopus.github.io"
+
+[[durable_objects.bindings]]
+name = "SCHEDULES"
+class_name = "Schedule"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Schedule"]

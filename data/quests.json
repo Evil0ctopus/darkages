@@ -151,6 +151,14 @@
       "story": "A scorched cartographer: \"Beyond the Spire the ground itself burns. The Tyrant crowns himself in cinders and sends his imps to the lowlands. Break his guard, then break him.\"",
       "objectives": [{ "type": "defeat", "encounter": "magma_guard", "count": 1 }, { "type": "defeat", "encounter": "caldera_tyrant", "count": 1 }],
       "rewards": { "gold": 2000, "items": { "ember_core": 3 } }
+    },
+    "glacial_wyrm": {
+      "name": "The Frozen Throne",
+      "at": "frostveil",
+      "requires": ["caldera_tyrant"],
+      "story": "A frostbitten scout: \"With the Tyrant gone the cold crept out of the north. A wyrm of living ice winds through Frostveil, and its sprites freeze every road. Break the guard at its gates, then end the wyrm.\"",
+      "objectives": [{ "type": "defeat", "encounter": "glacier_guard", "count": 1 }, { "type": "defeat", "encounter": "glacial_wyrm", "count": 1 }],
+      "rewards": { "gold": 3000, "items": { "ember_core": 3, "star_shard": 3 } }
     }
   }
 }

@@ -286,11 +286,23 @@
    "desc": "A crater of black basalt and rivers of fire beyond the Spire. Cinder imps nest in the rock and the Caldera Tyrant rules the molten heart.",
    "x": 91,
    "y": 71,
-   "routes": { "spire": 100000 },
+   "routes": { "spire": 100000, "frostveil": 130000 },
    "activities": ["mine_emberstone", "mine_mithril", "fish_emberfin"],
    "crafting": ["smelt_mithril", "forge_ember_blade", "forge_ember_plate", "craft_ember_charm", "cook_rift_feast", "brew_fire_ward", "brew_bog_ward", "brew_aegis_draught"],
    "encounters": ["cinder_swarm", "magma_guard", "caldera_tyrant"],
    "requires": "void_seraph"
+  },
+  "frostveil": {
+   "name": "Frostveil Reach",
+   "biome": "glacier",
+   "desc": "A glacier of blue ice and aurora light beyond the Caldera. Frost sprites drift between the ice cliffs and the Glacial Wyrm sleeps beneath the frozen falls.",
+   "x": 66,
+   "y": 21,
+   "routes": { "caldera": 130000 },
+   "activities": ["mine_emberstone", "fish_emberfin"],
+   "crafting": ["smelt_mithril", "brew_fire_ward", "cook_rift_feast"],
+   "encounters": ["frost_patrol", "glacier_guard", "glacial_wyrm"],
+   "requires": "caldera_tyrant"
   }
  }
 }
