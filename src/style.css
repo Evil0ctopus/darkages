@@ -24,7 +24,8 @@ section { margin-top: 1rem; }
 #battle .cell.reach { outline: 2px solid #4cc9f0; outline-offset: -3px; background: #3d7a8a; cursor: pointer; }
 #battle .cell.target { outline: 2px solid #e63946; outline-offset: -3px; cursor: pointer; }
 #battle .cell.active { box-shadow: inset 0 0 0 2px #d4a72c; }
-#battle .cell img { width: 100%; height: 100%; image-rendering: pixelated; }
+#battle .cell img, #battle .cell .token { width: 100%; height: 100%; image-rendering: pixelated; }
+#battle .cell .token { display: block; }
 #battle .glyph { width: 40px; height: 40px; margin: 8px auto 0; border: 2px solid #0d0e15; text-align: center; line-height: 36px; font-weight: bold; color: #000; }
 #battle .hp { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 5px; background: #0d0e15; }
 #battle .hp > div { height: 100%; }
@@ -50,6 +51,14 @@ section { margin-top: 1rem; }
 #battle .float { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font-weight: bold; font-size: 16px; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; animation: float-up 0.9s ease-out forwards; z-index: 2; }
 #battle .float.hit { color: #ff6b6b; }
 #battle .float.healed { color: #6bff8a; }
+/* Frame strips: 8 frames (0-3 idle, 4-5 attack, 6-7 hit); each keyframe holds one frame. */
+#battle .sprite { display: block; width: 100%; height: 100%; image-rendering: pixelated; background: var(--sheet) 0 0 / 800% 100% no-repeat; animation-timing-function: steps(1, end); animation-iteration-count: infinite; }
+#battle .sprite.anim-idle { animation: frames-idle 1.2s infinite; animation-delay: var(--d, 0s); }
+#battle .sprite.anim-attack { animation: frames-attack 0.3s infinite; }
+#battle .sprite.anim-hit { animation: frames-hit 0.35s infinite; }
+@keyframes frames-idle { 0% { background-position-x: 0; } 25% { background-position-x: 14.2857%; } 50% { background-position-x: 28.5714%; } 75% { background-position-x: 42.8571%; } }
+@keyframes frames-attack { 0% { background-position-x: 57.1429%; } 50% { background-position-x: 71.4286%; } }
+@keyframes frames-hit { 0% { background-position-x: 85.7143%; } 50% { background-position-x: 100%; } }
 @keyframes bob { 50% { transform: translateY(-3px); } }
 @keyframes hit { 0%, 100% { transform: translateX(0); filter: none; } 20% { transform: translateX(-5px); filter: brightness(2.2) saturate(0.4); } 50% { transform: translateX(5px); filter: brightness(1.6); } 80% { transform: translateX(-2px); } }
 @keyframes healed { 0% { filter: brightness(2) hue-rotate(60deg); } 100% { filter: none; } }
@@ -57,7 +66,7 @@ section { margin-top: 1rem; }
 @keyframes lunge-enemy { 40% { transform: translateX(-14px) scale(1.08); } }
 @keyframes dying { to { opacity: 0; transform: translateY(8px) scale(0.8); filter: grayscale(1); } }
 @keyframes float-up { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-22px); } }
-@media (prefers-reduced-motion: reduce) { #battle .token, #battle .float { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #battle .token, #battle .sprite, #battle .float { animation: none !important; } }
 #battle .token.walk { animation: walk 0.3s ease-out; position: relative; z-index: 3; }
 @keyframes walk { 0% { transform: translate(var(--dx), var(--dy)); } 50% { transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2 - 8px)); } 100% { transform: translate(0, 0); } }
 #battle .grid.biome-grass .cell { background-image: url(/tiles/grass_a.png); }

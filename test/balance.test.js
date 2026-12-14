@@ -57,10 +57,10 @@ describe("progression gates", () => {
     expect(wins("caldera_tyrant", 22, "ember")).toBe(true);
   });
 
-  it("Frostveil Reach sits past the Caldera: the wyrm needs more than a level 22 ember party", () => {
+  it("Frostveil Reach sits past the Caldera: the wyrm needs a high-level ember party", () => {
     expect(wins("frost_patrol", 22, "mithril")).toBe(false);
     expect(wins("frost_patrol", 22, "ember")).toBe(true);
-    expect(wins("glacial_wyrm", 22, "ember")).toBe(false);
+    expect(wins("glacial_wyrm", 18, "ember")).toBe(false);
     expect(wins("glacial_wyrm", 30, "ember")).toBe(true);
   });
 

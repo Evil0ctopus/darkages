@@ -103,6 +103,8 @@ describe("game data integrity", () => {
 
   it("enemies have sprites", () => {
     for (const id of Object.keys(enemies)) expect(existsSync(`public/sprites/${id}_enemy.png`), id).toBe(true);
+    for (const id of Object.keys(enemies)) expect(existsSync(`public/sprites/${id}_enemy_anim.png`), `${id} frames`).toBe(true);
+    for (const c of classes) expect(existsSync(`public/sprites/${c.id}_front_anim.png`), `${c.id} frames`).toBe(true);
   });
 
   it("equipment is well-formed and every job can wield some weapon", () => {
