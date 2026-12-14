@@ -519,6 +519,42 @@
       "xp": 800,
       "inputs": { "ember_core": 2, "pearl": 1, "mithril_bar": 1 },
       "outputs": { "ember_charm": 1 }
+    },
+    "cook_rift_feast": {
+      "name": "Cook rift feast",
+      "skill": "cooking",
+      "levelReq": 10,
+      "durationMs": 60000,
+      "xp": 400,
+      "inputs": { "emberfin": 2, "salmon": 2, "mushroom": 2 },
+      "outputs": { "rift_feast": 1 }
+    },
+    "brew_fire_ward": {
+      "name": "Brew fire ward",
+      "skill": "alchemy",
+      "levelReq": 12,
+      "durationMs": 50000,
+      "xp": 350,
+      "inputs": { "emberfin": 1, "drake_scale": 1, "herb": 4 },
+      "outputs": { "fire_ward": 1 }
+    },
+    "brew_bog_ward": {
+      "name": "Brew bog ward",
+      "skill": "alchemy",
+      "levelReq": 8,
+      "durationMs": 40000,
+      "xp": 200,
+      "inputs": { "bogroot": 4, "ectoplasm": 1, "herb": 2 },
+      "outputs": { "bog_ward": 1 }
+    },
+    "brew_aegis_draught": {
+      "name": "Brew aegis draught",
+      "skill": "alchemy",
+      "levelReq": 10,
+      "durationMs": 45000,
+      "xp": 280,
+      "inputs": { "pearl": 1, "silver_bar": 1, "herb": 4 },
+      "outputs": { "aegis_draught": 1 }
     }
   }
 }

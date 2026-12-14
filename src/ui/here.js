@@ -7,7 +7,7 @@ import { canDo, skillLevel } from "../gather.js";
 import { squadOf, memberLevel } from "../party.js";
 import { canCraft } from "../craft.js";
 import { allPieces, pieceAffixes, enchantCost, rerollCost, canEnchant, canReroll, MAX_ENCHANT } from "../mystic.js";
-import { keysOf, riftFloor, riftBest, riftSeed, riftEncounter, modifierOf, canEnterRift, canDescend, roundLimit } from "../rift.js";
+import { keysOf, riftFloor, riftBest, riftSeed, riftSupplies, riftEncounter, SUPPLIES, canUseSupply, modifierOf, canEnterRift, canDescend, roundLimit } from "../rift.js";
 import { formatDuration } from "../time.js";
 import { canBuy, canBuyTool, ownsTool, isShopHere, goldOf, toolMultiplier } from "../economy.js";
 import { sellValue, RARITIES } from "../loot.js";
@@ -115,17 +115,22 @@ export function renderRift() {
   const floor = riftFloor(state);
   const next = floor || 1;
   const seed = riftSeed(state);
-  const en = riftEncounter(next, seed);
+  const active = riftSupplies(state);
+  const en = riftEncounter(next, seed, active);
   const mod = modifierOf(floor, seed);
+  const warded = en.warded && mod;
   const info = floor
-    ? `Floor ${floor}: ${esc(enemyCounts(en.enemies))}${bossBadge(en)} ${mod ? ` <span class="badge" title="${esc(mod.desc)}">${esc(mod.name)}: ${esc(mod.desc)}</span>` : ""} <small>foes x${en.scale.toFixed(1)} · ${roundLimit(floor)} rounds · ${esc(plain(en.drops))}</small>`
+    ? `Floor ${floor}: ${esc(enemyCounts(en.enemies))}${bossBadge(en)} ${warded ? ` <span class="badge" title="${esc(mod.desc)}">${esc(mod.name)}: warded off</span>` : mod ? ` <span class="badge" title="${esc(mod.desc)}">${esc(mod.name)}: ${esc(mod.desc)}</span>` : ""} <small>foes x${en.scale.toFixed(1)} · ${roundLimit(floor)} rounds · ${esc(plain(en.drops))}</small>`
     : `Spend a rift key to open the rift. Each floor makes foes 15% stronger, later floors add modifiers that reshuffle every week, and rotating bosses. Rare materials drop on every floor.`;
   const action = floor
     ? `<button class="fight" data-act="rift-descend" ${canDescend(state) && state.party?.length ? "" : "disabled"}>Fight floor ${floor}</button><button data-act="rift-leave">Leave</button>`
     : `<button class="fight" data-act="rift-enter" ${canEnterRift(state) ? "" : "disabled"}>Enter (1 key)</button>`;
+  const supplies = floor ? Object.entries(SUPPLIES).filter(([id]) => (state.inventory?.[id] ?? 0) > 0 || active.includes(id))
+    .map(([id, s]) => `<button data-act="rift-supply" data-id="${id}" title="${esc(s.desc)}" ${canUseSupply(state, id) ? "" : "disabled"}>${active.includes(id) ? "Active: " : "Use "}${esc(s.name)} (${state.inventory?.[id] ?? 0})</button>`).join("") : "";
   return `<div class="group"><h3>Rift <small>${keysOf(state)} keys · best floor ${riftBest(state)}</small></h3>
     <div class="row"><div class="info">${info}</div>${action}</div>
-    <small class="note">Bosses drop rift keys. Losing, fleeing or leaving ends the run.</small></div>`;
+    ${supplies ? `<div class="row">${supplies}</div>` : ""}
+    <small class="note">Cooked and brewed supplies last until the run ends. Bosses drop rift keys. Losing, fleeing or leaving ends the run.</small></div>`;
 }
 
 export function renderBattleList() {

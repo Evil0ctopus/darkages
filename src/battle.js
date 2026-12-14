@@ -87,19 +87,19 @@ function partyUnit(member, [x, y], defs, party) {
     atk: total.atk, def: total.def, move: total.move, spd: total.spd, skills, perk: passiveTotals(member).perk, fx: gearEffects(member) };
 }
 
-// `foe` holds optional encounter-wide tweaks (rift modifiers): defMult, spd and move bonuses.
-function enemyUnit(id, index, [x, y], defs, mult = 1, foe = {}) {
+// `foe` holds optional encounter-wide tweaks (rift modifiers): defMult, spd and move bonuses; `defMult` is the encounter's separate DEF scale.
+function enemyUnit(id, index, [x, y], defs, mult = 1, foe = {}, defMult = mult) {
   const e = defs.enemies[id];
   const hp = Math.round(e.hp * mult * (foe.hpMult ?? 1));
   return { uid: `e${index}`, side: "enemy", id, name: e.name, level: 1, x, y, hp, maxHp: hp, statuses: [], facing: [...DEFAULT_FACING.enemy], ai: e.ai ?? "brute",
-    atk: Math.round(e.atk * mult * (foe.atkMult ?? 1)), def: Math.round(e.def * mult * (foe.defMult ?? 1)), move: e.move + (foe.move ?? 0), spd: e.spd + (foe.spd ?? 0), skills: e.skills, glyph: e.glyph, color: e.color };
+    atk: Math.round(e.atk * mult * (foe.atkMult ?? 1)), def: Math.round(e.def * defMult * (foe.defMult ?? 1)), move: e.move + (foe.move ?? 0), spd: e.spd + (foe.spd ?? 0), skills: e.skills, glyph: e.glyph, color: e.color };
 }
 
 export function createBattle(party, encounterId, defs = DEFS) {
   const enc = defs.encounters[encounterId];
   const units = [
     ...party.slice(0, MAX_PARTY).map((m, i) => partyUnit(m, PARTY_SPAWNS[i], defs, party)),
-    ...enc.enemies.map((id, i) => enemyUnit(id, i, ENEMY_SPAWNS[i], defs, enc.scale ?? 1, enc.foe)),
+    ...enc.enemies.map((id, i) => enemyUnit(id, i, ENEMY_SPAWNS[i], defs, enc.scale ?? 1, enc.foe, enc.defScale)),
   ];
   // Fastest first; party wins ties so the player isn't punished by array order.
   const order = [...units]

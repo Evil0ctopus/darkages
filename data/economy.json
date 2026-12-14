@@ -3,7 +3,7 @@
   "sell": {
     "oak_log": 2, "ironbark_log": 6, "copper_ore": 3, "iron_ore": 7, "minnow": 2, "trout": 6, "herb": 2,
     "pike": 10, "bogroot": 5, "bone_dust": 6, "ectoplasm": 15, "salmon": 14, "mushroom": 9, "silver_ore": 18, "eel": 16,
-    "raw_gem": 80, "pearl": 90, "glowcap": 60,
+    "raw_gem": 80, "emberfin": 60, "rift_feast": 150, "fire_ward": 120, "bog_ward": 90, "aegis_draught": 110, "pearl": 90, "glowcap": 60,
     "copper_bar": 8, "iron_bar": 20, "cooked_minnow": 6, "grilled_trout": 16, "grilled_pike": 28, "healing_potion": 10,
     "copper_sword": 20, "iron_sword": 50, "copper_knuckles": 20, "iron_knuckles": 50, "copper_dagger": 20, "iron_dagger": 50,
     "ironbark_bow": 55, "ironbark_staff": 55, "iron_spear": 65, "bone_blade": 90,

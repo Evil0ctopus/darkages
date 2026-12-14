@@ -201,6 +201,15 @@
         "item": "star_shard",
         "chance": 0.15
       }
+    },
+    "fish_emberfin": {
+      "name": "Fish lava pools",
+      "skill": "fishing",
+      "levelReq": 14,
+      "durationMs": 45000,
+      "xp": 200,
+      "yields": { "emberfin": 1 },
+      "rare": { "item": "ember_core", "chance": 0.08 }
     }
   }
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import enemies from "../data/enemies.json";
-import { riftEncounter, createRiftBattle, enterRift, canEnterRift, afterRiftBattle, leaveRift, floorScale, isBossFloor, modifierOf, weekSeed, MODIFIERS, RIFT_KEY } from "../src/rift.js";
+import { riftEncounter, createRiftBattle, enterRift, canEnterRift, afterRiftBattle, leaveRift, floorScale, isBossFloor, modifierOf, weekSeed, useSupply, canUseSupply, MODIFIERS, RIFT_KEY } from "../src/rift.js";
 import { applyRewards, endTurn, MAX_ROUNDS, getUnit } from "../src/battle.js";
 import { checkAchievements } from "../src/achievements.js";
 import { migrate } from "../src/save.js";
@@ -21,6 +21,21 @@ describe("rifts", () => {
     expect(b.units.find((u) => u.side === "enemy").maxHp).toBe(Math.round(slimeHp * floorScale(4)));
     expect(isBossFloor(5)).toBe(true);
     expect(riftEncounter(5).enemies[0]).toBe("drake");
+  });
+
+  it("scales boss-floor enemy HP, ATK and DEF separately", () => {
+    for (const floor of [5, 10, 15, 20]) {
+      const b = createRiftBattle(base.party, floor);
+      const scale = 1.15 ** (floor * 0.6);
+      const defScale = 1.15 ** (floor * 0.1);
+      for (const foe of b.units.filter((u) => u.side === "enemy")) {
+        const stats = enemies[foe.id];
+        expect(foe.maxHp).toBe(Math.round(stats.hp * scale * 0.25));
+        expect(foe.hp).toBe(foe.maxHp);
+        expect(foe.atk).toBe(Math.round(stats.atk * scale));
+        expect(foe.def).toBe(Math.round(stats.def * defScale));
+      }
+    }
   });
 
   it("floors past 2 rotate modifiers, bosses rotate and modifiers change the battle", () => {
@@ -86,6 +101,35 @@ describe("rifts", () => {
     b = { ...b, round: b.maxRounds, turn: b.order.length - 1 };
     expect(endTurn(b).result).toBe("lose");
     expect(getUnit(b, "p:knight")).toBeDefined();
+  });
+
+  it("allows 30 rounds on boss floors before a loss", () => {
+    const b = createRiftBattle(base.party, 5);
+    expect(b.maxRounds).toBe(30);
+    const lastTurn = { ...b, turn: b.order.length - 1 };
+    const round30 = endTurn({ ...lastTurn, round: 29 });
+    expect(round30.round).toBe(30);
+    expect(round30.result).toBeNull();
+    const expired = endTurn({ ...lastTurn, round: 30 });
+    expect(expired.round).toBe(31);
+    expect(expired.result).toBe("lose");
+  });
+
+  it("supplies buff the party, ward off modifiers and are spent once per run", () => {
+    const inferno = Array.from({ length: 40 }, (_, i) => i + 1).find((f) => modifierOf(f)?.id === "inferno");
+    const run = { ...enterRift(base, 0), inventory: { fire_ward: 1, rift_feast: 1 } };
+    expect(canUseSupply({ ...run, inventory: {} }, "fire_ward")).toBe(false);
+    const ready = useSupply(useSupply(run, "fire_ward"), "rift_feast");
+    expect(ready.rift.supplies).toEqual(["fire_ward", "rift_feast"]);
+    expect(ready.inventory.fire_ward).toBe(0);
+    expect(canUseSupply(ready, "fire_ward")).toBe(false);
+    const plain = createRiftBattle(base.party, inferno);
+    const warded = createRiftBattle(base.party, inferno, 0, ready.rift.supplies);
+    expect(plain.zones.length).toBeGreaterThan(0);
+    expect(warded.zones).toEqual([]);
+    const [a, b] = [plain, warded].map((x) => getUnit(x, "p:knight"));
+    expect(b.maxHp).toBe(Math.round(a.maxHp * 1.15));
+    expect(b.atk).toBe(Math.round(a.atk * 1.1));
   });
 
   it("unlocks rift achievements and migrates old saves", () => {
