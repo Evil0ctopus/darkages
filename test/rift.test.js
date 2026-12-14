@@ -23,6 +23,21 @@ describe("rifts", () => {
     expect(riftEncounter(5).enemies[0]).toBe("drake");
   });
 
+  it("scales boss-floor enemy HP, ATK and DEF separately", () => {
+    for (const floor of [5, 10, 15, 20]) {
+      const b = createRiftBattle(base.party, floor);
+      const scale = 1.15 ** (floor * 0.6);
+      const defScale = 1.15 ** (floor * 0.1);
+      for (const foe of b.units.filter((u) => u.side === "enemy")) {
+        const stats = enemies[foe.id];
+        expect(foe.maxHp).toBe(Math.round(stats.hp * scale * 0.25));
+        expect(foe.hp).toBe(foe.maxHp);
+        expect(foe.atk).toBe(Math.round(stats.atk * scale));
+        expect(foe.def).toBe(Math.round(stats.def * defScale));
+      }
+    }
+  });
+
   it("floors past 2 rotate modifiers, bosses rotate and modifiers change the battle", () => {
     expect(modifierOf(2)).toBeNull();
     expect(modifierOf(5)).toBeNull();
@@ -86,6 +101,18 @@ describe("rifts", () => {
     b = { ...b, round: b.maxRounds, turn: b.order.length - 1 };
     expect(endTurn(b).result).toBe("lose");
     expect(getUnit(b, "p:knight")).toBeDefined();
+  });
+
+  it("allows 30 rounds on boss floors before a loss", () => {
+    const b = createRiftBattle(base.party, 5);
+    expect(b.maxRounds).toBe(30);
+    const lastTurn = { ...b, turn: b.order.length - 1 };
+    const round30 = endTurn({ ...lastTurn, round: 29 });
+    expect(round30.round).toBe(30);
+    expect(round30.result).toBeNull();
+    const expired = endTurn({ ...lastTurn, round: 30 });
+    expect(expired.round).toBe(31);
+    expect(expired.result).toBe("lose");
   });
 
   it("supplies buff the party, ward off modifiers and are spent once per run", () => {
