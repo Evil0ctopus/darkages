@@ -9,7 +9,7 @@ export default [
     languageOptions: { globals: { ...globals.browser } },
   },
   {
-    files: ["test/**/*.js", "e2e/**/*.js", "vite.config.js", "playwright.config.js", "tools/**/*.js"],
+    files: ["test/**/*.js", "e2e/**/*.js", "sim/**/*.js", "vite.config.js", "playwright.config.js", "tools/**/*.js"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
