@@ -21,6 +21,7 @@ npm run dev      # local dev server
 npm test         # vitest
 npm run lint     # eslint
 npm run build    # production build into dist/
+npm run sim      # AI-vs-AI balance probe (SIM_TRIALS, SIM_LEVELS, SIM_FILTER, SIM_FLOORS)
 ```
 
 Source layout: `src/` game logic, `src/ui/` view modules (string renderers sharing state via `src/ui/ctx.js`), `data/` JSON content (locations, classes, enemies, quests, events, ...), `test/` vitest suites. Pushes to `main` run tests and deploy to GitHub Pages.

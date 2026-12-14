@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import enemies from "../data/enemies.json";
-import { riftEncounter, createRiftBattle, enterRift, canEnterRift, afterRiftBattle, leaveRift, floorScale, isBossFloor, modifierOf, MODIFIERS, RIFT_KEY } from "../src/rift.js";
+import { riftEncounter, createRiftBattle, enterRift, canEnterRift, afterRiftBattle, leaveRift, floorScale, isBossFloor, modifierOf, weekSeed, MODIFIERS, RIFT_KEY } from "../src/rift.js";
 import { applyRewards, endTurn, MAX_ROUNDS, getUnit } from "../src/battle.js";
 import { checkAchievements } from "../src/achievements.js";
 import { migrate } from "../src/save.js";
@@ -38,10 +38,26 @@ describe("rifts", () => {
     for (let f = 1; f <= 40; f++) expect(riftEncounter(f).enemies.length).toBeLessThanOrEqual(6);
   });
 
+  it("the weekly seed reshuffles modifiers and sticks to the run; new modifiers scale foes", () => {
+    const week = 1_700_000_000_000;
+    expect(weekSeed(week)).toBe(weekSeed(week + 86400000 * 3));
+    expect(weekSeed(week + 86400000 * 7)).toBe(weekSeed(week) + 1);
+    const differs = Array.from({ length: 12 }, (_, i) => i + 3).filter((f) => modifierOf(f, 0)?.id !== modifierOf(f, 1)?.id);
+    expect(differs.length).toBeGreaterThan(5);
+    const run = enterRift(base, 7);
+    expect(afterRiftBattle(run, { rift: 1, result: "win" }).rift).toEqual({ floor: 2, seed: 7 });
+    const frenzied = Array.from({ length: 40 }, (_, i) => i + 1).find((f) => modifierOf(f)?.id === "frenzied");
+    const foe = createRiftBattle(base.party, frenzied).units.find((u) => u.side === "enemy");
+    expect(foe.atk).toBe(Math.round(enemies[foe.id].atk * floorScale(frenzied) * 1.3));
+    const brittle = Array.from({ length: 40 }, (_, i) => i + 1).find((f) => modifierOf(f)?.id === "brittle");
+    const weak = createRiftBattle(base.party, brittle).units.find((u) => u.side === "enemy");
+    expect(weak.maxHp).toBe(Math.round(enemies[weak.id].hp * floorScale(brittle) * 0.7));
+  });
+
   it("costs a key to enter and ends on defeat", () => {
     expect(canEnterRift({ ...base, inventory: {} })).toBe(false);
     const s = enterRift(base);
-    expect(s.rift).toEqual({ floor: 1 });
+    expect(s.rift).toEqual({ floor: 1, seed: weekSeed() });
     expect(s.inventory[RIFT_KEY]).toBe(0);
     expect(enterRift(s)).toBe(s);
     expect(afterRiftBattle(s, { rift: 1, result: "lose" }).rift).toBeNull();

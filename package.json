@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "sim": "vitest run --config vitest.sim.config.js"
   },
   "repository": {
     "type": "git",

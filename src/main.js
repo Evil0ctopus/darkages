@@ -8,7 +8,7 @@ import { enchant, reroll } from "./mystic.js";
 import { startCraft, stopCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
 import { applyRewards } from "./battle.js";
-import { enterRift, leaveRift, afterRiftBattle, createRiftBattle, riftFloor } from "./rift.js";
+import { enterRift, leaveRift, afterRiftBattle, createRiftBattle, riftFloor, riftSeed } from "./rift.js";
 import { createBattleUi } from "./battleUi.js";
 import { summarizeAway, offlineWindow } from "./away.js";
 import { achievementDefs, checkAchievements } from "./achievements.js";
@@ -178,7 +178,7 @@ const actions = {
   "rift-descend": () => {
     state = stopCraft(stopActivity(advance(state)));
     if (!riftFloor(state)) return;
-    battleUi.start(null, null, createRiftBattle(battleParty(state), riftFloor(state)));
+    battleUi.start(null, null, createRiftBattle(battleParty(state), riftFloor(state), riftSeed(state)));
   },
   member: (d) => { ui.member = d.id; ui.recruiting = false; },
   "recruit-view": () => { ui.recruiting = true; },

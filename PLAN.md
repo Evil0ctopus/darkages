@@ -61,7 +61,8 @@ Done since the endgame phases:
 - Starfall Spire: post-game location (needs The Ashen Gauntlet), Star Wisp, Spire Warden, Void Seraph boss, "Fallen Starlight" quest, starstone mining, new biome art/music/ambience
 - Icons for all 72 items, ingredients and tools (shown in gather, craft, shop and bag views)
 - Emberfall Caldera: new post-Spire region (needs "Fallen Starlight"), Cinder Imp, Magma Colossus, Caldera Tyrant boss, emberstone mining, ember gear and set, "Heart of the Caldera" quest, new biome art/music/ambience
-- Rifts: rotating floor modifiers (Inferno, Mire, Sanctuary, Armored, Swift, Bountiful) and rotating bosses (Ember Drake, Void Seraph, Caldera Tyrant)
+- Rifts: rotating floor modifiers (Inferno, Mire, Sanctuary, Armored, Swift, Frenzied, Brittle, Bountiful) that reshuffle every week, and rotating bosses (Ember Drake, Void Seraph, Caldera Tyrant)
+- Balance probe: `npm run sim` prints win rates per encounter, gear tier and level, plus rift floors. Finding: the AI-controlled party cannot pass the floor 10 Void Seraph (times out) or the floor 15 Tyrant even at level 30 in ember gear; check with a human before tuning
 - Art: world map repainted with the Spire and Caldera, icons for every location, rift key and ember items, bigger bag icons
 
 Deploy note: pushes made from the Copilot session stop at "action_required", so run the workflow by hand: `gh workflow run deploy.yml --ref main` (or approve the runs in the Actions tab).

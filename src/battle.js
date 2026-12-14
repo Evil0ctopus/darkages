@@ -90,9 +90,9 @@ function partyUnit(member, [x, y], defs, party) {
 // `foe` holds optional encounter-wide tweaks (rift modifiers): defMult, spd and move bonuses.
 function enemyUnit(id, index, [x, y], defs, mult = 1, foe = {}) {
   const e = defs.enemies[id];
-  const hp = Math.round(e.hp * mult);
+  const hp = Math.round(e.hp * mult * (foe.hpMult ?? 1));
   return { uid: `e${index}`, side: "enemy", id, name: e.name, level: 1, x, y, hp, maxHp: hp, statuses: [], facing: [...DEFAULT_FACING.enemy], ai: e.ai ?? "brute",
-    atk: Math.round(e.atk * mult), def: Math.round(e.def * mult * (foe.defMult ?? 1)), move: e.move + (foe.move ?? 0), spd: e.spd + (foe.spd ?? 0), skills: e.skills, glyph: e.glyph, color: e.color };
+    atk: Math.round(e.atk * mult * (foe.atkMult ?? 1)), def: Math.round(e.def * mult * (foe.defMult ?? 1)), move: e.move + (foe.move ?? 0), spd: e.spd + (foe.spd ?? 0), skills: e.skills, glyph: e.glyph, color: e.color };
 }
 
 export function createBattle(party, encounterId, defs = DEFS) {
