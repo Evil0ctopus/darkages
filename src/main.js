@@ -20,7 +20,7 @@ import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
 import { arrivedAt, notifyArrival, armArrival, disarmArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState, shareCode, importCode } from "./save.js";
-import { getToken, setToken, cloudUpload, cloudDownload } from "./cloud.js";
+import { getToken, setToken, cloudUpload, cloudDownload, ConflictError } from "./cloud.js";
 import { itemName } from "./items.js";
 import { maybeTrigger, eventDef, canChoose, chooseEvent, dismissEvent } from "./events.js";
 import { ctx } from "./ui/ctx.js";
@@ -329,6 +329,14 @@ $("cloud-up").onclick = async () => {
     await cloudUpload(state);
     toast("Save uploaded to your Gist.");
   } catch (err) {
+    if (err instanceof ConflictError && confirm(`${err.message}\n\nOK overwrites the cloud save with this browser's progress. Cancel keeps the cloud save (use Download to load it instead).`)) {
+      try {
+        await cloudUpload(state, fetch, true);
+        return toast("Cloud save overwritten.");
+      } catch (e) {
+        return toast(esc(e.message));
+      }
+    }
     toast(esc(err.message));
   }
 };
