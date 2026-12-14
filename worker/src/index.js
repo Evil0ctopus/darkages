@@ -85,7 +85,7 @@ export async function sendDue(env, storage, now = Date.now(), send = fetch) {
   }
   try {
     const jwk = JSON.parse(env.VAPID_PRIVATE_JWK);
-    const res = await send(sub.endpoint, { method: "POST", redirect: "manual", headers: await vapidHeaders(sub.endpoint, jwk, env.VAPID_SUBJECT, now) });
+    const res = await send(sub.endpoint, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000), headers: await vapidHeaders(sub.endpoint, jwk, env.VAPID_SUBJECT, now) });
     if (res.status === 404 || res.status === 410) {
       await saveSchedule(storage, null);
       return false;

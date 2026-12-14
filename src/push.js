@@ -6,6 +6,7 @@ import data from "../data/recipes.json";
 
 const env = import.meta.env ?? {};
 const MIN_GAP_MS = 15_000;
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export const pushConfigured = () => !!(env.VITE_PUSH_URL && env.VITE_VAPID_PUBLIC_KEY);
 
@@ -29,10 +30,30 @@ export const signature = (alerts) => alerts.map((a) => `${a.kind}@${Math.round(a
 const toKey = (b64) => Uint8Array.from(atob(b64.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
 async function subscription() {
-  const reg = await navigator.serviceWorker?.ready;
+  const reg = await serviceWorkerReady();
   if (!reg?.pushManager) return null;
   return (await reg.pushManager.getSubscription()) ?? reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(env.VITE_VAPID_PUBLIC_KEY) });
 }
+
+async function serviceWorkerReady() {
+  let timer;
+  try {
+    return await Promise.race([
+      navigator.serviceWorker?.ready,
+      new Promise((resolve) => { timer = setTimeout(resolve, REQUEST_TIMEOUT_MS); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const requestOptions = (endpoint, alerts) => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ endpoint, alerts }),
+  keepalive: true,
+  signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+});
 
 let lastSig = null;
 let lastJob = null;
@@ -49,10 +70,10 @@ async function drain() {
     const item = pending.shift();
     if (item.clear) {
       try {
-        const sub = await (await navigator.serviceWorker?.ready)?.pushManager?.getSubscription();
+        const sub = await (await serviceWorkerReady())?.pushManager?.getSubscription();
         if (sub) {
           try {
-            await item.post(`${env.VITE_PUSH_URL}/schedule`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint, alerts: [] }) });
+            await item.post(`${env.VITE_PUSH_URL}/schedule`, requestOptions(sub.endpoint, []));
           } finally {
             await sub.unsubscribe();
           }
@@ -71,7 +92,7 @@ async function drain() {
     try {
       const sub = await subscription();
       if (!sub) continue;
-      const res = await post(`${env.VITE_PUSH_URL}/schedule`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint, alerts }) });
+      const res = await post(`${env.VITE_PUSH_URL}/schedule`, requestOptions(sub.endpoint, alerts));
       if (!res.ok) continue;
       lastSig = sig;
       lastJob = job;
