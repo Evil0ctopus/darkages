@@ -45,6 +45,19 @@ describe("save storage", () => {
 });
 
 describe("save migration and import", () => {
+  it("upgrades a v1 save step by step without touching existing progress", () => {
+    const v1 = { version: 1, location: "forest", lastTick: 5, gold: 40, inventory: { herb: 3 }, party: [{ id: "knight", xp: 120 }] };
+    const up = migrate(v1);
+    expect(up).toMatchObject({ version: SAVE_VERSION, location: "forest", gold: 40, inventory: { herb: 3 }, party: [{ id: "knight", xp: 120 }] });
+    expect(up).toMatchObject({ achievements: [], ascensions: 0, gear: [], gearSeq: 0, rift: null, riftBest: 0 });
+    expect(migrate(up)).toEqual(up);
+  });
+
+  it("an old save with no version field is treated as v1 and keeps later-added fields", () => {
+    const up = migrate({ location: "harbor", lastTick: 1, riftBest: 7, gear: ["x"] });
+    expect(up).toMatchObject({ version: SAVE_VERSION, riftBest: 7, gear: ["x"] });
+  });
+
   it("does not clobber fields already present", () => {
     expect(migrate({ location: "a", lastTick: 1, achievements: ["x"], ascensions: 2 })).toMatchObject({ achievements: ["x"], ascensions: 2 });
   });
