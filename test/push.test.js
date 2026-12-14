@@ -58,6 +58,8 @@ describe("client synchronization", () => {
     const state = { travel: { to: "keep", duration: 60_000, elapsed: 0 } };
     await syncPush(state, NOW + 100, post);
     expect(post).toHaveBeenCalledTimes(2);
+    expect(post.mock.calls[1][1].keepalive).toBe(true);
+    expect(post.mock.calls[1][1].signal).toBeInstanceOf(AbortSignal);
     await syncPush(state, NOW + 200, post);
     expect(post).toHaveBeenCalledTimes(2);
     state.travel.elapsed = 15_000;
@@ -87,6 +89,19 @@ describe("client synchronization", () => {
     const { clearPush, sub } = await client();
     await clearPush(vi.fn().mockRejectedValue(new Error("network")));
     expect(sub.unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it("does not leave synchronization blocked when the service worker is not ready", async () => {
+    const { syncPush } = await client();
+    vi.useFakeTimers();
+    vi.stubGlobal("navigator", { serviceWorker: { ready: new Promise(() => {}) } });
+    try {
+      const syncing = syncPush({}, NOW, vi.fn());
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(await syncing).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -145,6 +160,7 @@ describe("push worker", () => {
     expect(url).toBe(endpoint);
     expect(init.body).toBeUndefined();
     expect(init.redirect).toBe("manual");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(init.headers.Authorization).toMatch(/^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=/);
     expect(storage.map.get("schedule").alerts).toEqual([{ kind: "craft", at: NOW + 60_000 }]);
     send.mockResolvedValueOnce(new Response(null, { status: 410 }));
