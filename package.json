@@ -7,7 +7,8 @@
     "build": "vite build",
     "test": "vitest run",
     "lint": "eslint .",
-    "sim": "vitest run --config vitest.sim.config.js"
+    "sim": "vitest run --config vitest.sim.config.js",
+    "e2e": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -23,6 +24,7 @@
   "homepage": "https://github.com/Evil0ctopus/darkages#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "vite": "^8.4.2",
