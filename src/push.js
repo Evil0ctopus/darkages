@@ -1,6 +1,7 @@
 // Closed-tab alerts via Web Push. Needs the push worker in worker/ (see worker/README.md); the build opts in with
 // VITE_PUSH_URL (worker URL) and VITE_VAPID_PUBLIC_KEY. Without them everything here is a no-op and local alerts still work.
 import { notifyEnabled } from "./notify.js";
+import { OFFLINE_CAP_MS } from "./away.js";
 import data from "../data/recipes.json";
 
 const env = import.meta.env ?? {};
@@ -11,12 +12,13 @@ export const pushConfigured = () => !!(env.VITE_PUSH_URL && env.VITE_VAPID_PUBLI
 // Real time (1x, which is how a closed tab progresses) until each running job completes.
 export function finishTimes(state, now = Date.now(), defs = data.recipes) {
   const out = [];
-  if (state.travel) out.push({ kind: "travel", at: now + Math.max(0, state.travel.duration - state.travel.elapsed) });
+  if (state.travel && state.travel.duration - state.travel.elapsed <= OFFLINE_CAP_MS) out.push({ kind: "travel", at: now + Math.max(0, state.travel.duration - state.travel.elapsed) });
   const r = state.craft && defs[state.craft.id];
   if (r) {
     // The running cycle is already paid for; every further cycle needs a full set of inputs.
     const more = Math.min(...Object.entries(r.inputs).map(([k, n]) => Math.floor((state.inventory?.[k] ?? 0) / n)));
-    out.push({ kind: "craft", at: now + Math.max(0, (1 + more) * r.durationMs - state.craft.elapsed) });
+    const remaining = Math.max(0, (1 + more) * r.durationMs - state.craft.elapsed);
+    if (remaining <= OFFLINE_CAP_MS) out.push({ kind: "craft", at: now + remaining });
   }
   return out;
 }
@@ -33,34 +35,80 @@ async function subscription() {
 }
 
 let lastSig = null;
-let lastSent = 0;
+let lastJob = null;
+let lastAttempt = -Infinity;
+let lastAttemptJob = null;
+let pending = [];
+let running = null;
+let previous = {};
+let generation = 0;
 
-// Call whenever state changes; sends the worker the current finish times when they changed. Returns true if a request was made.
-export async function syncPush(state, now = Date.now(), post = fetch) {
-  if (!pushConfigured() || !notifyEnabled()) return false;
-  const alerts = finishTimes(state, now);
-  const sig = signature(alerts);
-  if (sig === lastSig || (alerts.length && now - lastSent < MIN_GAP_MS)) return false;
-  try {
-    const sub = await subscription();
-    if (!sub) return false;
-    await post(`${env.VITE_PUSH_URL}/schedule`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint, alerts }) });
-    lastSig = sig;
-    lastSent = now;
-    return true;
-  } catch {
-    return false;
+async function drain() {
+  let sent = false;
+  while (pending.length) {
+    const item = pending.shift();
+    if (item.clear) {
+      try {
+        const sub = await (await navigator.serviceWorker?.ready)?.pushManager?.getSubscription();
+        if (sub) {
+          try {
+            await item.post(`${env.VITE_PUSH_URL}/schedule`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint, alerts: [] }) });
+          } finally {
+            await sub.unsubscribe();
+          }
+        }
+      } catch {}
+      lastSig = null;
+      lastJob = null;
+      lastAttempt = -Infinity;
+      lastAttemptJob = null;
+      continue;
+    }
+    const { alerts, sig, job, now, post } = item;
+    if ((sig === lastSig && job === lastJob) || (job === lastAttemptJob && now - lastAttempt < MIN_GAP_MS)) continue;
+    lastAttempt = now;
+    lastAttemptJob = job;
+    try {
+      const sub = await subscription();
+      if (!sub) continue;
+      const res = await post(`${env.VITE_PUSH_URL}/schedule`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint, alerts }) });
+      if (!res.ok) continue;
+      lastSig = sig;
+      lastJob = job;
+      sent = true;
+    } catch {}
   }
+  return sent;
+}
+
+function enqueue(item) {
+  if (item.clear) pending = [item];
+  else if (pending.at(-1)?.clear) pending.push(item);
+  else if (pending.length) pending[pending.length - 1] = item;
+  else pending.push(item);
+  if (!running) running = (async () => {
+    await Promise.resolve();
+    let sent = false;
+    do { sent = await drain() || sent; } while (pending.length);
+    running = null;
+    return sent;
+  })();
+  return running;
+}
+
+// Call whenever state changes; the latest state is sent after any request already in flight.
+export function syncPush(state, now = Date.now(), post = fetch) {
+  if (!pushConfigured() || !notifyEnabled()) return Promise.resolve(false);
+  const alerts = finishTimes(state, now);
+  if ((state.travel && previous.travel && state.travel.elapsed < previous.travel.elapsed)
+    || (state.craft && previous.craft && state.craft.elapsed < previous.craft.elapsed)) generation++;
+  previous = { travel: state.travel && { ...state.travel }, craft: state.craft && { ...state.craft } };
+  const job = JSON.stringify([state.travel && [state.travel.to, state.travel.duration], state.craft?.id, alerts.map((a) => a.kind), generation]);
+  return enqueue({ alerts, sig: signature(alerts), job, now, post });
 }
 
 // Turning alerts off removes the schedule and the subscription.
-export async function clearPush(post = fetch) {
+export function clearPush(post = fetch) {
   if (!pushConfigured()) return;
-  try {
-    const sub = await (await navigator.serviceWorker?.ready)?.pushManager?.getSubscription();
-    if (!sub) return;
-    await post(`${env.VITE_PUSH_URL}/schedule`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint, alerts: [] }) });
-    await sub.unsubscribe();
-    lastSig = null;
-  } catch {}
+  return enqueue({ clear: true, post });
 }
