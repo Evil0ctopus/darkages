@@ -10,6 +10,8 @@ import equipment from "../data/equipment.json";
 import classes from "../data/classes.json";
 import { existsSync } from "node:fs";
 import { ITEM_ICONS } from "../src/items.js";
+import { achievementDefs } from "../src/achievements.js";
+import { PERKS } from "../src/perks.js";
 
 const locs = Object.entries(world.locations);
 
@@ -19,6 +21,11 @@ describe("game data integrity", () => {
       expect(existsSync(`public/locations/${id}.png`), `${id} icon`).toBe(true);
       expect(existsSync(`public/backgrounds/${loc.biome}.webp`), `${id} background`).toBe(true);
     }
+  });
+
+  it("every achievement and ascension perk has an icon", () => {
+    for (const id of Object.keys(achievementDefs)) expect(existsSync(`public/achievements/${id}.png`), `${id} icon`).toBe(true);
+    for (const id of Object.keys(PERKS)) expect(existsSync(`public/perks/${id}.png`), `${id} icon`).toBe(true);
   });
 
   it("routes point at real locations and are two-way", () => {

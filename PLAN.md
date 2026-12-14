@@ -63,13 +63,12 @@ Done since the endgame phases:
 - Emberfall Caldera: new post-Spire region (needs "Fallen Starlight"), Cinder Imp, Magma Colossus, Caldera Tyrant boss, emberstone mining, ember gear and set, "Heart of the Caldera" quest, new biome art/music/ambience
 - Rifts: rotating floor modifiers (Inferno, Mire, Sanctuary, Armored, Swift, Frenzied, Brittle, Bountiful) that reshuffle every week, and rotating bosses (Ember Drake, Void Seraph, Caldera Tyrant)
 - Balance probe: `npm run sim` prints win rates per encounter, gear tier and level, plus rift floors. Finding: the AI-controlled party cannot pass the floor 10 Void Seraph (times out) or the floor 15 Tyrant even at level 30 in ember gear; check with a human before tuning
-- Art: world map repainted with the Spire and Caldera, icons for every location, rift key and ember items, bigger bag icons
+- Art: icons for all 27 achievements and the 6 ascension perks; world map repainted with the Spire and Caldera, icons for every location, rift key and ember items, bigger bag icons
 
 Deploy note: pushes made from the Copilot session stop at "action_required", so run the workflow by hand: `gh workflow run deploy.yml --ref main` (or approve the runs in the Actions tab).
 
 Still to do / ideas:
 - Hand playtest in a real browser: jobs, ascension, offline cap, Starfall Spire difficulty, map node position (74,70) on the existing map art
-- Icons for achievements and perks
 - Cloud save is untested against live GitHub; add a conflict check if two devices upload
 - Closed-tab alerts need a push server to be reliable
 - More content: further regions past the Caldera, more rift modifiers and bosses

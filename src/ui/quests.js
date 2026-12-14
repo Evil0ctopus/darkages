@@ -8,7 +8,7 @@ import { availableQuests, questProgress, canClaim, isDone, questDefs } from "../
 import { itemName } from "../items.js";
 import { ctx } from "./ctx.js";
 import { goalList } from "../goals.js";
-import { esc, plain, bar, gold } from "./util.js";
+import { esc, plain, bar, gold, badgeIcon } from "./util.js";
 
 // ---- Quests -----------------------------------------------------------------------------
 export function renderQuests() {
@@ -31,7 +31,7 @@ export function renderQuests() {
   const achs = Object.entries(achievementDefs).map(([id, a]) => {
     const p = achievementProgress(state, a);
     const done = hasAchievement(state, id);
-    return `<div class="ach ${done ? "done" : ""}"><b>${done ? "🏆" : "○"} ${esc(a.name)}</b><div class="note">${esc(a.desc)}${done ? "" : ` (${p.have}/${p.need})`}</div></div>`;
+    return `<div class="ach ${done ? "done" : ""}">${badgeIcon("achievements", id)}<div><b>${done ? "🏆" : "○"} ${esc(a.name)}</b><div class="note">${esc(a.desc)}${done ? "" : ` (${p.have}/${p.need})`}</div></div></div>`;
   }).join("");
   const goalRow = (g) => `<div class="row ${g.claimed ? "active" : ""}"><div class="info"><b>${esc(g.label)}: ${g.have}/${g.need}</b>
       <small>${gold(g.gold)}${g.items ? ` + ${esc(plain(g.items))}` : ""}</small>${bar(g.have / g.need)}</div>
@@ -43,7 +43,7 @@ export function renderQuests() {
     ? `<div class="ascend-box"><b>Ascend</b> — start a new game with a permanent +${BONUS_PER_ASCENSION * 100}% XP and gold bonus per ascension. You earn an ascension perk point; achievements and perks are kept, everything else resets.
       <div><button class="go" data-act="ascend">Ascend now</button></div></div>`
     : "";
-  const perkRows = asc ? Object.entries(PERKS).map(([id, p]) => `<div class="row"><div class="info"><b>${esc(p.name)}</b> <small>rank ${perkRank(state.perks, id)}/${p.max} · ${esc(p.desc)}</small></div>
+  const perkRows = asc ? Object.entries(PERKS).map(([id, p]) => `<div class="row">${badgeIcon("perks", id)}<div class="info"><b>${esc(p.name)}</b> <small>rank ${perkRank(state.perks, id)}/${p.max} · ${esc(p.desc)}</small></div>
       <button class="small" data-act="perk" data-id="${id}" ${canBuyPerk(state, id) ? "" : "disabled"}>Rank up</button></div>`).join("") : "";
   const perkBox = asc ? `<div class="group"><h3>Ascension perks <small>${perkPoints(state)} point${perkPoints(state) === 1 ? "" : "s"} · 1 per ascension</small></h3>${perkRows}</div>` : "";
   const bonus = asc ? `<p class="note">Ascensions: ${asc} · battle XP and gold ×${ascensionBonus(state).toFixed(1)}</p>` : "";
