@@ -1,5 +1,54 @@
 # Darkages – Project Plan
 
+## Active roadmap: explorable world and player-built camp
+
+The user approved this direction on 2026-12-17. This section supersedes the
+historical idle/tactics direction below for new development; it does not describe
+features already shipped. Design: [docs/DESIGN.md](docs/DESIGN.md).
+Restart checkpoint: [docs/HANDOFF.md](docs/HANDOFF.md).
+Art requirements: [art/MANIFEST.md](art/MANIFEST.md).
+
+The shipped 7x6 Whisperwood clearing is not the target experience. Build a
+scrolling world with direct character control, physical interactions, playable
+fishing, a placeable camp and fully animated party combat with tactical pause.
+Preserve the existing game during the transition.
+
+| Milestone | Dependencies | Acceptance gate | Status |
+|---|---|---|---|
+| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; pending review |
+| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 approval | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Not started on this branch |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Not started |
+| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
+| [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
+| [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
+| [M6: Integration and expansion gate](https://github.com/Evil0ctopus/darkages/issues/60) | M3, M4, M5 | Explore -> gather/fish -> build/craft -> fight -> save/reload works on desktop and touch; user playtest accepted | Not started |
+
+M3, M4 and M5 do not depend on one another, but must share the world, input,
+animation and save contracts from M1/M2. Implement in that order unless the user
+reprioritizes. Do not generate the full 24-job roster before the slice is accepted.
+M6 integrates and playtests the combined loop; broad content expansion begins
+only after user approval of that slice.
+
+### First M1 task
+
+Inspect `src/main.js`, `src/save.js`, `src/time.js`, the UI context/rendering,
+input handlers and browser tests. Document the minimal scene/save integration
+contract in the foundation issue, check the selected Phaser version before adding
+it, and introduce an opt-in scrolling scene without replacing current travel or
+combat. Use temporary existing assets explicitly labeled as placeholders until
+the new animation specifications are proven.
+
+### Checkpoint and release rules
+
+Each task needs a pushed commit, an updated issue and a handoff entry. Keep work
+in reviewable PRs. Passing automated checks is necessary but does not mean the user
+has approved the feel or artwork. No automatic live replacement of the old game.
+
+## Historical shipped roadmap
+
+The following records the original game and earlier milestones. Counts and
+status statements are historical, not an inventory of the current code.
+
 A browser, time-based idle/tactical RPG. Heavily inspired by StepCraft's gameplay loop and pixel-art style, and by tactical job-system RPGs, but with original names, characters, art and world.
 
 ## Core idea
