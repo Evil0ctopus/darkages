@@ -2,6 +2,19 @@
 
 ## Latest checkpoint
 
+- The user paused experimental world work and chose to expand the existing
+  playable game, preserving saves and core rules. The durable checklist is
+  `docs/PLAYABLE-GAME-ROADMAP.md`. Work on
+  `copilot/playable-game-improvements`, based on `main`, not the experimental
+  branches. First slice: Bag skill XP, next unlocks and activity/recipe locations.
+  Deeper specializations, items, battles and maps remain planned. No experimental
+  merging or deployment is authorized by this change in direction.
+  The first slice is implemented in `src/ui/bag.js`, with focused UI and mobile
+  browser coverage. All 247 unit tests, lint, production build and two targeted
+  browser scenarios passed. Dedicated secret scanning, automated review and
+  CodeQL tools were unavailable. The feature awaits review and release; next
+  expand item sources and recipe guidance, then design meaningful skill choices.
+
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.
   A tent costs five oak logs and a campfire three; moving is free, dismantling

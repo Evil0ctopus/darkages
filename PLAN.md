@@ -1,5 +1,13 @@
 # Darkages – Project Plan
 
+## Current priority: improve the playable game
+
+The experimental world is paused at the user's request. Expand the existing
+game and preserve its saves and rules, starting with information and skills,
+then battles and maps. Track work in
+[the playable-game roadmap](docs/PLAYABLE-GAME-ROADMAP.md).
+The world-overhaul plan below is retained for later, not the current work queue.
+
 ## Active roadmap: explorable world and player-built camp
 
 The user approved this direction on 2026-12-17. This section supersedes the
