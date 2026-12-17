@@ -6,6 +6,7 @@ import eco from "../../data/economy.json";
 import { canDo, skillLevel } from "../gather.js";
 import { squadOf, memberLevel } from "../party.js";
 import { canCraft } from "../craft.js";
+import { routeOpen } from "../quests.js";
 import { allPieces, pieceAffixes, enchantCost, rerollCost, canEnchant, canReroll, MAX_ENCHANT } from "../mystic.js";
 import { keysOf, riftFloor, riftBest, riftSeed, riftSupplies, riftEncounter, SUPPLIES, canUseSupply, modifierOf, canEnterRift, canDescend, roundLimit } from "../rift.js";
 import { formatDuration } from "../time.js";
@@ -52,10 +53,39 @@ export function renderGather() {
   }).join("");
 }
 
+function ingredientSources(state, item) {
+  const places = (field, id) => Object.entries(world.locations)
+    .filter(([, loc]) => (loc[field] ?? []).includes(id))
+    .map(([key, loc]) => `${loc.name}${routeOpen(state, key) ? "" : " (region locked)"}`);
+  const sources = [];
+  for (const [id, activity] of Object.entries(skillData.activities)) {
+    const rare = activity.rare?.item === item;
+    if (!(item in activity.yields) && !rare) continue;
+    const locations = places("activities", id);
+    if (locations.length) sources.push(`${activity.name} (${skillData.skills[activity.skill]} Lv ${activity.levelReq}${rare ? `, ${Math.round(activity.rare.chance * 100)}% chance` : ""}): ${locations.join(", ")}`);
+  }
+  for (const [id, recipe] of Object.entries(recipeData.recipes)) {
+    if (!(item in recipe.outputs)) continue;
+    const locations = places("crafting", id);
+    if (locations.length) sources.push(`${recipe.name} (${skillData.skills[recipe.skill]} Lv ${recipe.levelReq}): ${locations.join(", ")}`);
+  }
+  for (const [id, encounter] of Object.entries(encounterData)) {
+    if (!(item in (encounter.drops ?? {}))) continue;
+    const locations = places("encounters", id);
+    if (locations.length) sources.push(`Defeat ${encounter.name}: ${locations.join(", ")}`);
+  }
+  if (item in eco.buy) {
+    const locations = eco.shopLocations.map((key) => `${world.locations[key].name}${routeOpen(state, key) ? "" : " (region locked)"}`);
+    sources.push(`Buy for ${eco.buy[item]}g: ${locations.join(", ")}`);
+  }
+  return sources;
+}
+
 export function renderCraft() {
   const { state } = ctx;
   const loc = world.locations[state.location];
   const bySkill = {};
+  const sourceCache = new Map();
   for (const id of loc.crafting) (bySkill[recipeData.recipes[id].skill] ??= []).push(id);
   return Object.entries(bySkill).map(([skill, ids]) => {
     const xp = state.skills?.[skill] ?? 0;
@@ -65,8 +95,18 @@ export function renderCraft() {
       const running = state.craft?.id === id;
       const lvOk = lv >= r.levelReq;
       const out = Object.keys(r.outputs).map((k) => `${itemIcon(k)}<b>${esc(itemName(k))}</b>${r.outputs[k] > 1 ? ` ×${r.outputs[k]}` : ""}${statText(k) ? ` <small class="stat">${esc(gearKind(k))} · ${esc(statText(k))}</small>` : ""}`).join(", ");
+      const missing = Object.entries(r.inputs)
+        .filter(([item, count]) => (state.inventory?.[item] ?? 0) < count)
+        .map(([item, count]) => `${count - (state.inventory?.[item] ?? 0)} ${itemName(item)}`);
+      const sources = Object.keys(r.inputs).map((item) => {
+        if (!sourceCache.has(item)) sourceCache.set(item, ingredientSources(state, item));
+        const found = sourceCache.get(item);
+        return `<li><b>${esc(itemName(item))}</b>: ${esc(found.length ? found.join("; ") : "No listed gathering, crafting, encounter or market source.")}</li>`;
+      }).join("");
       return `<div class="row ${running ? "active" : ""}"><div class="info">${out}
-        <div class="chips">${costChips(r.inputs)}</div><small>${formatDuration(r.durationMs)} · ${r.xp} XP</small></div>
+        <div class="chips">${costChips(r.inputs)}</div><small>${formatDuration(r.durationMs)} · ${r.xp} XP</small>
+        ${running ? `<p class="note">Materials for this cycle have already been used. Crafting repeats while materials last.</p>` : missing.length ? `<p class="note">Missing: ${esc(missing.join(", "))}.</p>` : ""}
+        <details><summary>Where to find ingredients</summary><ul>${sources}</ul><small>Other sources may also exist.</small></details></div>
         ${lvOk ? "" : reqChip(skill, r.levelReq)}
         <button data-act="craft" data-id="${id}" ${running || canCraft(state, id) ? "" : "disabled"} class="${running ? "stop" : ""}">${running ? "Stop" : "Craft"}</button></div>`;
     }).join("");

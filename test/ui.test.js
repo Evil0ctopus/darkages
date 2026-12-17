@@ -6,7 +6,7 @@ import { ensureGoals } from "../src/goals.js";
 import { newState } from "../src/save.js";
 import { ctx } from "../src/ui/ctx.js";
 import { renderMap, renderLocInfo } from "../src/ui/world.js";
-import { renderHere } from "../src/ui/here.js";
+import { renderCraft, renderHere } from "../src/ui/here.js";
 import { renderParty } from "../src/ui/party.js";
 import { renderBag } from "../src/ui/bag.js";
 import { renderQuests } from "../src/ui/quests.js";
@@ -98,6 +98,35 @@ describe("view modules", () => {
       clean(renderBag());
       clean(renderQuests());
     }
+  });
+
+  it("explains missing ingredients and their gathering, crafting, battle and market sources", () => {
+    ctx.state = { ...newState("harbor"), inventory: { minnow: 1 } };
+    const before = structuredClone(ctx.state);
+    const html = renderCraft();
+    expect(html).toContain("Missing: 1 Minnow.");
+    expect(html).toContain("Fish minnows (Fishing Lv 1): Port Haven, Whisperwood");
+    expect(html).toContain("Buy for 5g: Port Haven, Ashen Keep (region locked)");
+    expect(html).toMatch(/data-id="cook_minnow" disabled/);
+    expect(ctx.state).toEqual(before);
+
+    ctx.state = { ...newState("ruins"), inventory: {} };
+    const ruins = renderCraft();
+    expect(ruins).toContain("Smelt copper bar (Smithing Lv 1): Sunken Ruins");
+    expect(ruins).toContain("Defeat Wolf Pack: Whisperwood");
+    expect(ruins).toContain("Chop ironbark (Woodcutting Lv 3)");
+    expect(ruins).toContain("region locked");
+  });
+
+  it("labels rare sources and does not report paid ingredients as missing during a craft", () => {
+    ctx.state = { ...newState("keep"), inventory: {} };
+    expect(renderCraft()).toContain("Mine copper (Mining Lv 1, 3% chance): Sunken Ruins");
+
+    ctx.state = { ...newState("harbor"), inventory: {}, craft: { id: "cook_minnow", elapsed: 0 } };
+    const active = renderCraft().split('data-id="cook_minnow"')[0];
+    expect(active).toContain("Materials for this cycle have already been used.");
+    expect(active).not.toContain("Missing:");
+    expect(active).toContain('data-act="craft"');
   });
 });
 

@@ -84,3 +84,31 @@ test("service worker serves fresh sprites instead of a stale cached copy", async
   });
   expect(result.served).toBe(result.size);
 });
+
+test("explains recipe ingredients and their sources on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Knight/ }).click();
+  await page.getByRole("button", { name: "Begin adventure" }).click();
+  await page.getByRole("tab", { name: /Port Haven/ }).click();
+  await page.getByRole("button", { name: /Craft/ }).click();
+  const recipe = page.locator(".row").filter({ has: page.locator('[data-act="craft"][data-id="cook_minnow"]') });
+  await expect(recipe).toContainText("Missing: 2 Minnow.");
+  await expect(recipe.getByRole("button", { name: "Craft" })).toBeDisabled();
+  await recipe.getByText("Where to find ingredients").click();
+  await expect(recipe).toContainText("Fish minnows (Fishing Lv 1): Port Haven, Whisperwood");
+  await expect(recipe).toContainText("Buy for 5g");
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem("darkages-save-v1"));
+    save.inventory = { ...save.inventory, minnow: 2 };
+    save.lastTick = Date.now();
+    localStorage.setItem("darkages-save-v1", JSON.stringify(save));
+  });
+  await page.reload();
+  await page.getByRole("tab", { name: /Port Haven/ }).click();
+  await page.getByRole("button", { name: /Craft/ }).click();
+  await recipe.getByRole("button", { name: "Craft" }).click();
+  await expect(recipe).toContainText("Materials for this cycle have already been used.");
+  await expect(recipe).not.toContainText("Missing:");
+  await expect(recipe.getByRole("button", { name: "Stop" })).toBeEnabled();
+});

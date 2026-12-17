@@ -326,3 +326,17 @@ At each completed task, replace the current-status/next-task entries with realit
 link its issue/PR, record checks actually run and push the checkpoint. Do not store
 tokens, credentials, personal save data or machine-specific paths here.
 User approval is required before merging/deploying experimental milestones.
+
+## Playable-game recipe guidance checkpoint
+
+The user paused experimental work and chose the existing playable game. On
+`copilot/recipe-ingredient-guidance`, the Craft view explains missing inputs and
+lists gathering, crafting, encounter and market sources, including rare chances
+and quest-locked regions. It identifies inputs already paid for an active cycle;
+the underlying crafting and save rules are unchanged. Changed: `src/ui/here.js`,
+`test/ui.test.js`, `e2e/smoke.spec.js`, and README. This independent change is
+for review alongside the earlier skill-information update, not a release.
+Next, review both in the combined preview and continue the playable-game roadmap.
+Validation: 248 unit tests, lint, production build and all 44 browser cases
+passed. Dedicated secret scanning, automated review and CodeQL were unavailable
+in this session.
