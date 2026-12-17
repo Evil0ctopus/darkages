@@ -1,6 +1,6 @@
 // Caches the app shell and assets so the game opens offline. Only Vite's content-hashed /assets/ files are cache-first;
 // pages and unhashed files (sprites, items, backgrounds) are network-first so updated art is never masked by a stale copy.
-const CACHE = "darkages-v2";
+const CACHE = "darkages-v3";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(self.skipWaiting());
@@ -9,22 +9,37 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^darkages-v\d+$/.test(k) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+  // Never fall back to an old shell on refresh; retain the new shell for offline reopening.
+  if (url.searchParams.has("_update")) {
+    e.respondWith(fetch(req, { cache: "no-store" }).then(async (res) => {
+      if (req.mode === "navigate" && res.ok && res.headers.get("content-type")?.includes("text/html")) {
+        url.searchParams.delete("_update");
+        const cache = await caches.open(CACHE);
+        for (const shell of new Set([url.href, new URL("./", url).href])) {
+          await cache.put(shell, res.clone());
+        }
+      }
+      return res;
+    }));
+    return;
+  }
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(req);
-      const network = fetch(req).then((res) => {
+      const hashed = url.pathname.includes("/assets/");
+      const network = fetch(req, { cache: hashed ? "default" : "no-cache" }).then((res) => {
         if (res.ok) cache.put(req, res.clone());
         return res;
       }).catch(() => cached);
-      const hashed = new URL(req.url).pathname.includes("/assets/");
       return hashed && cached ? cached : network;
     }),
   );
@@ -34,6 +49,7 @@ self.addEventListener("fetch", (e) => {
 let arrivalTimer = null;
 self.addEventListener("message", (e) => {
   const msg = e.data ?? {};
+  if (msg.type === "activate-update") e.waitUntil(self.skipWaiting());
   if (msg.type === "cancel") clearTimeout(arrivalTimer);
   if (msg.type === "arrival") {
     clearTimeout(arrivalTimer);

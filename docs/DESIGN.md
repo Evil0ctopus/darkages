@@ -9,6 +9,19 @@ systems remain available until replacements are integrated, verified and approve
 Stardew Valley is a reference for direct movement, interaction and a sense of
 place, not a source of assets, characters, maps or an exact interface to copy.
 
+### Safe game updates
+
+Settings -> App provides an explicit online check-and-reload action, not an
+automatic gameplay interruption. Successfully save before checking the network;
+verify fresh HTML and worker activation, then save the latest state before
+evicting downloaded Darkages files and reloading. Never clear localStorage or
+unregister the worker: save data, preferences and push subscriptions must survive.
+Scope cache cleanup to Darkages, retain the refreshed shell for offline reopening,
+and report failures without reloading. Unhashed files revalidate the HTTP cache;
+hashed build files remain cache-first. Old running tabs need a reload to execute
+new code; a Settings button cannot retroactively appear in an already-loaded copy.
+No save-format migration is involved.
+
 ### Experience and first playable scope
 
 - The world is the primary play surface: top-down movement, camera following the

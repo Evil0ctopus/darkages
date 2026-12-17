@@ -21,6 +21,7 @@ import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setCha
 import { syncPush, clearPush } from "./push.js";
 import { arrivedAt, notifyArrival, armArrival, disarmArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
 import { loadState, saveState, resetState, shareCode, importCode } from "./save.js";
+import { refreshGame } from "./update.js";
 import { getToken, setToken, cloudUpload, cloudDownload, ConflictError } from "./cloud.js";
 import { itemName } from "./items.js";
 import { maybeTrigger, eventDef, canChoose, chooseEvent, dismissEvent } from "./events.js";
@@ -362,6 +363,23 @@ $("install").onclick = async () => {
   installPrompt = null;
   $("install").hidden = true;
 };
+const updateUrl = new URL(location.href);
+if (updateUrl.searchParams.has("_update")) {
+  updateUrl.searchParams.delete("_update");
+  history.replaceState(null, "", updateUrl.href);
+  $("update-status").textContent = "Game files refreshed. Your save was kept.";
+}
+$("update-game").onclick = async () => {
+  const button = $("update-game");
+  button.disabled = true;
+  try {
+    await refreshGame(() => saveState(state), (message) => { $("update-status").textContent = message; });
+  } catch (error) {
+    $("update-status").textContent = `Update not completed: ${error.message} Your save has not been deleted.`;
+  } finally {
+    button.disabled = false;
+  }
+};
 $("export").onclick = async () => {
   const text = await shareCode(state);
   try {
@@ -520,7 +538,7 @@ setInterval(frame, 250);
 frame();
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: "none" })
     .then(() => navigator.serviceWorker.ready)
     .then(() => state.travel && armArrival(state.travel, world.locations[state.travel.to].name)) // a restarted worker lost its timer
     .catch(() => {});

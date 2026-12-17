@@ -2,6 +2,60 @@
 
 ## Latest checkpoint
 
+- PR #70 CI follow-up (`copilot/save-safe-updates`): job 154522106085 failed
+  because the `/darkages/` battle test could not find the grid after reload.
+  The fixture was written into a running game's storage, where its 250ms
+  autosave could overwrite it before reload. `e2e/battle.spec.js` now applies
+  each fixture before game startup, once per preparation, preserving later
+  reload tests. Twelve repeated targeted browser cases passed on the prior PR
+  head; on the updated PR head, lint, 239 unit tests and all 38 browser cases
+  passed (including the production build). The log lacks the failed page
+  snapshot, so the overwrite is a likely cause, not confirmed.
+  Next: verify current PR CI, review PR #70, and obtain approval before merge
+  or deployment; then verify the existing Chrome game.
+
+- PR #70 review follow-up (`copilot/save-safe-updates`): preliminary update
+  fetches leave the offline shell untouched, and the final save precedes cache
+  cleanup so failure keeps offline files and the current page. Changed paths:
+  `public/sw.js`, `src/update.js`, `test/update.test.js`, `PLAN.md`,
+  `docs/DESIGN.md`, `docs/HANDOFF.md`.
+  Checks: all 15 targeted update tests, all 239 unit tests, lint, production build
+  and all 38 browser scenarios passed. Chromium installation resolved the initial
+  browser-launch blocker. CodeQL found no alerts; secret scanning found no secrets.
+  Exact next task: review PR #70 before merge/deployment, then verify the user's
+  existing Chrome game. No merge or deployment performed here.
+
+- Save-preserving update recovery: branch `copilot/save-safe-updates`, based on
+  current `main` (`66504c4`, merged/deployed PR #69). The user reports that a fresh
+  Edge game renders battle sprites but the existing Chrome game does not.
+  Publication: [PR #70](https://github.com/Evil0ctopus/darkages/pull/70) targets
+  `main`; the implementation checkpoint is pushed. Not merged or deployed.
+  Settings -> App now has **Check for updates & reload**. It saves first, checks
+  fresh HTML, updates/activates the existing worker with bounded waits, saves
+  the latest state, clears only `darkages-v<number>` file caches and performs a
+  cache-busted reload. It leaves localStorage and notification subscriptions
+  alone. Accessible status reports offline, storage and worker failures without
+  reloading, and double-clicks are prevented. No save migration is needed.
+  The new worker is `darkages-v3`; unhashed fetches also revalidate the HTTP cache,
+  activation no longer deletes unrelated apps' caches, and refreshed HTML is
+  retained under its canonical URL so the next offline reopen still works.
+  Changed paths: `index.html`, `src/main.js`, `src/update.js`, `public/sw.js`,
+  `test/update.test.js`, `e2e/update.spec.js`, README and these progress/design docs.
+  All 237 unit tests, lint, production build and all 38 browser scenarios pass.
+  Additional real-worker checks at `/darkages/` verify update/offline reopening
+  and upgrade from the exact previous Pages artifact's v2 worker to v3 without
+  losing the existing save or another app's cache.
+  After the final query-URL offline alias refinement, all 237 unit tests, lint
+  and the six smoke/update browser cases passed again. Direct patch review is
+  complete; a limited common-secret-pattern scan found no matches. This is not a dedicated
+  scanner. GitGuardian's PR check also passed on the implementation commit.
+  Dedicated review, CodeQL and secret-scanning tools are unavailable in this session.
+  **Exact next task:** review/merge this bounded update fix, then have the user reopen
+  the same Chrome game once to receive the button and verify existing progress
+  and battle sprites. An already-loaded old copy cannot acquire a new button
+  without loading new code; use a fresh query on the same origin, never clear site
+  data. Close other old game tabs. Do not mark the world milestones complete.
+
 - Battle sprites follow-up (2026-12-17): user reports live living units are blank
   while defeated enemies show. Reproduced in a production build: relative CSS
   sprite URLs resolve against the hashed stylesheet's `assets/` directory, unlike
@@ -10,7 +64,10 @@
   verify the actual rendered image URL and decoding at `/` and `/darkages/`
   through movement, impacts and turns. Follow-up PR #69 also contains the
   result-music correction. All 224 unit tests, lint, production build and all 35
-  browser scenarios pass. Publication and live user verification remain pending.
+  browser scenarios pass. PR #69 merged and its Pages deployment succeeded.
+  The exact deployed artifact also renders correctly locally with a real worker.
+  Direct live-site DNS is unavailable here; live verification in the user's
+  existing Chrome game remains pending.
   Checklist: `docs/BATTLE-PROGRESS.md`.
 
 - Battle presentation release (2026-12-17): user playtested and approved shared

@@ -21,6 +21,16 @@ Time-based pixel-art tactical RPG for the browser. Travel, gather, craft and fig
 - **Alerts:** local arrival notifications, plus optional closed-tab push alerts through a small Cloudflare Worker, see [worker/README.md](worker/README.md).
 - **Installable (PWA)** and playable offline after the first load. Saves live in `localStorage`; use Export / Import to back them up.
 
+If an existing game seems stuck on old artwork or code, use **Settings → App →
+Check for updates & reload** while online. It saves current progress, checks for
+fresh files, refreshes only Darkages' downloaded caches and reloads. Heroes, items,
+progress, preferences and notification subscriptions are kept; this is not Reset.
+If saving or the update fails, an explanation appears without reloading.
+Close other old game tabs too: already-open tabs keep running their loaded code.
+For a copy too old to have this button, close it and reopen the same game address
+with a fresh query, such as `?v=refresh-1`, once online. Do not clear site data:
+that would delete this browser's save. Chrome and Edge have separate saves.
+
 Keyboard: keys `1`-`6` switch tabs; in Whisperwood's Explore view use arrows or WASD to move (touch movement buttons are also available). Battles are fully playable from the keyboard (arrows + Enter, `M`, `1`-`9`, `E`). Exploration position resets when you leave or reload; gathering continues as usual.
 
 ## Develop
