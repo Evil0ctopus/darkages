@@ -33,15 +33,15 @@ only after user approval of that slice.
 
 Current task: stabilize post-merge browser CI on `copilot/fix-world-preview-camera-test`.
 PR #70 added save-preserving update recovery and is merged to `main`, but its
-merge workflow failed the world-preview camera E2E assertion and skipped Pages
-deployment. The assertion compared the camera offset as well as the player
+merge workflow initially failed the world-preview camera E2E assertion; its
+second attempt passed and deployed successfully. The assertion compared the camera offset as well as the player
 position; camera follow can adjust slightly after a no-op action. The local fix
 checks player x/y only and waits for numeric position attributes before tests
 sample them. Lint, all 239 unit tests, production build and all 38 browser tests
 pass locally; the two affected browser scenarios also pass five repeated runs
-each. The fix is not yet pushed. Next: publish the bounded fix and wait for CI,
-then verify the existing Chrome save and battle art after successful deployment.
-Do not clear browser site data. Older tabs need a fresh navigation to load the
+each. Next: publish the bounded fix and wait for CI. The user confirmed that
+battle sprites work in the existing game. Do not clear browser site data.
+Older tabs need a fresh navigation to load the
 update control; no save schema change is needed.
 
 Shipped legacy battle release follow-up (PR #69): fix production CSS sprite URL resolution
