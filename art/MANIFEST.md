@@ -1,8 +1,8 @@
 # World overhaul art manifest
 
-Chest playtest: the user rejected the procedural placeholder. A generated
-closed-chest sprite now replaces it; user review is pending. An open-chest state
-and other A5 art remain to be produced.
+Chest playtest: the user rejected the procedural placeholder and found the first
+generated chest angled. A front-facing generated revision replaces it; user
+review is pending. An open-chest state and other A5 art remain to be produced.
 
 First M4 building slice: placed tents and campfires reuse the existing versioned
 M2 camp-prop assets. That slice introduced no new A5 artwork; placed campfires are
@@ -246,8 +246,24 @@ from the repository, so record every new prompt at generation time.
   alpha bounds are (5,13)-(43,48), exclusive right/bottom. The world uses origin
   (0.5, 1), depth at the tile bottom and a separate 1x1 tile collision footprint.
   It is static; no open animation or event frames are claimed.
+- Status: generated and formerly integrated; transparency, source padding and
+  runtime bounds checked and desktop/phone placement inspected. The user liked
+  it better but requested a straight front view, so v2 supersedes it.
+
+### A5 closed camp chest v2
+
+- Source: `art/sprites/world-camp-chest-v2.png`; references:
+  `art/sprites/world-camp-chest-v1.png` and `art/sprites/world-camp-props-v1.png`;
+  edited with the image-generation tool (underlying model undisclosed).
+- Exact prompt: “Edit the FIRST image (the existing original Darkages chest) to make its front face point STRAIGHT toward the player instead of diagonally sideways. Keep the same wooden planks, iron bands, central lock, chunky pixel-art style, outline, colors and overall proportions. Use the SECOND image only as a Darkages camp-art style reference. The chest must be symmetric left-to-right, with horizontal top and bottom edges, vertical left and right edges, a centered lock, and no left or right side face visible. A small evenly visible top surface is fine to match the game's overhead view, but do not rotate, cant, skew or show any corner-forward / three-quarter perspective. Show exactly one complete closed chest, centered with generous transparent padding on all sides, transparent background. No text, grid, other objects, ground, scenery, people, user interface or extended shadows. Create a source image for reproducible slicing into a 48x48 game sprite.”
+- Source image 1254x1254, one closed chest. `python3 tools/slice_world_art.py`
+  thresholds alpha at 180, crops its bounds, scales to fit 38x38 with nearest
+  neighbor, and bottom-centers it in `public/world/chest.png` (48x48). Runtime
+  alpha bounds are (5,15)-(43,48), exclusive right/bottom. The world uses origin
+  (0.5, 1), depth at the tile bottom and a separate 1x1 tile collision footprint.
+  It is static; no open animation or event frames are claimed.
 - Status: generated and integrated; transparency, source padding and runtime
-  bounds checked and desktop/phone placement inspected. User approval remains pending.
+  bounds checked. User approval remains pending.
 
 ### A1 walking v2
 

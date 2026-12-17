@@ -428,7 +428,7 @@ test.describe("camp building on the deployed base path", () => {
       }
       return { width: canvas.width, height: canvas.height, left, right, top, bottom };
     }, artwork.url());
-    expect(bounds).toEqual({ width: 48, height: 48, left: 5, right: 42, top: 13, bottom: 47 });
+    expect(bounds).toEqual({ width: 48, height: 48, left: 5, right: 42, top: 15, bottom: 47 });
     await page.getByRole("button", { name: "5 Build" }).click();
     await page.getByLabel("Camp object").selectOption("campfire");
     await page.getByRole("button", { name: "Action (E)", exact: true }).click();

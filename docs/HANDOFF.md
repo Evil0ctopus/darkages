@@ -2,6 +2,14 @@
 
 ## Latest checkpoint
 
+- Chest orientation feedback: the user liked the generated chest better but
+  asked for it to face straight toward the player. A front-facing v2 source
+  replaces the angled v1 runtime sprite through the same slicing and asset-hash
+  pipeline. Slicing reproduced the runtime image and hash manifest; 254 unit
+  tests, lint, production build and 56 browser scenarios passed. Dedicated secret
+  scanning, CodeQL and automated review tools were unavailable. Next: reload the
+  chest playtest and review the new orientation; user approval remains pending.
+
 - Chest art feedback: the user rejected the procedural placeholder because it
   did not follow the established artwork pipeline. Replaced it with an original
   generated closed-chest source using the camp-prop sheet as the style reference;

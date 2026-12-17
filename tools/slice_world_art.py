@@ -332,7 +332,7 @@ def make_camp_props():
 
 
 def make_chest():
-    source = crisp_alpha(Image.open(SOURCES / "world-camp-chest-v1.png"))
+    source = crisp_alpha(Image.open(SOURCES / "world-camp-chest-v2.png"))
     if source.size != (1254, 1254):
         raise ValueError(f"Unexpected chest source dimensions: {source.size}")
     bounds = source.getbbox()
