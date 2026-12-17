@@ -20,6 +20,10 @@
   review tools were unavailable. Next: user playtest the encounter and feedback;
   no merge or deployment without approval. PR #73 is an unapproved real-time
   experiment, and PR #74 holds the broader gameplay checklist.
+  The first branch CI run failed an existing battle test that polled the brief
+  windup after it had already passed. The test now records phase transitions and
+  enemy position with a MutationObserver, retaining its sequencing and reload
+  assertions; eight repeated runs passed with two workers. Rerun branch CI.
 
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.
