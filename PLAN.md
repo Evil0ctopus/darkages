@@ -31,11 +31,20 @@ only after user approval of that slice.
 
 ### Current checkpoint and next task
 
-Legacy battle release follow-up: fix production CSS sprite URL resolution
+Current task: save-preserving update recovery on `copilot/save-safe-updates`.
+Settings -> App now offers an online update/reload action that saves first,
+checks fresh HTML and the worker, clears only Darkages file caches and saves
+again before reloading. It does not reset progress or unregister push alerts.
+Offline or storage failures are shown without reloading. Publication and the
+user's existing Chrome-game verification are next; older tabs need one fresh
+navigation to receive the new button. No save schema change is needed.
+
+Shipped legacy battle release follow-up (PR #69): fix production CSS sprite URL resolution
 (living units requested `assets/sprites/` while defeat images used `sprites/`)
 and final-impact music timing. Reproduced and regression-covered at both root and
 GitHub Pages `/darkages/` paths. See `docs/BATTLE-PROGRESS.md`; distinct skill
-animations remain deferred and M5 is not complete.
+animations remain deferred and M5 is not complete. The exact deployed artifact
+renders correctly locally; direct live-site DNS is unavailable in this session.
 
 The foundation branch adds a lazy-loaded Phaser 3.90.0 sandbox, data-defined
 96x72-tile proving ground, continuous camera-follow movement, keyboard/held touch

@@ -7,8 +7,8 @@ fix. Keep this independent of the unfinished scrolling-world M2/M3 branch.
 Worktree: `/tmp/darkages-swfix`. The user approved the shared-effect first pass
 and requested release on 2026-12-17. Unique skill animations are explicitly
 deferred. Current `main`, including the world preview and cache fix, is integrated;
-the first pass is deployed. The open follow-up adds the result-music correction
-and fixes production animated-sprite URL resolution.
+the first pass is deployed. Follow-up PR #69 is also merged and deployed, with
+the result-music correction and production animated-sprite URL fix.
 
 Goal: original, readable tactical battles in which allies and enemies stay alive
 in idle poses, move between tiles, visibly perform their chosen attack, and react
@@ -66,8 +66,17 @@ during hit feedback and after a full enemy turn.
 
 ## Next task
 
-Release the production sprite-path and result-music corrections. Shared
-procedural effects and existing derived unit strips are integrated; bespoke
+The production sprite-path and result-music corrections shipped in PR #69.
+The user reports a fresh Edge game works but the existing Chrome copy still has
+old rendering. The exact successful Pages artifact was downloaded and tested
+locally with a real worker: living sprites render before and after kills,
+movement and turns. Direct access to the live hostname fails DNS here, so this
+is artifact verification, not a claim of testing the remote site.
+The current follow-up adds a save-preserving Settings update/reload button;
+publication and verification in that existing Chrome game remain next.
+Do not clear browser site data, which contains the save.
+
+Shared procedural effects and existing derived unit strips are integrated; bespoke
 multi-frame walking, weapon swings and casting art are still future polish, not
 completed work. No new character art has been generated.
 
