@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   previewMap, previewSpawn, previewPosition, movePreview, transitionPreview, advancePreviewAction, canStand,
-  previewPractice, previewWalkFrame, previewPaths,
+  previewAction, previewTarget, previewAssetUrl, previewWalkFrame, previewPaths,
 } from "../src/worldPreview.js";
 import { advance } from "../src/time.js";
 
@@ -107,30 +107,48 @@ describe("scrolling world simulation", () => {
     expect(advancePreviewAction(0, 100).events).toEqual([]);
   });
 
-  it("stages safe, reachable practice targets with exactly one contact per test", () => {
-    for (const kind of ["walk", "chop", "attack"]) {
-      const { position, target, clip } = previewPractice(kind);
-      expect(previewPosition(position).recovered).toBe(false);
-      expect(position.map).toBe("camp");
-      if (!clip) continue;
-      const tile = previewMap.tileSize;
-      expect(position.facing).toBe("right");
-      expect(target.x * tile - position.x).toBeGreaterThanOrEqual(previewMap.radius);
-      expect(target.x * tile - position.x).toBeLessThanOrEqual(48);
-      expect(position.y).toBeGreaterThan(target.y * tile);
-      expect(position.y).toBeLessThan((target.y + target.height) * tile);
-      const events = [];
-      let step = { elapsed: 0 };
-      for (let i = 0; i < 10; i++) {
-        step = advancePreviewAction(step.elapsed, 100, clip);
-        events.push(...step.events);
-        expect(clip.sequence[step.frame]).toBeGreaterThanOrEqual(0);
-        expect(clip.sequence[step.frame]).toBeLessThan(6);
+  it("accepts only compatible targets inside the exact tool range, without moving the player", () => {
+    const position = { map: "camp", x: 448, y: 360, facing: "down" };
+    const original = { ...position };
+    expect(previewTarget(position, "axe").id).toBe("practice-tree");
+    expect(previewAction(position, "axe").kind).toBe("chop");
+    expect(position).toEqual(original);
+    expect(previewAction({ ...position, x: 447.999 }, "axe")).toBeNull();
+    expect(previewAction(position, "sword")).toBeNull();
+    expect(previewAction({ ...position, x: 470, y: 504 }, "axe")).toBeNull();
+    expect(previewAction({ ...position, x: 470, y: 504 }, "sword").target.id).toBe("practice-dummy");
+    expect(previewAction(previewSpawn(), "axe")).toBeNull();
+    expect(() => previewAction(position, "__proto__")).toThrow("Unknown preview tool");
+  });
+
+  it("auto-faces reachable targets from each side and emits one contact per swing", () => {
+    for (const [tool, y, baseRow] of [["axe", 360, 0], ["sword", 504, 4]]) {
+      for (const [x, py, facing, row] of [
+        [470, y, "right", 2], [538, y, "left", 1],
+        [504, y - 34, "down", 0], [504, y + 34, "up", 3],
+      ]) {
+        const position = { map: "camp", x, y: py, facing: "down" };
+        expect(previewPosition(position).recovered).toBe(false);
+        const { clip, facing: actualFacing } = previewAction(position, tool);
+        expect(actualFacing).toBe(facing);
+        expect(clip.row).toBe(baseRow + row);
+        const events = [];
+        let step = { elapsed: 0 };
+        for (let i = 0; i < 10; i++) {
+          step = advancePreviewAction(step.elapsed, 100, clip);
+          events.push(...step.events);
+          expect(clip.sequence[step.frame]).toBeGreaterThanOrEqual(0);
+          expect(clip.sequence[step.frame]).toBeLessThan(6);
+        }
+        expect(step.done).toBe(true);
+        expect(events).toEqual(["contact"]);
       }
-      expect(step.done).toBe(true);
-      expect(events).toEqual(["contact"]);
     }
-    expect(() => previewPractice("__proto__")).toThrow("Unknown practice test");
+  });
+
+  it("versions artwork URLs without breaking deployment base paths", () => {
+    expect(previewAssetUrl("knight-walk", "/darkages/")).toMatch(/^\/darkages\/world\/knight-walk\.png\?v=[a-f0-9]{16}$/);
+    expect(() => previewAssetUrl("__proto__", "/")).toThrow("Unknown world artwork");
   });
 
   it("ties eight walking poses to distance rather than continuing to step at a wall", () => {

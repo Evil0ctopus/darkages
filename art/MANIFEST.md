@@ -1,9 +1,10 @@
 # World overhaul art manifest
 
 Status at M2: revised eight-frame directional walking, finer grass/dirt and path
-edges, camp props and right-facing axe/sword practice clips are integrated.
-The user requested smoother action and finer ground after the first playtest;
-the revision still needs approval. Both separately generated idle sheets were
+edges, camp props and directional axe/sword feedback clips are integrated.
+The user liked the original chop/attack artwork, but requested hotbar/range
+controls, visible swings and a walking-direction fix. Those integration changes
+and new vertical clips need playtest approval. Both separately generated idle sheets were
 rejected; stationary characters use a static walk frame.
 Existing derived eight-frame battle strips remain legacy assets, not proof that
 the other action animations below are complete.
@@ -57,7 +58,7 @@ explicitly if the first production batch reveals readability problems.
 
 | ID | Assets and required states | Needed by | Status |
 |---|---|---|---|
-| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | v2 walk and right-facing chop/attack demos integrated; idle rejected; full directional actions still planned; approval pending |
+| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | v2 walk and four-direction chop/attack feedback integrated; original right-facing swings received positive user feedback; new views/integration pending approval; idle rejected; other actions planned |
 | A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Revised grass/dirt/path edges, trees and camp props integrated; shorelines and approval pending |
 | A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Planned |
 | A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Planned |
@@ -260,20 +261,20 @@ from the repository, so record every new prompt at generation time.
   and weapon overlap across nominal cells require alpha threshold 180 and connected
   silhouette extraction. Slicer requires exactly 12 large components; source foot
   anchors are x=[112,390,630,857,1110,1375], y=439/879, at uniform scale 0.18.
-  Output `public/world/knight-practice.png` is 576x192, 96px cells, foot anchor
+  Initial output `public/world/knight-practice.png` was 576x192, 96px cells, foot anchor
   (48,80). Character height remains similar to the walk despite larger weapon cells.
 - Each row has six generated poses. Playback uses eight 100ms slots with source
   order [0,1,2,5,4,3,0,0]: anticipation, upper forward swing, horizontal contact,
   low recovery, then ready hold. Contact fires once at slot 4 / 400ms; completion
   at 800ms. These are six unique poses, not eight distinct generated frames.
-- Right-facing only. Test buttons explicitly stage at a safe camp tree/dummy;
+- Initial demo was right-facing only and staged at a safe camp tree/dummy;
   no inventory, XP, health, regeneration or persistent action state is changed.
   Contact tints the target and emits short procedural chips/sparks. Reduced motion
   freezes pose 0 and omits flying particles, but retains text/tint contact feedback.
   Blur, modal, hidden tab and close discard unfinished action/effects.
-- Status: generated/integrated; atlas articulation, unclipped weapons and scale
-  inspected. Browser tests exercise each action, one contact, interruption,
-  no rewards and reduced motion. User animation approval pending.
+- Status: original right-facing chop/attack received positive user feedback
+  ("animations look good"), but layering and teleporting controls needed changes.
+  Expanded views and the replacement hotbar/range interaction below need review.
 
 ### A2 ground v2 and path edges
 
@@ -324,3 +325,63 @@ from the repository, so record every new prompt at generation time.
   user approval pending.
 
 All current runtime outputs above are rebuilt with `python3 tools/slice_world_art.py`.
+
+### A1 front/back action extensions and cache-safe integration
+
+- Sources: `art/sprites/world-knight-practice-down-v1.png` and
+  `art/sprites/world-knight-practice-up-v1.png`. Both reference
+  `art/sprites/world-knight-practice-v1.png`; generated with the image-generation
+  tool (underlying model undisclosed). No new walking art was needed: every v2
+  walk row was inspected and the reported direction glitch was reproduced with
+  an old offline-cached six-column atlas.
+- Exact down prompt: “Create an ORIGINAL Darkages pixel-art ACTION sprite sheet of
+  the same blue-and-gold knight in the reference. EXACTLY 6 columns by 2 rows,
+  twelve full-body poses on transparent background. ALL characters face straight
+  DOWN toward viewer in the SAME top-down front view, with NO turns to the side.
+  Row 1 SIX successive frames of a two-handed AXE swing toward an object BELOW the
+  knight: ready, axe drawn back, axe lifted above helmet, descending overhead,
+  contact with axe head BELOW/in front of knight near the feet, low follow-through.
+  Row 2 same six stages with a SWORD strike toward BELOW the knight: ready, draw
+  back, high wind-up, descending, blade contact BELOW/in front near the feet,
+  recovery. All figures same proportions and firmly anchored boots, full weapons
+  and limbs visible with generous clear padding in every cell. Real articulated
+  arm/body/weapon poses, not rotating the whole character. Crisp chunky pixel art,
+  dark outlines, original design. No target, no glow, no shadows, no scenery, no
+  text or grid lines. Match the reference accepted action style and same armor silhouette.”
+- Exact up prompt: “Create an ORIGINAL Darkages pixel-art ACTION sprite sheet of
+  the same blue-and-gold knight in the reference. EXACTLY 6 columns by 2 rows,
+  twelve full-body poses on transparent background. ALL characters face UP/AWAY
+  from viewer: ONLY BACK of helmet, armor and body visible, NO gold face grille
+  visible in ANY frame, NEVER turn around or sideways. Fixed top-down back view,
+  same planted boots and proportions throughout. Row 1 SIX successive frames of a
+  two-handed AXE swing toward an object ABOVE the knight: ready, drawn back, high
+  overhead wind-up, descending forward away, contact extended ABOVE the knight,
+  follow-through. Row 2 same six stages of a SWORD strike toward ABOVE the knight:
+  ready, draw back, high wind-up, descending forward away, full forward/UP contact,
+  recovery. Full weapons and bodies visible in individual generous equal-sized
+  cells. Genuine articulated poses not whole-character rotations. Crisp chunky
+  pixel art, dark outlines, match reference armor palette and accepted action style.
+  No target, glow, shadows, text, gridlines or scenery.”
+- Both sources are 1536x1024 RGBA with twelve connected figures. The slicer uses
+  alpha threshold 180 and connected components; weapons crossing the row divider
+  are assigned by the figure's bottom, not its weapon's top. Down source foot x
+  anchors: [124,395,644,890,1144,1409], y=445/892, scale 0.16. Up anchors:
+  [124,399,635,864,1135,1380], y=469/915, scale 0.17. Both retain output origin (48,80).
+- Expanded `public/world/knight-practice.png` is 576x768, six 96px columns and
+  eight rows: axe down/left/right/up, sword down/left/right/up. Left mirrors the
+  complete articulated right clip, not a standing sprite. Down uses source order
+  [0,1,2,3,4,5,0,0]; other directions retain [0,1,2,5,4,3,0,0]. Eight 100ms slots,
+  one contact at slot 4; same reduced-motion and cancellation contracts.
+- Axe matches nearby oaks/pines; sword matches the practice dummy. Range is 32px
+  from the player's foot to the object's collision rectangle. Nearest compatible
+  target wins; actions auto-face it without moving the player and temporarily
+  render above that target. Idle/walking returns to ordinary world depth sorting.
+  Contact is feedback only, with no resources, health change or tool consumption.
+- Existing original copper axe/sword item icons are reused in the hotbar.
+  `data/world-art.json` contains generated SHA-256 prefixes for all runtime world
+  PNGs. Every world request includes its content version; loaded atlas dimensions
+  are checked before entry. This avoids an older cached layout being interpreted
+  with newer frame indices, without deleting saves or disabling offline caching.
+- Status: generated/integrated; new atlas transparency, clipping, anchors and runtime
+  views inspected. Original right-facing art received positive feedback; new vertical
+  art, controls and overall world feel still await user playtest approval.

@@ -9,6 +9,9 @@ terrain and camp scenery assets from versioned source sheets; run it with Python
 and Pillow after changing those sources. The practice clips and revised ground
 are for playtest review, not approved final art; see the manifest for measured
 layouts, anchors and timing.
+The slicer also writes `data/world-art.json` content hashes. Commit that manifest
+with changed runtime images; the preview uses it to avoid stale offline-cached
+sprite layouts. The art test verifies the hashes against the files.
 
 - `concepts/classes-v1.png` - first class concept sheet (AI-generated, original designs)
 - `sprites/classes-sheet-v1.png` - 4x4 sheet, front/back for 8 classes on flat green (#00FF00) for chroma-key cutout

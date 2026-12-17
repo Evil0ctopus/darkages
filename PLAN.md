@@ -17,7 +17,7 @@ Preserve the existing game during the transition.
 |---|---|---|---|
 | M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
 | [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; revised walking/ground and animation yard ready for another playtest; idle and shoreline art pending |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; hotbar/range actions, layering and cached-walk fix ready for playtest; idle and shoreline art pending |
 | [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
@@ -38,11 +38,16 @@ temporary; no gathering/building/combat gameplay is implemented in this sandbox.
 
 M2 has connected camp/forest maps, fixed camp scenery, safe transitions and v6
 map-position migration. In response to the first user playtest, the user selected
-an animation yard before functional gathering/combat. The revised preview adds
-eight-frame distance-driven walking, quieter grass/dirt textures with path edges,
-and visible Walk/Chop/Attack tests at a practice tree and dummy. The generated
-right-facing axe and sword clips have one contact and target feedback per swing;
-these demonstrations grant no rewards or damage. There is still no active
+an animation yard before functional gathering/combat. A second playtest liked the
+chop/strike artwork but requested physical hotbar controls and fixed layering.
+The preview now has Axe/Sword selection and one Action button, matching target
+range checks, auto-facing directional swings and front-of-target action rendering.
+Tool selection and Action never teleport the player; too far means no swing/hit.
+The walking-direction glitch was reproduced as a stale cached six-column sheet
+used by eight-column frame code; content-versioned asset URLs and loaded-layout
+checks address it. Eight-frame distance-driven walking, quieter ground/path edges,
+camp scenery and connected maps remain. At the user's choice these demonstrations
+still grant no resources, XP or damage. There is no active
 gathering, fishing, placement or real-time battle. Both idle sheets remain rejected,
 so stationary sprites are static. User approval of animation feel, genuine idle
 and shoreline art remain before M2 can be complete. See `docs/HANDOFF.md` and

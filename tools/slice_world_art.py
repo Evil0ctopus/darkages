@@ -2,6 +2,8 @@
 """Slice the original M2 source sheets into deterministic runtime assets."""
 
 from pathlib import Path
+from hashlib import sha256
+import json
 
 from PIL import Image, ImageOps
 
@@ -40,8 +42,7 @@ def make_walk_sheet():
     output.save(OUTPUT / "knight-walk.png")
 
 
-def make_practice_sheet():
-    source = crisp_alpha(Image.open(SOURCES / "world-knight-practice-v1.png"))
+def practice_figures(source):
     if source.size != (1536, 1024):
         raise ValueError(f"Unexpected practice sheet dimensions: {source.size}")
     # Weapons cross equal cell boundaries; extract connected silhouettes instead.
@@ -67,20 +68,33 @@ def make_practice_sheet():
             figures.append(points)
     if len(figures) != 12:
         raise ValueError(f"Expected 12 practice silhouettes, got {len(figures)}")
-    figures.sort(key=lambda points: (min(points) // width // 512, min(p % width for p in points)))
-    output = Image.new("RGBA", (6 * 96, 2 * 96))
-    anchors = [112, 390, 630, 857, 1110, 1375]
-    for index, points in enumerate(figures):
-        row, column = divmod(index, 6)
-        left, top = min(p % width for p in points), min(p // width for p in points)
-        right, bottom = max(p % width for p in points) + 1, max(p // width for p in points) + 1
-        figure = source.crop((left, top, right, bottom))
-        figure = figure.resize((round(figure.width * 0.18), round(figure.height * 0.18)), Image.Resampling.NEAREST)
-        x = 48 + round((left - anchors[column]) * 0.18)
-        y = 80 + round((top - (439 if row == 0 else 879)) * 0.18)
-        if x < 0 or y < 0 or x + figure.width > 96 or y + figure.height > 96:
-            raise ValueError(f"Practice frame clips at {row}:{column}")
-        output.alpha_composite(figure, (column * 96 + x, row * 96 + y))
+    figures.sort(key=lambda points: (max(points) // width // 512, min(p % width for p in points)))
+    return figures
+
+
+def make_practice_sheet():
+    output = Image.new("RGBA", (6 * 96, 8 * 96))
+    for direction, name, anchors, baselines, scale in [
+        (2, "world-knight-practice-v1", [112, 390, 630, 857, 1110, 1375], [439, 879], 0.18),
+        (0, "world-knight-practice-down-v1", [124, 395, 644, 890, 1144, 1409], [445, 892], 0.16),
+        (3, "world-knight-practice-up-v1", [124, 399, 635, 864, 1135, 1380], [469, 915], 0.17),
+    ]:
+        source = crisp_alpha(Image.open(SOURCES / f"{name}.png"))
+        for index, points in enumerate(practice_figures(source)):
+            row, column = divmod(index, 6)
+            left, top = min(p % source.width for p in points), min(p // source.width for p in points)
+            right, bottom = max(p % source.width for p in points) + 1, max(p // source.width for p in points) + 1
+            figure = source.crop((left, top, right, bottom))
+            figure = figure.resize((round(figure.width * scale), round(figure.height * scale)), Image.Resampling.NEAREST)
+            x = 48 + round((left - anchors[column]) * scale)
+            y = 80 + round((top - baselines[row]) * scale)
+            if x < 0 or y < 0 or x + figure.width > 96 or y + figure.height > 96:
+                raise ValueError(f"Practice frame clips at {name} {row}:{column}")
+            cell = Image.new("RGBA", (96, 96))
+            cell.alpha_composite(figure, (x, y))
+            output.alpha_composite(cell, (column * 96, (row * 4 + direction) * 96))
+            if direction == 2:
+                output.alpha_composite(ImageOps.mirror(cell), (column * 96, (row * 4 + 1) * 96))
     output.save(OUTPUT / "knight-practice.png")
 
 
@@ -177,3 +191,5 @@ if __name__ == "__main__":
     make_ground()
     make_tiles()
     make_camp_props()
+    versions = {path.stem: sha256(path.read_bytes()).hexdigest()[:16] for path in sorted(OUTPUT.glob("*.png"))}
+    (ROOT / "data" / "world-art.json").write_text(json.dumps(versions, indent=2) + "\n")

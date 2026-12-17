@@ -88,22 +88,38 @@
     }
   },
   "walk": { "frames": 8, "stride": 96 },
-  "practice": {
-    "walk": {
-      "label": "Walk test",
-      "position": { "map": "camp", "x": 360, "y": 360, "facing": "down" }
+  "tools": {
+    "axe": {
+      "label": "Axe",
+      "action": "chop",
+      "targets": ["oak", "pine"],
+      "range": 32,
+      "clip": {
+        "frames": 8, "frameMs": 100, "row": 0,
+        "sequences": {
+          "down": [0, 1, 2, 3, 4, 5, 0, 0],
+          "left": [0, 1, 2, 5, 4, 3, 0, 0],
+          "right": [0, 1, 2, 5, 4, 3, 0, 0],
+          "up": [0, 1, 2, 5, 4, 3, 0, 0]
+        },
+        "events": [{ "frame": 4, "name": "contact" }]
+      }
     },
-    "chop": {
-      "label": "Chop",
-      "target": "practice-tree",
-      "position": { "map": "camp", "x": 470, "y": 360, "facing": "right" },
-      "clip": { "frames": 8, "frameMs": 100, "sequence": [0, 1, 2, 5, 4, 3, 0, 0], "row": 0, "events": [{ "frame": 4, "name": "contact" }] }
-    },
-    "attack": {
-      "label": "Attack",
-      "target": "practice-dummy",
-      "position": { "map": "camp", "x": 470, "y": 504, "facing": "right" },
-      "clip": { "frames": 8, "frameMs": 100, "sequence": [0, 1, 2, 5, 4, 3, 0, 0], "row": 1, "events": [{ "frame": 4, "name": "contact" }] }
+    "sword": {
+      "label": "Sword",
+      "action": "attack",
+      "targets": ["dummy"],
+      "range": 32,
+      "clip": {
+        "frames": 8, "frameMs": 100, "row": 4,
+        "sequences": {
+          "down": [0, 1, 2, 3, 4, 5, 0, 0],
+          "left": [0, 1, 2, 5, 4, 3, 0, 0],
+          "right": [0, 1, 2, 5, 4, 3, 0, 0],
+          "up": [0, 1, 2, 5, 4, 3, 0, 0]
+        },
+        "events": [{ "frame": 4, "name": "contact" }]
+      }
     }
   },
   "actionProbe": {

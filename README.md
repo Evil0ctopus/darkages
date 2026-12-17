@@ -45,12 +45,15 @@ position; it does not yet include active gathering, fishing, building or combat.
 The preview always shows a Knight, not yet the selected party member. Legacy
 progress continues normally and the preview grants no rewards.
 Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.
-**Walk test**, **Chop test (E)** and **Attack test (F)** move the Knight to safe camp
-stations for animation review. Chop uses a practice tree; Attack uses a training
-dummy with hit feedback. These are right-facing animation demonstrations, not
-resource collection or real battles. Tests can be repeated without consuming items;
-leaving or losing focus cancels an unfinished swing. Reduced motion keeps the
-character pose still while preserving contact feedback.
+Select **Axe (1)** or **Sword (2)** in the bottom hotbar, walk near a tree or the
+camp practice dummy, then press **Action (E)**. Selection and actions never teleport
+the Knight. The axe targets nearby oaks/pines; the sword targets the dummy. A
+highlight and hint show when a compatible target is in range; out-of-range actions
+cause no swing or hit. Actions auto-face the target and stay visible in front of it.
+These are feedback-only demonstrations, not resource collection or real battles.
+Selecting a tool, leaving or losing focus cancels an unfinished swing. Reduced
+motion keeps the pose still while preserving contact feedback. Versioned artwork
+URLs prevent older offline-cached sprite sheets from changing walk directions.
 Resume development from [docs/HANDOFF.md](docs/HANDOFF.md); new art requirements
 are tracked in [art/MANIFEST.md](art/MANIFEST.md).
 

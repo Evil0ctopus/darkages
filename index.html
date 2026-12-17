@@ -25,13 +25,13 @@
       </div>
       <div class="preview-stage"></div>
       <div class="preview-footer">
-        <div class="preview-tests"><p>Walk: WASD / arrows or hold the direction buttons. Escape returns to the game.</p>
-          <div class="preview-test-buttons" role="group" aria-label="Animation tests">
-            <button data-preview-test="walk">Walk test</button>
-            <button data-preview-test="chop">Chop test (E)</button>
-            <button data-preview-test="attack">Attack test (F)</button>
+        <div class="preview-tools"><p>Walk: WASD / arrows or hold the direction buttons. Escape exits.</p>
+          <div class="preview-hotbar" role="group" aria-label="Tool hotbar">
+            <button data-preview-tool="axe" aria-pressed="true"><img src="/items/copper_axe.png" alt="">1 Axe</button>
+            <button data-preview-tool="sword" aria-pressed="false"><img src="/items/copper_sword.png" alt="">2 Sword</button>
+            <button class="preview-action">Action (E)</button>
           </div>
-          <p class="note">Test buttons move you to camp stations. Actions face right; no rewards or damage.</p>
+          <p class="preview-target note" aria-live="polite"></p>
           <p class="preview-status" role="status" aria-live="polite"></p>
         </div>
         <div class="preview-controls" role="group" aria-label="World movement">

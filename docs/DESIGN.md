@@ -42,12 +42,17 @@ place, not a source of assets, characters, maps or an exact interface to copy.
 - Menus, tactical pause, scene changes and lost focus must not leave movement or
   tool input stuck. Simulation and animation timing must be frame-rate independent.
 - After the first preview playtest, the user chose an animation yard before
-  functional gathering/combat: visible Walk/Chop/Attack test buttons, a practice
-  tree and dummy, finer-scale ground and a revised walking cycle. Test buttons
-  explicitly stage the Knight at camp stations; this is a temporary review tool,
-  not the future reachable-object interaction or combat system. Right-facing
-  chop/strike demonstrations grant no items, XP or damage and do not save action
-  state. Their contact events and interruption behavior must still be correct.
+  functional gathering/combat. The next playtest approved the original chop/strike
+  artwork but rejected teleporting test controls and swing occlusion. Current
+  controls use an axe/sword hotbar and one Action button: walk into range of a
+  matching tree/dummy, auto-face it, animate in front of the target and emit one
+  contact. Out of range means no swing/hit, with an explanatory hint. Selecting
+  tools never moves the player and cancels pending action events. The user
+  explicitly chose feedback only: no inventory, XP or health effects yet.
+- Keep art versions tied to generated file content. The offline worker can
+  otherwise return an older six-column walking atlas to eight-column frame code,
+  displaying sideways poses while the movement direction is unchanged. Check
+  actual loaded atlas dimensions and cover the warm-cache upgrade in the browser.
 
 ### Gathering and fishing
 

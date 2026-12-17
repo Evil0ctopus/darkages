@@ -24,6 +24,11 @@ test("world camera scrolls, collision blocks, exit/reload preserve position and 
   page.on("pageerror", (e) => errors.push(e.message));
   await prepare(page);
   await expect(page.locator(".preview-stage canvas")).toHaveCount(1);
+  const beforeAction = await position(page);
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("No tree in range");
+  expect(await position(page)).toEqual(beforeAction);
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-chop-contacts", "0");
   await page.keyboard.down("ArrowRight");
   await expect.poll(async () => (await position(page)).x).toBeGreaterThan(460);
   await page.waitForTimeout(300);
@@ -33,10 +38,6 @@ test("world camera scrolls, collision blocks, exit/reload preserve position and 
   await page.keyboard.down("s");
   await expect.poll(async () => (await position(page)).cameraY, { timeout: 10000 }).toBeGreaterThan(100);
   await page.keyboard.up("s");
-  await page.getByRole("button", { name: "Chop test (E)" }).click();
-  await expect(page.locator(".preview-status")).toContainText("contact (1)");
-  await page.waitForTimeout(700);
-  await expect(page.locator(".preview-status")).toContainText("contact (1)");
   const before = await position(page);
   await page.keyboard.press("Escape");
   await expect(page.locator("#world-preview")).toBeHidden();
@@ -137,36 +138,51 @@ test("walks between connected areas, animates, and restores the destination afte
 
 test("reduced motion keeps the character still while movement remains functional", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await prepare(page);
+  await prepare(page, { map: "camp", x: 470, y: 450, facing: "down" });
   const stage = page.locator(".preview-stage");
   const start = await position(page);
   await page.keyboard.down("s");
   await expect.poll(async () => (await position(page)).y).toBeGreaterThan(start.y + 40);
   await expect(stage).toHaveAttribute("data-frame", "0");
   await page.keyboard.up("s");
-  await page.getByRole("button", { name: "Attack test (F)" }).click();
+  await page.getByRole("button", { name: "2 Sword", exact: true }).click();
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
   await expect(stage).toHaveAttribute("data-action", "attack");
   await page.waitForTimeout(200);
   await expect(stage).toHaveAttribute("data-frame", "0");
   await expect(stage).toHaveAttribute("data-attack-contacts", "1");
 });
 
-test("visible practice buttons stage distinct animated actions, react once, and never award loot", async ({ page }) => {
+test("hotbar tools act in range without teleporting, stay in front, and never award loot", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("response", (response) => {
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await prepare(page, { map: "forest", x: 120, y: 360, facing: "right" });
+  await prepare(page, { map: "camp", x: 470, y: 360, facing: "down" });
   const stage = page.locator(".preview-stage");
-  for (const [kind, button] of [["chop", "Chop test (E)"], ["attack", "Attack test (F)"]]) {
-    const control = page.getByRole("button", { name: button });
-    await expect(control).toBeInViewport();
-    await control.click();
+  for (const [kind, button] of [["chop", "1 Axe"], ["attack", "2 Sword"]]) {
+    if (kind === "attack") {
+      await page.keyboard.down("s");
+      await expect.poll(async () => (await position(page)).y).toBeGreaterThan(480);
+      await page.keyboard.up("s");
+      await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+      await expect(page.locator(".preview-status")).toContainText("No tree in range");
+      await expect(stage).toHaveAttribute("data-attack-contacts", "0");
+    }
+    const before = await position(page);
+    await page.getByRole("button", { name: button, exact: true }).click();
+    await expect(page.getByRole("button", { name: button, exact: true })).toHaveAttribute("aria-pressed", "true");
+    const action = page.getByRole("button", { name: "Action (E)", exact: true });
+    await expect(action).toBeInViewport();
+    await action.click();
     await expect(stage).toHaveAttribute("data-map", "camp");
     await expect(stage).toHaveAttribute("data-action", kind);
     await expect(stage).toHaveAttribute("data-facing", "right");
+    expect(await position(page)).toEqual(before);
+    const depths = await stage.evaluate((el) => ({ player: Number(el.dataset.playerDepth), target: Number(el.dataset.targetDepth) }));
+    expect(depths.player).toBeGreaterThan(depths.target);
     const frames = new Set();
     for (let i = 0; i < 6; i++) {
       frames.add(await stage.getAttribute("data-frame"));
@@ -175,11 +191,11 @@ test("visible practice buttons stage distinct animated actions, react once, and 
     expect(frames.size).toBeGreaterThan(3);
     await expect(stage).toHaveAttribute(`data-${kind}-contacts`, "1");
     await expect(stage).toHaveAttribute("data-action", "idle");
+    await expect.poll(async () => Number(await stage.getAttribute("data-player-depth")))
+      .toBeCloseTo((await position(page)).y, 1);
     await page.waitForTimeout(250);
     await expect(stage).toHaveAttribute(`data-${kind}-contacts`, "1");
   }
-  await page.getByRole("button", { name: "Walk test", exact: true }).click();
-  await expect.poll(async () => (await position(page)).x).toBe(360);
   await page.getByRole("button", { name: "Return to game" }).click();
   const state = await saved(page);
   expect(state.inventory).toEqual({ herb: 5 });
@@ -189,16 +205,19 @@ test("visible practice buttons stage distinct animated actions, react once, and 
   expect(errors).toEqual([]);
 });
 
-test("switching tests, blur and closing cancel pending contacts rather than resuming them", async ({ page }) => {
-  await prepare(page);
+test("tool changes, blur and closing cancel pending contacts rather than resuming them", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 470, y: 360, facing: "right" });
   const stage = page.locator(".preview-stage");
   await page.keyboard.press("e");
   await expect(stage).toHaveAttribute("data-action", "chop");
-  await page.keyboard.press("f");
-  await expect(stage).toHaveAttribute("data-action", "attack");
-  await expect(stage).toHaveAttribute("data-attack-contacts", "1");
+  await page.keyboard.press("2");
+  await expect(stage).toHaveAttribute("data-tool", "sword");
+  await expect(stage).toHaveAttribute("data-action", "idle");
+  await page.waitForTimeout(500);
+  await expect(stage).toHaveAttribute("data-attack-contacts", "0");
   await expect(stage).toHaveAttribute("data-chop-contacts", "0");
   await expect(stage).toHaveAttribute("data-action", "idle");
+  await page.keyboard.press("1");
   await page.keyboard.press("e");
   await expect(stage).toHaveAttribute("data-action", "chop");
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
@@ -206,12 +225,55 @@ test("switching tests, blur and closing cancel pending contacts rather than resu
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await page.waitForTimeout(500);
   await expect(stage).toHaveAttribute("data-chop-contacts", "0");
-  await page.keyboard.press("f");
-  await expect(stage).toHaveAttribute("data-action", "attack");
+  await page.keyboard.press("e");
+  await expect(stage).toHaveAttribute("data-action", "chop");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
   await expect(stage).toHaveAttribute("data-ready", "true");
   await page.waitForTimeout(500);
   await expect(stage).toHaveAttribute("data-attack-contacts", "0");
   await expect(stage).toHaveAttribute("data-action", "idle");
+});
+
+test("old service-worker artwork cannot turn walking frames into another direction", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "down" });
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }));
+    }
+    const response = await fetch("/world/knight-walk.png");
+    const image = await createImageBitmap(await response.blob());
+    const canvas = document.createElement("canvas");
+    canvas.width = 6 * 64;
+    canvas.height = 4 * 64;
+    canvas.getContext("2d").drawImage(image, 0, 0);
+    const oldSheet = await new Promise((resolve) => canvas.toBlob(resolve));
+    const cache = await caches.open("darkages-v1");
+    await cache.put("/world/knight-walk.png", new Response(oldSheet, { headers: { "Content-Type": "image/png" } }));
+  });
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  const stage = page.locator(".preview-stage");
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await expect(stage).toHaveAttribute("data-walk-columns", "8");
+  for (const [key, facing, row] of [["s", "down", 0], ["a", "left", 1], ["d", "right", 2], ["w", "up", 3]]) {
+    await page.keyboard.down(key);
+    const samples = await stage.evaluate((el) => new Promise((resolve) => {
+      const start = performance.now();
+      const frames = [];
+      function sample() {
+        frames.push({ facing: el.dataset.facing, frame: Number(el.dataset.spriteFrame) });
+        if (performance.now() - start < 800) requestAnimationFrame(sample);
+        else resolve(frames);
+      }
+      requestAnimationFrame(() => requestAnimationFrame(sample));
+    }));
+    await page.keyboard.up(key);
+    expect(new Set(samples.map((sample) => sample.frame)).size).toBeGreaterThanOrEqual(7);
+    for (const sample of samples) {
+      expect(sample.facing).toBe(facing);
+      expect(Math.floor(sample.frame / 8)).toBe(row);
+    }
+  }
 });

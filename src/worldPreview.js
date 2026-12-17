@@ -1,4 +1,5 @@
 import definition from "../data/world-preview.json";
+import artVersions from "../data/world-art.json";
 
 export const previewMap = definition;
 export const previewSpawn = () => ({ map: definition.start, ...definition.maps[definition.start].spawn });
@@ -57,15 +58,43 @@ export function transitionPreview(position) {
   return { map: exit.to, ...exit.arrival };
 }
 
-export function previewPractice(kind) {
-  if (!Object.hasOwn(definition.practice, kind)) throw new Error(`Unknown practice test: ${kind}`);
-  const test = definition.practice[kind];
-  const map = mapFor(test.position.map);
-  const target = test.target ? map.obstacles.find((obstacle) => obstacle.id === test.target) : null;
-  if (previewPosition(test.position).recovered || (test.target && !target)) {
-    throw new Error(`Invalid practice station: ${kind}`);
+export function previewTarget(position, toolId) {
+  if (!Object.hasOwn(definition.tools, toolId)) throw new Error(`Unknown preview tool: ${toolId}`);
+  const map = mapFor(position.map);
+  if (!map) throw new Error(`Unknown world map: ${position.map}`);
+  const tool = definition.tools[toolId];
+  const tile = definition.tileSize;
+  let nearest = null;
+  let nearestDistance = Infinity;
+  for (const obstacle of map.obstacles) {
+    if (!tool.targets.includes(obstacle.kind)) continue;
+    const dx = Math.max(obstacle.x * tile - position.x, 0, position.x - (obstacle.x + obstacle.width) * tile);
+    const dy = Math.max(obstacle.y * tile - position.y, 0, position.y - (obstacle.y + obstacle.height) * tile);
+    const distance = Math.hypot(dx, dy);
+    if (distance <= tool.range && distance < nearestDistance) {
+      nearest = obstacle;
+      nearestDistance = distance;
+    }
   }
-  return { ...test, position: { ...test.position }, target };
+  return nearest;
+}
+
+export function previewAction(position, toolId) {
+  const target = previewTarget(position, toolId);
+  if (!target) return null;
+  const tool = definition.tools[toolId];
+  const dx = (target.x + target.width / 2) * definition.tileSize - position.x;
+  const dy = (target.y + target.height / 2) * definition.tileSize - position.y;
+  const facing = Math.abs(dx) > Math.abs(dy) ? dx < 0 ? "left" : "right" : dy < 0 ? "up" : "down";
+  return {
+    kind: tool.action, label: tool.label, target, facing,
+    clip: { ...tool.clip, row: tool.clip.row + directions.indexOf(facing), sequence: tool.clip.sequences[facing] },
+  };
+}
+
+export function previewAssetUrl(name, base) {
+  if (!Object.hasOwn(artVersions, name)) throw new Error(`Unknown world artwork: ${name}`);
+  return `${base}world/${name}.png?v=${artVersions[name]}`;
 }
 
 export function previewWalkFrame(distance) {

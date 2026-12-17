@@ -1,6 +1,6 @@
 import {
   previewMap, previewPosition, movePreview, transitionPreview, advancePreviewAction,
-  previewPractice, previewWalkFrame, previewPaths,
+  previewAction, previewTarget, previewAssetUrl, previewWalkFrame, previewPaths,
 } from "../worldPreview.js";
 
 const movementKeys = {
@@ -13,6 +13,9 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
   const stage = root.querySelector(".preview-stage");
   const status = root.querySelector(".preview-status");
   const mapLabel = root.querySelector(".preview-map");
+  const targetHint = root.querySelector(".preview-target");
+  const actionButton = root.querySelector(".preview-action");
+  const toolButtons = [...root.querySelectorAll("[data-preview-tool]")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const keys = new Map();
   const pointers = new Map();
@@ -20,10 +23,21 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
   let session = 0;
   let opener = null;
   let focused = true;
-  let actionRequested = null;
+  let actionRequested = false;
+  let selectedTool = "axe";
   let cancelAction = () => {};
-  const clearInput = () => { keys.clear(); pointers.clear(); actionRequested = null; cancelAction(); };
+  const clearInput = () => { keys.clear(); pointers.clear(); actionRequested = false; cancelAction(); };
   const blocked = () => root.hidden || document.hidden || !focused || isBlocked();
+
+  function selectTool(tool) {
+    if (blocked()) return;
+    cancelAction();
+    actionRequested = false;
+    selectedTool = tool;
+    for (const button of toolButtons) button.setAttribute("aria-pressed", String(button.dataset.previewTool === tool));
+    stage.dataset.tool = tool;
+    status.textContent = `${previewMap.tools[tool].label} selected. Move close to a matching target, then use Action (E).`;
+  }
 
   function close() {
     session++;
@@ -39,9 +53,10 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
   }
 
   root.querySelector(".preview-close").addEventListener("click", close);
-  for (const button of root.querySelectorAll("[data-preview-test]")) {
-    button.addEventListener("click", () => { if (!blocked()) actionRequested = button.dataset.previewTest; });
+  for (const button of toolButtons) {
+    button.addEventListener("click", () => selectTool(button.dataset.previewTool));
   }
+  actionButton.addEventListener("click", () => { if (!blocked()) actionRequested = true; });
   root.addEventListener("pointerdown", (event) => {
     const button = event.target.closest("[data-preview-dir]");
     if (!button || blocked()) return;
@@ -77,9 +92,13 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
     if (event.ctrlKey || event.metaKey || event.altKey || !root.contains(document.activeElement)) return;
     const key = event.key.toLowerCase();
     if (movementKeys[key]) { event.preventDefault(); keys.set(key, movementKeys[key]); }
-    if ((key === "e" || key === "f") && !event.repeat) {
+    if ((key === "1" || key === "2") && !event.repeat) {
       event.preventDefault();
-      actionRequested = key === "e" ? "chop" : "attack";
+      selectTool(key === "1" ? "axe" : "sword");
+    }
+    if (key === "e" && !event.repeat) {
+      event.preventDefault();
+      actionRequested = true;
     }
   });
   window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
@@ -91,6 +110,7 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
     root.hidden = false;
     focused = true;
     stage.dataset.ready = "false";
+    targetHint.textContent = "";
     status.textContent = "Loading experimental world...";
     document.body.classList.add("preview-open");
     document.querySelector("main").inert = true;
@@ -111,20 +131,29 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
             assetError = true;
             onError(`World preview could not load ${file.key}. Close and try again.`);
           });
-          this.load.image("ground", `${base}world/grass.png`);
-          this.load.image("path", `${base}world/path-edges.png`);
-          this.load.image("water", `${base}world/water.png`);
-          this.load.image("oak", `${base}world/oak.png`);
-          this.load.image("pine", `${base}world/pine.png`);
+          this.load.image("ground", previewAssetUrl("grass", base));
+          this.load.image("path", previewAssetUrl("path-edges", base));
+          this.load.image("water", previewAssetUrl("water", base));
+          this.load.image("oak", previewAssetUrl("oak", base));
+          this.load.image("pine", previewAssetUrl("pine", base));
           for (const prop of ["tent", "campfire", "signpost", "flowers", "dummy"]) {
-            this.load.image(prop, `${base}world/${prop}.png`);
+            this.load.image(prop, previewAssetUrl(prop, base));
           }
-          this.load.spritesheet("walk", `${base}world/knight-walk.png`, { frameWidth: 64, frameHeight: 64 });
-          this.load.spritesheet("practice", `${base}world/knight-practice.png`, { frameWidth: 96, frameHeight: 96 });
+          this.load.spritesheet("walk", previewAssetUrl("knight-walk", base), { frameWidth: 64, frameHeight: 64 });
+          this.load.spritesheet("practice", previewAssetUrl("knight-practice", base), { frameWidth: 96, frameHeight: 96 });
         }
 
         create() {
           if (assetError) { status.textContent = "Artwork failed to load. Close and try again."; return; }
+          const walkImage = this.textures.get("walk").getSourceImage();
+          const actionImage = this.textures.get("practice").getSourceImage();
+          stage.dataset.walkColumns = String(walkImage.width / 64);
+          if (walkImage.width !== previewMap.walk.frames * 64 || walkImage.height !== 4 * 64 ||
+              actionImage.width !== 6 * 96 || actionImage.height !== 8 * 96) {
+            status.textContent = "Artwork layout is outdated. Close the preview and reload.";
+            onError("World animation artwork does not match this build. Reload before continuing.");
+            return;
+          }
           this.scenery = [];
           this.player = this.add.sprite(position.x, position.y, "walk", 0).setOrigin(0.5, 0.875);
           this.walkDistance = 0;
@@ -134,6 +163,7 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
           this.action = null;
           this.contacts = { chop: 0, attack: 0 };
           this.impactArt = this.add.graphics();
+          this.targetMarker = this.add.ellipse(0, 0, 72, 32).setStrokeStyle(2, 0xe7be68).setDepth(-6);
           cancelAction = () => {
             if (this.action) status.textContent = "Animation cancelled. Start another test when ready.";
             this.action = null;
@@ -141,13 +171,16 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
             this.impactArt.clear();
             for (const target of this.targets.values()) target.clearTint();
             this.showWalker(0);
+            this.player.setDepth(position.y);
             stage.dataset.action = "idle";
+            actionButton.setAttribute("aria-busy", "false");
           };
           stage.dataset.ready = "true";
           stage.dataset.action = "idle";
           stage.dataset.chopContacts = "0";
           stage.dataset.attackContacts = "0";
-          status.textContent = "Try Walk, Chop or Attack below. Each test stages you in the camp animation yard.";
+          stage.dataset.tool = selectedTool;
+          status.textContent = "Select Axe or Sword, walk close to a tree or dummy, then use Action (E). No rewards or damage.";
         }
 
         showWalker(distance) {
@@ -156,6 +189,7 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
           this.player.setTexture("walk", row * previewMap.walk.frames + frame)
             .setOrigin(0.5, 0.875).setDisplaySize(64, 64);
           stage.dataset.frame = String(frame);
+          stage.dataset.spriteFrame = String(this.player.frame.name);
           stage.dataset.facing = position.facing;
         }
 
@@ -194,10 +228,8 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
               const sprite = this.add.image((x + w / 2) * tile, (y + h) * tile, kind)
                 .setOrigin(0.5, 1).setDepth((y + h) * tile);
               this.scenery.push(sprite);
+              this.targets.set(obstacle, sprite);
               if (obstacle.id?.startsWith("practice-")) {
-                this.targets.set(obstacle.id, sprite);
-                this.scenery.push(this.add.ellipse((x + w / 2) * tile, (y + h) * tile - 12, 72, 32)
-                  .setStrokeStyle(2, 0xe7be68).setDepth(-6));
                 this.scenery.push(this.add.text((x + w + 0.3) * tile, y * tile,
                   kind === "dummy" ? "Practice dummy" : "Practice tree", {
                     fontFamily: "monospace", fontSize: "13px", color: "#fff6d5", backgroundColor: "#14251d",
@@ -231,24 +263,23 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
             if (!root.contains(document.activeElement)) root.querySelector(".preview-close").focus();
           }
           if (actionRequested) {
-            const kind = actionRequested;
-            clearInput();
-            const test = previewPractice(kind);
-            position = test.position;
-            onPosition(position);
-            this.showMap();
-            this.walkDistance = 0;
-            this.showWalker(0);
-            onCheckpoint();
-            stage.dataset.action = test.clip ? kind : "idle";
-            if (test.clip) {
-              this.action = { kind, test, elapsed: 0 };
-              status.textContent = `${test.label} test: wind-up, contact, recovery. Animation only; no rewards or damage.`;
+            const action = previewAction(position, selectedTool);
+            if (this.action) {
+              status.textContent = "Finish this swing, or select a tool to cancel it.";
+            } else if (action) {
+              clearInput();
+              position = { ...position, facing: action.facing };
+              onPosition(position);
+              this.walkDistance = 0;
+              this.action = { ...action, elapsed: 0 };
+              stage.dataset.action = action.kind;
+              actionButton.setAttribute("aria-busy", "true");
+              status.textContent = `${action.label}: wind-up, contact, recovery. Feedback only; no rewards or damage.`;
             } else {
-              status.textContent = "Walk test: use WASD / arrows or hold the direction buttons. Explore freely from here.";
+              status.textContent = `No ${selectedTool === "axe" ? "tree" : "dummy"} in range. Move closer; no hit occurred.`;
             }
           }
-          actionRequested = null;
+          actionRequested = false;
           const input = [...keys.values(), ...pointers.values()].reduce(
             (sum, [x, y]) => ({ x: sum.x + x, y: sum.y + y }), { x: 0, y: 0 });
           if (this.action === null) {
@@ -265,24 +296,26 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
             this.showWalker(this.walkDistance);
             stage.dataset.action = "idle";
           } else {
-            const { kind, test, elapsed } = this.action;
-            const step = advancePreviewAction(elapsed, Math.min(delta, 100), test.clip);
-            const frame = reducedMotion.matches ? 0 : test.clip.sequence[step.frame];
-            this.player.setTexture("practice", test.clip.row * 6 + frame).setDisplaySize(96, 96);
+            const { kind, label, target, clip, elapsed } = this.action;
+            const step = advancePreviewAction(elapsed, Math.min(delta, 100), clip);
+            const frame = reducedMotion.matches ? 0 : clip.sequence[step.frame];
+            this.player.setTexture("practice", clip.row * 6 + frame).setDisplaySize(96, 96);
             // Both atlases share the same world foot position despite different cell sizes.
             this.player.setOrigin(0.5, 80 / 96);
             stage.dataset.frame = String(frame);
-            stage.dataset.facing = "right";
+            stage.dataset.spriteFrame = String(this.player.frame.name);
+            stage.dataset.facing = position.facing;
             this.action.elapsed = step.elapsed;
             for (const event of step.events) {
               this.contacts[kind]++;
               stage.dataset[`${kind}Contacts`] = String(this.contacts[kind]);
-              this.impact = { kind, target: this.targets.get(test.target.id), elapsed: 0 };
-              status.textContent = `${test.label} ${event} (${this.contacts[kind]}). No items, XP or damage awarded.`;
+              this.impact = { kind, target: this.targets.get(target), elapsed: 0 };
+              status.textContent = `${label} ${event} (${this.contacts[kind]}). No items, XP or damage awarded.`;
             }
             if (step.done) {
               this.action = null;
               stage.dataset.action = "idle";
+              actionButton.setAttribute("aria-busy", "false");
               this.showWalker(0);
             }
           }
@@ -290,13 +323,13 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
             const impact = this.impact;
             impact.elapsed += Math.min(delta, 100);
             impact.target.setTint(impact.kind === "chop" ? 0xe6b671 : 0xffd5a5);
-            this.impactArt.clear().setDepth(position.y + 1);
+            this.impactArt.clear().setDepth(Math.max(position.y, impact.target.depth) + 2);
             if (!reducedMotion.matches) {
               const progress = Math.min(1, impact.elapsed / 240);
               this.impactArt.fillStyle(impact.kind === "chop" ? 0xc89252 : 0xf6d580, 1 - progress);
               for (let i = 0; i < 5; i++) {
-                this.impactArt.fillRect(position.x + 34 + (i - 2) * 12 * progress,
-                  position.y - 16 - (24 + i * 4) * Math.sin(progress * Math.PI), 3, 3);
+                this.impactArt.fillRect(impact.target.x + (i - 2) * 12 * progress,
+                  impact.target.y - 20 - (24 + i * 4) * Math.sin(progress * Math.PI), 3, 3);
               }
             }
             if (impact.elapsed >= 240) {
@@ -305,7 +338,19 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
               this.impact = null;
             }
           }
-          this.player.setPosition(position.x, position.y).setDepth(position.y);
+          const target = this.action?.target ?? previewTarget(position, selectedTool);
+          const targetSprite = target ? this.targets.get(target) : null;
+          this.targetMarker.setVisible(Boolean(targetSprite));
+          if (targetSprite) this.targetMarker.setPosition(targetSprite.x, targetSprite.y - 12);
+          const hint = target ? `${previewMap.tools[selectedTool].label}: ${target.kind} in range. Use Action (E).`
+            : `${previewMap.tools[selectedTool].label}: move close to ${selectedTool === "axe" ? "a tree" : "the practice dummy"}.`;
+          if (targetHint.textContent !== hint) targetHint.textContent = hint;
+          // Keep the accepted swing visible in front of its target, then restore normal world sorting.
+          const depth = this.action ? Math.max(position.y, targetSprite.depth + 1) : position.y;
+          this.player.setPosition(position.x, position.y).setDepth(depth);
+          stage.dataset.playerDepth = String(this.player.depth);
+          stage.dataset.targetDepth = targetSprite ? String(targetSprite.depth) : "";
+          stage.dataset.target = target?.id ?? target?.kind ?? "";
           if (!reducedMotion.matches) {
             for (const water of this.waterTiles) water.tilePositionX += Math.min(delta, 100) * 0.006;
           }

@@ -34,6 +34,7 @@
 | `sprites/world-knight-practice-v1.png` → `public/world/knight-practice.png` | AI-generated original, using `public/sprites/knight_front.png` as reference | Right-facing axe and sword demonstrations; connected-component slicing; user review pending |
 | `sprites/world-ground-v2.png` → `public/world/{grass,path,path-edges}.png` | AI-generated original, using `public/tiles/forest_a.png` as reference | Replaces v1 grass/dirt; procedural seamless mirroring and ragged alpha edges; user review pending |
 | `sprites/world-training-dummy-v1.png` → `public/world/dummy.png` | AI-generated original, using `sprites/world-camp-props-v1.png` as reference | Fixed practice prop, sliced by `tools/slice_world_art.py`; user review pending |
+| `sprites/world-knight-practice-down-v1.png`, `sprites/world-knight-practice-up-v1.png` → `public/world/knight-practice.png` | AI-generated original, using `sprites/world-knight-practice-v1.png` as reference | Front/back axe and sword clips; left uses mirrored full six-pose right clip; expanded atlas needs user review |
 
 No third-party, ripped, traced or recolored sprites are used. Inspiration (StepCraft look, tactics-style jobs) is mechanical/stylistic only; all names and characters are original.
 
