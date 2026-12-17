@@ -5,7 +5,7 @@ export const FOREST_SLIME = {
   map: "forest",
   x: 1200,
   y: 360,
-  radius: 25,
+  radius: 21,
   speed: 36,
   minX: 288,
 };

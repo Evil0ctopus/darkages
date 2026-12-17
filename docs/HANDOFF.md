@@ -2,6 +2,16 @@
 
 ## Latest checkpoint
 
+- Roaming playtest feedback: the user likes the less predictable movement but
+  requested a smaller slime. The forest sprite is now 35 by 35 instead of
+  48 by 48 (about 27% smaller in each dimension), and its contact distance is
+  reduced from 25 to 21 to better fit the smaller sprite. Changed
+  `src/ui/worldPreview.js`, `src/worldEncounter.js` and
+  `test/worldEncounter.test.js`. Lint, 251 unit tests, production build and 53
+  browser scenarios passed. Dedicated secret scanning, CodeQL and automated
+  review tools were unavailable. Next: playtest its size and encounter contact;
+  PR #75 remains experimental and must not be merged or deployed without approval.
+
 - Tactical world encounter on `copilot/forest-tactical-encounter`: one visible
   slime wanders around Whisperwood, never camp, and contact enters the existing
   tactical battle. Victory grants the encounter's rewards and suppresses respawn
@@ -40,8 +50,8 @@
   The existing encounter and save rules remain unchanged. Lint, 251 unit tests,
   production build and all 53 browser scenarios passed. An initial full browser
   run timed out in the existing service-worker test; three focused repetitions
-  and a full rerun passed. The updated behavior needs user playtesting; it is not
-  separately approved or deployed.
+  and a full rerun passed. Branch CI passed on the roaming update. The user said
+  the movement was better; the smaller sprite still needs playtesting.
 
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.

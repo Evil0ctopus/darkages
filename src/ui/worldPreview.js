@@ -420,7 +420,7 @@ export function createWorldPreview({
           this.buildMarker = this.add.graphics().setDepth(100000);
           this.buildCheckKey = "";
           this.player = this.add.sprite(position.x, position.y, "walk", 0).setOrigin(0.5, 0.875);
-          this.slime = this.add.image(0, 0, "forest-slime").setDisplaySize(48, 48).setOrigin(0.5, 0.85);
+          this.slime = this.add.image(0, 0, "forest-slime").setDisplaySize(35, 35).setOrigin(0.5, 0.85);
           this.slimeState = createRoamingSlime();
           this.encounterRetryAt = 0;
           this.walkDistance = 0;

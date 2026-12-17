@@ -28,7 +28,8 @@ describe("forest encounter", () => {
     expect(slimeContact({ map: "camp", ...slime }, slime, 0, 100)).toBe(false);
     expect(slimeContact({ map: "forest", ...slime }, slime, 101, 100)).toBe(false);
     expect(slimeContact({ map: "forest", ...slime }, slime, 100, 100)).toBe(true);
-    expect(slimeContact({ map: "forest", x: slime.x + 26, y: slime.y }, slime, 0, 100)).toBe(false);
+    expect(slimeContact({ map: "forest", x: slime.x + 21, y: slime.y }, slime, 0, 100)).toBe(true);
+    expect(slimeContact({ map: "forest", x: slime.x + 22, y: slime.y }, slime, 0, 100)).toBe(false);
   });
 
   it("returns wins and escapes to the forest, defeats to camp, and sets a respawn delay", () => {
