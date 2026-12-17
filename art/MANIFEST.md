@@ -1,5 +1,10 @@
 # World overhaul art manifest
 
+First M4 building slice: placed tents and campfires reuse the existing versioned
+M2 camp-prop assets. No new A5 artwork has been generated; placed campfires are
+decorative, not functioning production stations. User approval of this placement
+slice is pending.
+
 Legacy battle presentation update (2026-12-17): the user approved shared procedural
 SVG effects and sequenced playback for existing battles. Original SVG geometry is
 in `src/battleAnimation.js`, with provenance in `art/LICENSES.md`. No character

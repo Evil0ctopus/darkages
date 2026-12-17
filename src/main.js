@@ -20,7 +20,7 @@ import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
 import { syncPush, clearPush } from "./push.js";
 import { arrivedAt, notifyArrival, armArrival, disarmArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
-import { loadState, saveState, resetState, shareCode, importCode } from "./save.js";
+import { loadState, saveState, resetState, shareCode, importCode, InvalidCampSaveError } from "./save.js";
 import { refreshGame } from "./update.js";
 import { getToken, setToken, cloudUpload, cloudDownload, ConflictError } from "./cloud.js";
 import { itemName } from "./items.js";
@@ -37,7 +37,20 @@ import { nextStep } from "./guide.js";
 import { forestEntrance, moveInForest, nearbyForestSpots } from "./explore.js";
 import { createWorldPreview } from "./ui/worldPreview.js";
 
-const loaded = loadState(world.start);
+const loaded = (() => {
+  try {
+    return loadState(world.start);
+  } catch (error) {
+    if (!(error instanceof InvalidCampSaveError)) throw error;
+    const alert = document.createElement("div");
+    alert.setAttribute("role", "alert");
+    alert.className = "toast";
+    alert.textContent = error.message;
+    document.getElementById("toasts").append(alert);
+    document.querySelector("main").inert = true;
+    throw error;
+  }
+})();
 const startedAt = Date.now();
 const offline = offlineWindow(loaded.lastTick, startedAt);
 let state = { ...advance(loaded, offline.credited, { offlineGapMs: 0 }), lastTick: startedAt }; // offline progress at 1x, capped
@@ -59,6 +72,17 @@ const worldPreview = createWorldPreview({
   root: $("world-preview"),
   getPosition: () => state.worldPreview,
   getResources: () => state.worldResources,
+  getCamp: () => state.campObjects ?? [],
+  getInventory: () => state.inventory ?? {},
+  onCampUpdate: (campObjects, inventory) => {
+    const next = { ...state, campObjects, inventory };
+    if (!saveState(next)) {
+      toast("Could not save the camp change. Nothing was changed.");
+      return false;
+    }
+    state = next;
+    return true;
+  },
   getFishingAssist: () => state.worldFishingAssist ?? false,
   getFishingRods: () => ["oak_rod", "ironbark_rod"].filter((id) => (state.tools ?? []).includes(id)),
   getBaitCount: () => state.inventory?.basic_bait ?? 0,

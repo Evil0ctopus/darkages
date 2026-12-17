@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { loadState, saveState, resetState, newState, migrate, importSave, exportSave, SAVE_VERSION, BACKUP_KEY } from "../src/save.js";
+import { loadState, saveState, resetState, newState, migrate, importSave, exportSave, SAVE_VERSION, BACKUP_KEY, InvalidCampSaveError } from "../src/save.js";
 
 function memoryStorage() {
   const data = new Map();
@@ -52,7 +52,7 @@ describe("save migration and import", () => {
     };
     const migrated = migrate(old);
     expect(migrated).toEqual({
-      ...old, version: SAVE_VERSION, worldPreview: null, worldResources: {}, worldFishingAssist: false,
+      ...old, version: SAVE_VERSION, worldPreview: null, worldResources: {}, worldFishingAssist: false, campObjects: [],
     });
     const saved = {
       ...migrated, worldPreview: { map: "forest", x: 400, y: 700, facing: "left" },
@@ -78,7 +78,7 @@ describe("save migration and import", () => {
     const migrated = migrate(old);
     expect(migrated).toEqual({
       ...old, version: SAVE_VERSION, worldPreview: { map: "camp", x: 360, y: 360, facing: "down" },
-      worldResources: {}, worldFishingAssist: false,
+      worldResources: {}, worldFishingAssist: false, campObjects: [],
     });
 
     expect(migrate(migrated)).toEqual(migrated);
@@ -117,6 +117,7 @@ describe("save migration and import", () => {
       ...newState("village", 5),
       worldResources: { camp: { "pine:12:4": { hitsRemaining: -1, regrowsAt: 0 } } },
     });
+
     expect(importSave(malformed)).toBeNull();
     const unknownNode = exportSave({
       ...newState("village", 5),
@@ -124,6 +125,28 @@ describe("save migration and import", () => {
     });
     expect(importSave(unknownNode)).toBeNull();
     expect(importSave(exportSave({ ...newState("village", 5), worldFishingAssist: "yes" }))).toBeNull();
+  });
+
+  it("migrates and preserves camp placements through storage and export/import", async () => {
+    const old = { version: 9, location: "harbor", lastTick: 100, inventory: { oak_log: 3 } };
+    expect(migrate(old).campObjects).toEqual([]);
+    const state = { ...migrate(old), campObjects: [{ id: 1, kind: "tent", x: 37, y: 19 }] };
+    saveState(state);
+    expect(loadState("harbor")).toEqual(state);
+    expect(importSave(exportSave(state))).toEqual(state);
+    const { importCode, shareCode } = await import("../src/save.js");
+    expect(await importCode(await shareCode(state))).toEqual(state);
+    expect(importSave(exportSave({ ...state, campObjects: [{ id: 1, kind: "tent", x: 8, y: 7 }] }))).toBeNull();
+  });
+
+  it("does not replace a save containing invalid camp data", () => {
+    for (const campObjects of [[{ id: 1, kind: "tent", x: 8, y: 7 }], null, undefined]) {
+      const raw = JSON.stringify({ ...newState("harbor", 100), campObjects });
+      localStorage.setItem("darkages-save-v1", raw);
+      expect(() => loadState("harbor")).toThrow(InvalidCampSaveError);
+      expect(localStorage.getItem("darkages-save-v1")).toBe(raw);
+      expect(importSave(btoa(raw))).toBeNull();
+    }
   });
 
   it("upgrades a v1 save step by step without touching existing progress", () => {

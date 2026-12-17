@@ -115,6 +115,14 @@ No save-format migration is involved.
 
 ### Player-built camp, storage and crafting
 
+- The first experimental M4 building slice supports placing, moving and
+  dismantling tents and campfires using the existing camp-prop artwork. Tents
+  cost five oak logs and campfires cost three; moving is free and dismantling
+  returns the cost. The outline shows valid/invalid placement. Protected paths,
+  scenery, resources and reachable access cannot be blocked, and camp changes
+  save atomically. Save v10 adds validated camp objects; invalid camp data stops
+  startup without overwriting the save. The cap is 100 objects. This is not
+  yet storage, station production, rotation, or the complete M4 milestone.
 - Grid-snapped placement with a footprint preview, valid/invalid feedback and
   rotation only for orientations with matching art and collision definitions.
 - Begin with a tent, chest, campfire, workbench, paths and a small decoration set.

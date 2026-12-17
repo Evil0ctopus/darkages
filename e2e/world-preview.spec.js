@@ -20,6 +20,119 @@ const position = (page) => page.locator(".preview-stage").evaluate((el) => ({
 }));
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")));
 
+test("camp objects can be placed, moved and dismantled without losing materials across reloads", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" }, 3600000, { inventory: { oak_log: 8, herb: 5 } });
+  const stage = page.locator(".preview-stage");
+  await page.getByRole("button", { name: "5 Build" }).click();
+  await expect(stage).toHaveAttribute("data-build-valid", "true");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Tent placed");
+  await expect(stage).toHaveAttribute("data-camp-count", "1");
+  let state = await saved(page);
+  expect(state.campObjects).toEqual([{ id: 1, kind: "tent", x: 37, y: 19 }]);
+  expect(state.inventory.oak_log).toBe(3);
+
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await expect(stage).toHaveAttribute("data-camp-count", "1");
+  await page.getByRole("button", { name: "5 Build" }).click();
+  await page.getByLabel("Building action").selectOption("move");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Moving Tent");
+  await page.keyboard.down("d");
+  await expect.poll(async () => (await position(page)).x).toBeGreaterThan(1940);
+  await page.keyboard.up("d");
+  await page.keyboard.down("ArrowUp");
+  await expect(stage).toHaveAttribute("data-facing", "up");
+  await page.keyboard.up("ArrowUp");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Tent moved");
+  state = await saved(page);
+  expect(state.campObjects[0].x).toBeGreaterThan(37);
+  expect(state.inventory.oak_log).toBe(3);
+
+  await page.getByLabel("Building action").selectOption("remove");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Tent dismantled");
+  state = await saved(page);
+  expect(state.campObjects).toEqual([]);
+  expect(state.inventory).toEqual({ oak_log: 8, herb: 5 });
+});
+
+test("camp placement failure leaves materials and objects unchanged", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" }, 3600000, { inventory: { oak_log: 8 } });
+  await page.getByRole("button", { name: "5 Build" }).click();
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-build-valid", "true");
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new Error("storage unavailable"); };
+  });
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Could not save");
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-camp-count", "0");
+  const state = await saved(page);
+  expect(state.campObjects).toEqual([]);
+  expect(state.inventory.oak_log).toBe(8);
+});
+
+test("invalid saved camp data stops the game without overwriting progress", async ({ page }) => {
+  const state = {
+    version: 10, location: "harbor", speed: 1, lastTick: 100,
+    inventory: { oak_log: 8 }, campObjects: [{ id: 1, kind: "tent", x: 8, y: 7 }],
+  };
+  await page.addInitScript((fixture) => localStorage.setItem("darkages-save-v1", JSON.stringify(fixture)), state);
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText("Saved camp data is invalid");
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  expect(await saved(page)).toEqual(state);
+});
+
+test.describe("touch camp building", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("camp building controls and placement work on a phone", async ({ page }) => {
+    await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" }, 3600000, { inventory: { oak_log: 3 } });
+    await page.getByRole("button", { name: "5 Build" }).tap();
+    await page.getByLabel("Camp object").selectOption("campfire");
+    await expect(page.getByRole("button", { name: "Action (E)", exact: true })).toBeInViewport();
+    await page.getByRole("button", { name: "Action (E)", exact: true }).tap();
+    await expect(page.locator(".preview-status")).toContainText("Campfire placed");
+    const state = await saved(page);
+    expect(state.campObjects).toMatchObject([{ kind: "campfire" }]);
+    expect(state.inventory.oak_log).toBe(0);
+  });
+});
+
+test.describe("camp building on the deployed base path", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("loads camp artwork and saves a placed object under /darkages/", async ({ page }) => {
+    await page.route("**/darkages/**", async (route) => {
+      const url = new URL(route.request().url());
+      url.pathname = url.pathname.replace(/^\/darkages\//, "/");
+      await route.fulfill({ response: await route.fetch({ url: url.href }) });
+    });
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("camp-fixture-loaded")) return;
+      sessionStorage.setItem("camp-fixture-loaded", "yes");
+      localStorage.setItem("darkages-save-v1", JSON.stringify({
+        version: 9, location: "harbor", speed: 1, lastTick: Date.now(),
+        nextEventAt: Date.now() + 3600000, party: [{ id: "knight", xp: 120 }],
+        inventory: { oak_log: 3 }, worldPreview: { map: "camp", x: 1800, y: 1000, facing: "up" },
+      }));
+    });
+    await page.goto("/darkages/");
+    await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+    await expect(page.locator(".preview-stage")).toHaveAttribute("data-ready", "true");
+    await page.getByRole("button", { name: "5 Build" }).click();
+    await page.getByLabel("Camp object").selectOption("campfire");
+    await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+    await expect(page.locator(".preview-status")).toContainText("Campfire placed");
+    expect((await saved(page)).campObjects).toMatchObject([{ kind: "campfire" }]);
+  });
+});
+
 test("world camera scrolls, collision blocks, exit/reload preserve position and legacy progress", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

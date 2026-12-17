@@ -15,11 +15,11 @@ Preserve the existing game during the transition.
 
 | Milestone | Dependencies | Acceptance gate | Status |
 |---|---|---|---|
-| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
-| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
+| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded and merged |
+| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented and merged |
 | [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; idle and pond shorelines user-approved; camp prop approval pending |
-| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented locally; user feedback on stump/fishing is positive; foraging review pending |
-| [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
+| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented in merged preview; remaining art/playtest review is open |
+| [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | In progress: initial tent/campfire placement slice; storage and production remain |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
 | [M6: Integration and expansion gate](https://github.com/Evil0ctopus/darkages/issues/60) | M3, M4, M5 | Explore -> gather/fish -> build/craft -> fight -> save/reload works on desktop and touch; user playtest accepted | Not started |
 
@@ -31,14 +31,13 @@ only after user approval of that slice.
 
 ### Current checkpoint and next task
 
-Current task: save-preserving update recovery on `copilot/save-safe-updates`.
-Settings -> App now offers an online update/reload action that saves first,
-checks fresh HTML and the worker, saves again, then clears only Darkages file
-caches before reloading. It does not reset progress or unregister push alerts.
-Offline or storage failures are shown without reloading. PR #70 is open; merge,
-deployment and the user's existing Chrome-game verification are next. Older
-tabs need one fresh
-navigation to receive the new button. No save schema change is needed.
+Current task: the initial M4 camp-building slice on
+`copilot/camp-building-foundation`. Tent and campfire placement, movement and
+dismantling are implemented with save v10; they use existing art and are not
+functional stations. Storage, production and real-time combat remain.
+PR #70's update recovery is merged and deployed after a successful CI rerun.
+The user confirmed the battle fix works in their existing game. PR #71 contains
+a separate browser-test stabilization fix and remains open.
 
 Shipped legacy battle release follow-up (PR #69): fix production CSS sprite URL resolution
 (living units requested `assets/sprites/` while defeat images used `sprites/`)

@@ -452,8 +452,8 @@ body.preview-open { overflow: hidden; }
 .preview-hotbar .preview-action { touch-action: none; user-select: none; -webkit-touch-callout: none; }
 .preview-hotbar img { width: 28px; height: 28px; image-rendering: pixelated; }
 .preview-hotbar [aria-pressed="true"] { outline: 3px solid #fff0a8; outline-offset: -4px; }
-.preview-assist, .preview-rod-label, .preview-bait-label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 8px 4px 0; }
-.preview-rod-label[hidden], .preview-bait-label[hidden] { display: none; }
+.preview-assist, .preview-rod-label, .preview-bait-label, .preview-build-label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 8px 4px 0; }
+.preview-rod-label[hidden], .preview-bait-label[hidden], .preview-build-label[hidden] { display: none; }
 .preview-assist input, .preview-bait input { width: 18px; height: 18px; }
 .preview-tension, .preview-catch { display: block; width: min(220px, 100%); height: 18px; margin: 6px 0; }
 .preview-tension[hidden], .preview-catch[hidden] { display: none; }
@@ -467,7 +467,7 @@ body.preview-open { overflow: hidden; }
   .preview-tools > p, .preview-hotbar { grid-column: 1 / -1; }
   .preview-hotbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .preview-hotbar button { padding: 6px; font-size: 14px; }
-  .preview-tools > .preview-rod-label, .preview-tools > .preview-bait-label,
+  .preview-tools > .preview-rod-label, .preview-tools > .preview-bait-label, .preview-tools > .preview-build-label,
   .preview-tools > .preview-assist, .preview-tools > .preview-tension,
   .preview-tools > .preview-catch { grid-column: 1 / -1; }
   .preview-tools > .preview-status { grid-column: 1; }

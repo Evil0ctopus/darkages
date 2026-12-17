@@ -1,5 +1,6 @@
 import definition from "../data/world-preview.json";
 import artVersions from "../data/world-art.json";
+import campDefinitions from "../data/camp.json";
 
 export const previewMap = definition;
 export const previewSpawn = () => ({ map: definition.start, ...definition.maps[definition.start].spawn });
@@ -39,19 +40,22 @@ function touchesPond(x, y, radius, pond, inset = 0) {
   return inside;
 }
 
-export function canStand(x, y, map = definition.maps[definition.start], resources, mapId = definition.start) {
+export function canStand(x, y, map = definition.maps[definition.start], resources, mapId = definition.start, camp = []) {
   const { tileSize: tile, radius } = definition;
   if (!Number.isFinite(x) || !Number.isFinite(y) || x < radius || y < radius ||
       x > map.columns * tile - radius || y > map.rows * tile - radius) return false;
-  return !map.obstacles.some((o) => !previewResourceStatus(resources, mapId, o)?.removed &&
+  const obstacles = mapId === "camp"
+    ? [...map.obstacles, ...camp.map((object) => ({ ...object, ...campDefinitions[object.kind] }))]
+    : map.obstacles;
+  return !obstacles.some((o) => !previewResourceStatus(resources, mapId, o)?.removed &&
     x + radius > o.x * tile && x - radius < (o.x + o.width) * tile &&
     y + radius > o.y * tile && y - radius < (o.y + o.height) * tile &&
     (o.kind !== "pond" || touchesPond(x, y, radius, o)));
 }
 
-export function previewPosition(saved, resources) {
+export function previewPosition(saved, resources, camp) {
   const map = mapFor(saved?.map);
-  const valid = map && directions.includes(saved.facing) && canStand(saved.x, saved.y, map, resources, saved.map);
+  const valid = map && directions.includes(saved.facing) && canStand(saved.x, saved.y, map, resources, saved.map, camp);
   return {
     position: valid ? { map: saved.map, x: saved.x, y: saved.y, facing: saved.facing } : previewSpawn(),
     recovered: saved != null && !valid,
@@ -138,7 +142,7 @@ export function pruneRegrownResources(resources, mapId, now = Date.now()) {
   return next;
 }
 
-export function movePreview(position, input, deltaMs, resources) {
+export function movePreview(position, input, deltaMs, resources, camp) {
   const map = mapFor(position.map);
   if (!map) throw new Error(`Unknown world map: ${position.map}`);
   const length = Math.hypot(input.x, input.y);
@@ -150,8 +154,8 @@ export function movePreview(position, input, deltaMs, resources) {
   const dy = input.y / length * distance / steps;
   let { x, y } = position;
   for (let i = 0; i < steps; i++) {
-    if (canStand(x + dx, y, map, resources, position.map)) x += dx;
-    if (canStand(x, y + dy, map, resources, position.map)) y += dy;
+    if (canStand(x + dx, y, map, resources, position.map, camp)) x += dx;
+    if (canStand(x, y + dy, map, resources, position.map, camp)) y += dy;
   }
   const facing = Math.abs(input.x) > Math.abs(input.y)
     ? input.x < 0 ? "left" : "right"
@@ -159,7 +163,7 @@ export function movePreview(position, input, deltaMs, resources) {
   return { ...position, x, y, facing };
 }
 
-export function transitionPreview(position, resources) {
+export function transitionPreview(position, resources, camp) {
   const map = mapFor(position.map);
   if (!map) throw new Error(`Unknown world map: ${position.map}`);
   const tile = definition.tileSize;
@@ -168,7 +172,7 @@ export function transitionPreview(position, resources) {
   if (!exit) return position;
   const destination = mapFor(exit.to);
   if (!destination || !directions.includes(exit.arrival.facing) ||
-      !canStand(exit.arrival.x, exit.arrival.y, destination, resources, exit.to)) {
+      !canStand(exit.arrival.x, exit.arrival.y, destination, resources, exit.to, camp)) {
     throw new Error(`Invalid world exit from ${position.map} to ${exit.to}`);
   }
   return { map: exit.to, ...exit.arrival };

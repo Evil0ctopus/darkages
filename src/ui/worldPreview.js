@@ -5,6 +5,7 @@ import {
 } from "../worldPreview.js";
 import { advanceFishing, createFishingSession, selectFish } from "../fishing.js";
 import { itemName } from "../items.js";
+import { campObjects, campCandidate, campTarget, campPlacementError, placeCampObject, removeCampObject } from "../camp.js";
 
 const movementKeys = {
   arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
@@ -13,8 +14,8 @@ const movementKeys = {
 const touchDirections = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 export function createWorldPreview({
-  root, getPosition, getResources, getFishingAssist, getFishingRods, getFishingSkillLevel, getBaitCount,
-  onPosition, onResourceEvent, onConsumeBait, onFishingAssist, onCheckpoint, isBlocked, onError, onRecover,
+  root, getPosition, getResources, getCamp, getInventory, getFishingAssist, getFishingRods, getFishingSkillLevel, getBaitCount,
+  onPosition, onResourceEvent, onCampUpdate, onConsumeBait, onFishingAssist, onCheckpoint, isBlocked, onError, onRecover,
 }) {
   const stage = root.querySelector(".preview-stage");
   const status = root.querySelector(".preview-status");
@@ -29,6 +30,9 @@ export function createWorldPreview({
   const baitCount = root.querySelector(".preview-bait-count");
   const tensionMeter = root.querySelector(".preview-tension");
   const catchMeter = root.querySelector(".preview-catch");
+  const buildLabels = [...root.querySelectorAll(".preview-build-label")];
+  const buildKind = root.querySelector(".preview-build-kind");
+  const buildMode = root.querySelector(".preview-build-mode");
   const toolButtons = [...root.querySelectorAll("[data-preview-tool]")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   // The walk and forage sheets draw the knight at a different height than the approved idle
@@ -45,6 +49,8 @@ export function createWorldPreview({
   let actionHeld = false;
   let selectedTool = "axe";
   let resources = {};
+  let camp = [];
+  let movingCampId = null;
   let fishing = null;
   let startFishingAction = () => {};
   let releaseFishingAction = () => {};
@@ -78,17 +84,27 @@ export function createWorldPreview({
     cancelFishing();
     actionRequested = false;
     selectedTool = tool;
+    movingCampId = null;
     rodLabel.hidden = baitLabel.hidden = tool !== "rod";
+    for (const label of buildLabels) label.hidden = tool !== "build";
     updateBaitCount();
     for (const button of toolButtons) button.setAttribute("aria-pressed", String(button.dataset.previewTool === tool));
     stage.dataset.tool = tool;
-    status.textContent = tool === "rod"
+    status.textContent = tool === "build"
+      ? "Build: choose an object and action, face the space or object, then use Action (E)."
+      : tool === "rod"
       ? "Rod selected. Face the water, then hold Action (E) to cast. Release early for a shorter cast."
       : `${previewMap.tools[tool].label} selected. Move close to a matching target, then use Action (E).`;
   }
 
   assistToggle.checked = getFishingAssist();
   rodLabel.hidden = baitLabel.hidden = true;
+  for (const control of [buildKind, buildMode]) {
+    control.addEventListener("change", () => {
+      movingCampId = null;
+      status.textContent = "Building selection changed.";
+    });
+  }
   for (const control of [rodSelect, baitToggle]) {
     control.addEventListener("change", () => {
       cancelFishing();
@@ -201,12 +217,12 @@ export function createWorldPreview({
     }
     if (document.activeElement === document.body) root.querySelector(".preview-close").focus();
     if (event.ctrlKey || event.metaKey || event.altKey || !root.contains(document.activeElement)) return;
-    if (document.activeElement === rodSelect) return;
+    if ([rodSelect, buildKind, buildMode].includes(document.activeElement)) return;
     const key = event.key.toLowerCase();
     if (movementKeys[key]) { event.preventDefault(); keys.set(key, movementKeys[key]); }
-    if (["1", "2", "3", "4"].includes(key) && !event.repeat) {
+    if (["1", "2", "3", "4", "5"].includes(key) && !event.repeat) {
       event.preventDefault();
-      selectTool({ "1": "axe", "2": "sword", "3": "forage", "4": "rod" }[key]);
+      selectTool({ "1": "axe", "2": "sword", "3": "forage", "4": "rod", "5": "build" }[key]);
     }
     const actionKey = key === "e" || (selectedTool === "rod" && document.activeElement === actionButton &&
       (key === " " || key === "enter"));
@@ -244,10 +260,16 @@ export function createWorldPreview({
       const rods = getFishingRods();
       rodSelect.replaceChildren(...rods.map((id) => new Option(itemName(id), id)));
       rodSelect.value = rods.at(-1) ?? "";
+      buildKind.replaceChildren(...Object.entries(campObjects).map(([id, object]) => {
+        const cost = Object.entries(object.cost).map(([item, count]) => `${count} ${itemName(item)}`).join(", ");
+        return new Option(`${object.name} (${cost})`, id);
+      }));
       rodLabel.hidden = baitLabel.hidden = selectedTool !== "rod";
       updateBaitCount();
       resources = getResources() ?? {};
-      const recovered = previewPosition(getPosition(), resources);
+      camp = getCamp() ?? [];
+      movingCampId = null;
+      const recovered = previewPosition(getPosition(), resources, camp);
       let position = recovered.position;
       if (recovered.recovered) onRecover();
       onPosition(position);
@@ -391,6 +413,9 @@ export function createWorldPreview({
             return;
           }
           this.scenery = [];
+          this.campSprites = [];
+          this.buildMarker = this.add.graphics().setDepth(100000);
+          this.buildCheckKey = "";
           this.player = this.add.sprite(position.x, position.y, "walk", 0).setOrigin(0.5, 0.875);
           this.walkDistance = 0;
           this.idleElapsed = 0;
@@ -563,11 +588,25 @@ export function createWorldPreview({
               padding: { x: 8, y: 6 },
             }).setDepth(height + 1));
           }
+          this.showCamp();
           this.cameras.main.setBounds(0, 0, width, height);
           this.player.setPosition(position.x, position.y);
           this.cameras.main.centerOn(position.x, position.y);
           mapLabel.textContent = map.name;
           stage.dataset.map = position.map;
+        }
+
+        showCamp() {
+          for (const sprite of this.campSprites) sprite.destroy();
+          this.campSprites = [];
+          this.buildCheckKey = "";
+          stage.dataset.campCount = String(position.map === "camp" ? camp.length : 0);
+          if (position.map !== "camp") return;
+          for (const object of camp) {
+            const def = campObjects[object.kind];
+            this.campSprites.push(this.add.image((object.x + def.width / 2) * tile,
+              (object.y + def.height) * tile, object.kind).setOrigin(0.5, 1).setDepth((object.y + def.height) * tile));
+          }
         }
 
         update(_time, delta) {
@@ -589,8 +628,42 @@ export function createWorldPreview({
             if (!root.contains(document.activeElement)) root.querySelector(".preview-close").focus();
           }
           if (actionRequested) {
-            const action = previewAction(position, selectedTool, resources);
-            if (this.action) {
+            const action = selectedTool === "build" ? null : previewAction(position, selectedTool, resources);
+            if (selectedTool === "build") {
+              const mode = buildMode.value;
+              const moving = camp.find((object) => object.id === movingCampId);
+              const target = campTarget(position, camp);
+              if (position.map !== "camp") {
+                status.textContent = "Build in the camp clearing.";
+              } else if (mode === "move" && !moving) {
+                if (target) {
+                  movingCampId = target.id;
+                  status.textContent = `Moving ${campObjects[target.kind].name}. Face a new space and use Action (E).`;
+                } else status.textContent = "Face a nearby placed object to move it.";
+              } else if (mode === "remove") {
+                if (!target) status.textContent = "Face a nearby placed object to dismantle it.";
+                else {
+                  const result = removeCampObject(target, camp, getInventory());
+                  if (result.error) status.textContent = result.error;
+                  else if (onCampUpdate(result.objects, result.inventory)) {
+                    camp = result.objects;
+                    this.showCamp();
+                    status.textContent = `${campObjects[target.kind].name} dismantled. Materials returned.`;
+                  } else status.textContent = "Could not save; nothing was changed.";
+                }
+              } else {
+                const kind = moving?.kind ?? buildKind.value;
+                const candidate = campCandidate(position, kind);
+                const result = placeCampObject(position, candidate, camp, getInventory(), moving?.id ?? null);
+                if (result.error) status.textContent = result.error;
+                else if (onCampUpdate(result.objects, result.inventory)) {
+                  camp = result.objects;
+                  movingCampId = null;
+                  this.showCamp();
+                  status.textContent = `${campObjects[kind].name} ${moving ? "moved" : "placed"}.`;
+                } else status.textContent = "Could not save; nothing was changed.";
+              }
+            } else if (this.action) {
               status.textContent = "Finish this swing, or select a tool to cancel it.";
             } else if (action) {
               clearInput();
@@ -653,10 +726,10 @@ export function createWorldPreview({
           const input = fishing ? { x: 0, y: 0 } : [...keys.values(), ...pointers.values()].reduce(
             (sum, [x, y]) => ({ x: sum.x + x, y: sum.y + y }), { x: 0, y: 0 });
           if (this.action === null) {
-            let next = movePreview(position, input, delta, resources);
+            let next = movePreview(position, input, delta, resources, camp);
             const distance = Math.hypot(next.x - position.x, next.y - position.y);
             const previousMap = position.map;
-            next = transitionPreview(next, resources);
+            next = transitionPreview(next, resources, camp);
             if (next !== position) { position = next; onPosition(position); }
             if (position.map !== previousMap) {
               this.showMap();
@@ -764,14 +837,48 @@ export function createWorldPreview({
               this.impact = null;
             }
           }
-          const target = this.action?.target ?? (selectedTool === "rod" ? null : previewTarget(position, selectedTool, resources));
+          const target = this.action?.target ?? (selectedTool === "rod" || selectedTool === "build" ? null : previewTarget(position, selectedTool, resources));
           const targetSprite = target ? this.targets.get(target) : null;
           this.targetMarker.setVisible(Boolean(targetSprite));
           if (targetSprite) this.targetMarker.setPosition(targetSprite.x, targetSprite.y - 12);
           const targetState = target && previewResourceStatus(resources, position.map, target);
           const targetName = targetState?.depleted ? "stump" : target?.kind === "herb" ? "herb patch" : target?.kind;
           const targetDescription = { axe: "a tree", sword: "the practice dummy", forage: "an herb patch", rod: "a pond shore" }[selectedTool];
-          const hint = selectedTool === "rod"
+          const moving = camp.find((object) => object.id === movingCampId);
+          const buildTarget = selectedTool === "build" ? campTarget(position, camp) : null;
+          let buildHint = "";
+          this.buildMarker.clear();
+          if (selectedTool === "build" && position.map === "camp") {
+            const placing = buildMode.value === "place" || (buildMode.value === "move" && moving);
+            if (placing) {
+              const kind = moving?.kind ?? buildKind.value;
+              const candidate = campCandidate(position, kind);
+              const radius = previewMap.radius;
+              const playerBounds = [position.x - radius, position.x + radius, position.y - radius, position.y + radius]
+                .map((coordinate) => Math.floor(coordinate / tile)).join(",");
+              const inventory = getInventory();
+              const materials = Object.keys(campObjects[kind].cost).map((id) => inventory[id] ?? 0).join(",");
+              const key = `${candidate.x},${candidate.y},${kind},${movingCampId},${playerBounds},${materials}`;
+              if (key !== this.buildCheckKey) {
+                this.buildCheckKey = key;
+                this.buildError = campPlacementError(position, candidate, camp, inventory, moving?.id ?? null);
+              }
+              const def = campObjects[kind];
+              this.buildMarker.lineStyle(3, this.buildError ? 0xf05a5a : 0x8feb87, 0.9)
+                .strokeRect(candidate.x * tile, candidate.y * tile, def.width * tile, def.height * tile);
+              buildHint = this.buildError ?? `Ready to ${moving ? "move" : "place"} ${def.name}. Use Action (E).`;
+              stage.dataset.buildValid = String(!this.buildError);
+            } else {
+              buildHint = buildTarget
+                ? `${campObjects[buildTarget.kind].name} in range. Use Action (E) to ${buildMode.value}.`
+                : `Face a nearby placed object to ${buildMode.value}.`;
+              stage.dataset.buildValid = "";
+            }
+          } else {
+            stage.dataset.buildValid = "";
+            if (selectedTool === "build") buildHint = "Build in the camp clearing.";
+          }
+          const hint = selectedTool === "build" ? buildHint : selectedTool === "rod"
             ? `Rod: ${fishingAim() ? "water ahead. Hold Action (E) to cast; release early for less distance." : "face toward water from a pond shore to cast."}`
             : target ? targetState?.depleted
               ? "Axe: stump in range. Use Action (E) to remove it permanently."

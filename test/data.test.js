@@ -8,6 +8,7 @@ import enemies from "../data/enemies.json";
 import encounters from "../data/encounters.json";
 import equipment from "../data/equipment.json";
 import classes from "../data/classes.json";
+import camp from "../data/camp.json";
 import { existsSync } from "node:fs";
 import { ITEM_ICONS } from "../src/items.js";
 import { achievementDefs } from "../src/achievements.js";
@@ -16,6 +17,20 @@ import { PERKS } from "../src/perks.js";
 const locs = Object.entries(world.locations);
 
 describe("game data integrity", () => {
+  it("camp objects use existing artwork and obtainable, positive material costs", () => {
+    const produced = new Set(Object.values(skills.activities).flatMap((activity) => Object.keys(activity.yields)));
+    for (const [id, object] of Object.entries(camp)) {
+      expect(existsSync(`public/world/${id}.png`), id).toBe(true);
+      expect(Number.isInteger(object.width) && object.width > 0, id).toBe(true);
+      expect(Number.isInteger(object.height) && object.height > 0, id).toBe(true);
+      expect(Object.keys(object.cost).length, id).toBeGreaterThan(0);
+      for (const [item, count] of Object.entries(object.cost)) {
+        expect(produced.has(item), `${id} needs ${item}`).toBe(true);
+        expect(Number.isSafeInteger(count) && count > 0, `${id}:${item}`).toBe(true);
+      }
+    }
+  });
+
   it("every location has an icon and a background for its biome", () => {
     for (const [id, loc] of locs) {
       expect(existsSync(`public/locations/${id}.png`), `${id} icon`).toBe(true);

@@ -2,6 +2,27 @@
 
 ## Latest checkpoint
 
+- M4 initial building slice on `copilot/camp-building-foundation`: place, move
+  and dismantle tents and decorative campfires with green/red footprint feedback.
+  A tent costs five oak logs and a campfire three; moving is free, dismantling
+  refunds materials, and up to 100 objects are supported. The simulation blocks
+  overlaps and access loss; save v10 validates placements and preserves old saves.
+  Camp updates save inventory and objects together; a failed write leaves both
+  unchanged. Invalid saved camp data stops startup rather than replacing the save.
+  Existing fixed props remain scenery. Storage, production, new A5 artwork and
+  real-time combat are not part of this slice. Changed paths include
+  `data/camp.json`, `src/camp.js`, `src/worldPreview.js`,
+  `src/ui/worldPreview.js`, `src/main.js`, `src/save.js`, `index.html`,
+  `src/style.css`, unit/data/save tests, browser tests and the related docs.
+  Validation: lint, 246 unit tests, production build and 43 browser scenarios
+  passed, including phone touch and the `/darkages/` base path. Dedicated secret
+  scanning, CodeQL and automated review tools were unavailable. The user described
+  the existing preview as looking good but basic; this is not specific approval
+  of all remaining M2/M3 art. Exact next task: review this bounded
+  experimental slice and obtain user playtest approval before merging or
+  deployment. Afterward implement safe named chests and station production
+  before M5 real-time combat.
+
 - PR #70 CI follow-up (`copilot/save-safe-updates`): job 154522106085 failed
   because the `/darkages/` battle test could not find the grid after reload.
   The fixture was written into a running game's storage, where its 250ms
