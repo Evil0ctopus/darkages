@@ -17,7 +17,7 @@ Time-based pixel-art tactical RPG for the browser. Travel, gather, craft and fig
 - **Whisperwood exploration:** move your lead character around a small clearing, gather beside trees and herbs, or fish at the pond. Existing idle gathering and world-map travel still work.
 - **Quests, events, achievements and ascension** for long-term goals.
 - **Rift:** endless floors with rotating bosses; cook and brew supplies (feast, wards, draught) to prepare. Beyond the Caldera lies **Frostveil Reach** and the Glacial Wyrm.
-- **Animated battles:** idle, attack and hit frames for every unit (`tools/make_frames.py`).
+- **Animated battles:** persistent idle loops and sequenced movement, wind-up, travelling projectiles, impact and recovery. Shared effects distinguish slashes, arrows, fire/ice/magic, healing and support; existing unit frames come from `tools/make_frames.py`. Progress and remaining art work: [battle checklist](docs/BATTLE-PROGRESS.md).
 - **Alerts:** local arrival notifications, plus optional closed-tab push alerts through a small Cloudflare Worker, see [worker/README.md](worker/README.md).
 - **Installable (PWA)** and playable offline after the first load. Saves live in `localStorage`; use Export / Import to back them up.
 

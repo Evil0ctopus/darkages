@@ -25,6 +25,7 @@
 | `concepts/icons-sheet-v2.png`, `public/locations/frostveil.png` | AI-generated, original design | Frostveil Reach location icon |
 | `concepts/world-map-v3.png`, `public/map.jpg` | AI-generated edit of world-map-v2, original design | World map repainted with Frostveil Reach |
 | `public/sprites/*_anim.png` | Derived programmatically from the sprites above by `tools/make_frames.py` | Idle/attack/hit frame strips |
+| Inline SVG in `src/battleAnimation.js` | Original procedural geometry authored for this project; no third-party assets | Shared slash, strike, arrow, fire, ice, magic, bolt, heal, buff and curse effects |
 | `sprites/world-knight-walk-v1.png` → `public/world/knight-walk.png` | AI-generated original, using `public/sprites/knight_front.png` as reference | Four-direction walking; sliced by `tools/slice_world_art.py`; review pending |
 | `sprites/world-forest-tiles-v1.png` → `public/world/{grass,path,water,oak,pine}.png` | AI-generated original, using `public/tiles/forest_a.png` as reference | Forest source sheet, sliced by `tools/slice_world_art.py`; review pending |
 | `sprites/world-knight-idle-rejected-v1.png` | AI-generated original, using `sprites/world-knight-walk-v1.png` as reference | Rejected: generated six-column walking poses rather than requested idle sheet; not shipped |

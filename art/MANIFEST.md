@@ -1,5 +1,11 @@
 # World overhaul art manifest
 
+Legacy battle presentation update (2026-12-17): the user approved shared procedural
+SVG effects and sequenced playback for existing battles. Original SVG geometry is
+in `src/battleAnimation.js`, with provenance in `art/LICENSES.md`. No character
+source sheets or runtime atlases changed. Distinct multi-frame character poses and
+unique skill effects are deferred; this does not complete the M5 world-combat slice.
+
 Status at M2/M3: eight-frame directional walking, four-direction idle, finer
 grass/dirt, path edges, pond banks, camp props and axe/sword clips are integrated.
 The user approved the idle and pond shoreline art in the Dec 17 playtest; camp prop
