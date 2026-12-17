@@ -1,11 +1,12 @@
 import definition from "../data/world-preview.json";
 
 export const previewMap = definition;
-export const previewSpawn = () => ({ map: definition.id, ...definition.spawn });
+export const previewSpawn = () => ({ map: definition.start, ...definition.maps[definition.start].spawn });
 const directions = ["down", "left", "right", "up"];
+const mapFor = (id) => Object.hasOwn(definition.maps, id) ? definition.maps[id] : null;
 
-export function canStand(x, y, map = definition) {
-  const { tileSize: tile, radius } = map;
+export function canStand(x, y, map = definition.maps[definition.start]) {
+  const { tileSize: tile, radius } = definition;
   if (!Number.isFinite(x) || !Number.isFinite(y) || x < radius || y < radius ||
       x > map.columns * tile - radius || y > map.rows * tile - radius) return false;
   return !map.obstacles.some((o) => x + radius > o.x * tile && x - radius < (o.x + o.width) * tile &&
@@ -13,19 +14,22 @@ export function canStand(x, y, map = definition) {
 }
 
 export function previewPosition(saved) {
-  const valid = saved?.map === definition.id && directions.includes(saved.facing) && canStand(saved.x, saved.y);
+  const map = mapFor(saved?.map);
+  const valid = map && directions.includes(saved.facing) && canStand(saved.x, saved.y, map);
   return {
     position: valid ? { map: saved.map, x: saved.x, y: saved.y, facing: saved.facing } : previewSpawn(),
     recovered: saved != null && !valid,
   };
 }
 
-export function movePreview(position, input, deltaMs, map = definition) {
+export function movePreview(position, input, deltaMs) {
+  const map = mapFor(position.map);
+  if (!map) throw new Error(`Unknown world map: ${position.map}`);
   const length = Math.hypot(input.x, input.y);
   if (!length || !Number.isFinite(deltaMs) || deltaMs <= 0) return position;
   // Substeps prevent crossing thin colliders; long background gaps never fast-forward movement.
-  const distance = map.speed * Math.min(deltaMs, 100) / 1000;
-  const steps = Math.ceil(distance / (map.radius / 2));
+  const distance = definition.speed * Math.min(deltaMs, 100) / 1000;
+  const steps = Math.ceil(distance / (definition.radius / 2));
   const dx = input.x / length * distance / steps;
   const dy = input.y / length * distance / steps;
   let { x, y } = position;
@@ -37,6 +41,20 @@ export function movePreview(position, input, deltaMs, map = definition) {
     ? input.x < 0 ? "left" : "right"
     : input.y < 0 ? "up" : "down";
   return { ...position, x, y, facing };
+}
+
+export function transitionPreview(position) {
+  const map = mapFor(position.map);
+  if (!map) throw new Error(`Unknown world map: ${position.map}`);
+  const tile = definition.tileSize;
+  const exit = map.exits.find((e) => position.x >= e.x * tile && position.x < (e.x + e.width) * tile &&
+    position.y >= e.y * tile && position.y < (e.y + e.height) * tile);
+  if (!exit) return position;
+  const destination = mapFor(exit.to);
+  if (!destination || !directions.includes(exit.arrival.facing) || !canStand(exit.arrival.x, exit.arrival.y, destination)) {
+    throw new Error(`Invalid world exit from ${position.map} to ${exit.to}`);
+  }
+  return { map: exit.to, ...exit.arrival };
 }
 
 // Each action owns its elapsed time. Discarding it cancels all remaining events.

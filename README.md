@@ -39,9 +39,11 @@ Source layout: `src/` game logic, `src/ui/` view modules (string renderers shari
 See [PLAN.md](PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md) for the roadmap and design. Art provenance is in [art/LICENSES.md](art/LICENSES.md).
 
 The world overhaul begins with an opt-in **Try scrolling world (experimental)**
-button on the World tab. This large movement/collision sandbox uses temporary art
-and saves its position separately; it does not yet include gathering, building or
-combat. Legacy progress continues normally and the sandbox grants no rewards.
+button on the World tab. This experimental preview contains connected camp and
+Whisperwood areas, newly generated walking/environment art and separately saved
+position; it does not yet include active gathering, fishing, building or combat.
+The preview always shows a Knight, not yet the selected party member. Legacy
+progress continues normally and the preview grants no rewards.
 Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.
 Resume development from [docs/HANDOFF.md](docs/HANDOFF.md); new art requirements
 are tracked in [art/MANIFEST.md](art/MANIFEST.md).

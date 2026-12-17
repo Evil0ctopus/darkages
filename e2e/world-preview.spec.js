@@ -99,6 +99,49 @@ test("invalid preview data recovers only the sandbox position", async ({ page })
   await expect(page.locator("#toasts")).toContainText("preview position was invalid");
   await page.getByRole("button", { name: "Return to game" }).click();
   const state = await saved(page);
-  expect(state.worldPreview).toMatchObject({ map: "proving-ground", x: 360, y: 360 });
+  expect(state.worldPreview).toMatchObject({ map: "camp", x: 360, y: 360 });
   expect(state.inventory).toEqual({ herb: 5 });
+});
+
+test("walks between connected areas, animates, and restores the destination after reload", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("response", (response) => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
+  await prepare(page, { map: "camp", x: 2740, y: 360, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  await page.keyboard.down("d");
+  await expect(stage).toHaveAttribute("data-map", "forest");
+  await expect(stage).toHaveAttribute("data-facing", "right");
+  const frames = new Set();
+  for (let i = 0; i < 6; i++) {
+    frames.add(await stage.getAttribute("data-frame"));
+    await page.waitForTimeout(110);
+  }
+  expect(frames.size).toBeGreaterThan(1);
+  await page.keyboard.up("d");
+  await page.getByRole("button", { name: "Return to game" }).click();
+  const savedState = await saved(page);
+  expect(savedState.worldPreview.map).toBe("forest");
+  expect(savedState.inventory).toEqual({ herb: 5 });
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-map", "forest");
+  await page.keyboard.down("a");
+  await expect(stage).toHaveAttribute("data-map", "camp");
+  await page.keyboard.up("a");
+  await expect(page.locator(".preview-map")).toHaveText("Camp clearing");
+  expect(errors).toEqual([]);
+});
+
+test("reduced motion keeps the character still while movement remains functional", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await prepare(page);
+  const stage = page.locator(".preview-stage");
+  const start = await position(page);
+  await page.keyboard.down("s");
+  await expect.poll(async () => (await position(page)).y).toBeGreaterThan(start.y + 40);
+  await expect(stage).toHaveAttribute("data-frame", "0");
+  await page.keyboard.up("s");
 });

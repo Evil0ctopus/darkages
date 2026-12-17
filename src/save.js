@@ -1,7 +1,9 @@
+import { previewSpawn } from "./worldPreview.js";
+
 const KEY = "darkages-save-v1";
 export const BACKUP_KEY = "darkages-save-corrupt-backup";
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export function newState(startLocation, now = Date.now()) {
   return { version: SAVE_VERSION, location: startLocation, travel: null, speed: 1, lastTick: now, worldPreview: null };
@@ -14,6 +16,9 @@ export function migrate(save) {
   if ((s.version ?? 1) < 3) s = { ...s, gear: s.gear ?? [], gearSeq: s.gearSeq ?? 0 };
   if ((s.version ?? 1) < 4) s = { ...s, rift: s.rift ?? null, riftBest: s.riftBest ?? 0 };
   if ((s.version ?? 1) < 5) s = { ...s, worldPreview: s.worldPreview ?? null };
+  if ((s.version ?? 1) < 6 && s.worldPreview?.map === "proving-ground") {
+    s = { ...s, worldPreview: previewSpawn() };
+  }
   return { ...s, version: SAVE_VERSION };
 }
 

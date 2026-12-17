@@ -52,12 +52,25 @@ describe("save migration and import", () => {
     };
     const migrated = migrate(old);
     expect(migrated).toEqual({ ...old, version: SAVE_VERSION, worldPreview: null });
-    const saved = { ...migrated, worldPreview: { map: "proving-ground", x: 400, y: 700, facing: "left" } };
+    const saved = { ...migrated, worldPreview: { map: "forest", x: 400, y: 700, facing: "left" } };
     saveState(saved);
     expect(loadState("harbor")).toEqual(saved);
     expect(importSave(exportSave(saved))).toEqual(saved);
     const { importCode, shareCode } = await import("../src/save.js");
     expect(await importCode(await shareCode(saved))).toEqual(saved);
+  });
+
+  it("moves a v5 proving-ground position to camp without changing legacy progress", () => {
+    const old = {
+      version: 5, location: "forest", lastTick: 100, inventory: { herb: 5 },
+      worldPreview: { map: "proving-ground", x: 400, y: 700, facing: "left" },
+    };
+    const migrated = migrate(old);
+    expect(migrated).toEqual({
+      ...old, version: SAVE_VERSION, worldPreview: { map: "camp", x: 360, y: 360, facing: "down" },
+    });
+    expect(migrate(migrated)).toEqual(migrated);
+    expect(importSave(exportSave(migrated))).toEqual(migrated);
   });
 
   it("upgrades a v1 save step by step without touching existing progress", () => {

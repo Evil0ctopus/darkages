@@ -17,7 +17,7 @@ Preserve the existing game during the transition.
 |---|---|---|---|
 | M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
 | [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Not started |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; connected maps and walking art on branch, idle and shoreline art pending |
 | [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
@@ -28,7 +28,7 @@ animation and save contracts from M1/M2. Implement in that order unless the user
 reprioritizes. Do not generate the full 24-job roster before the slice is accepted.
 M6 expands content only after the combined loop feels right.
 
-### M1 checkpoint and next task
+### Current checkpoint and next task
 
 The foundation branch adds a lazy-loaded Phaser 3.90.0 sandbox, data-defined
 96x72-tile proving ground, continuous camera-follow movement, keyboard/held touch
@@ -36,9 +36,13 @@ controls, collision, an animation-event probe and version-5 saved preview positi
 Legacy travel, combat and rewards remain separate. Existing art is explicitly
 temporary; no gathering/building/combat gameplay is implemented in this sandbox.
 
-Next: M2, generate A1 directional idle/walk art and A2 terrain using the measured
-contract in `art/MANIFEST.md`, then replace the proving ground with connected camp
-and forest maps. Do not confuse the technical sandbox with the accepted world.
+M2 now has connected camp/forest maps, original generated directional walking and
+forest art, safe transitions and v6 map-position migration on the M2 branch. It
+remains an experimental preview with no active gathering, fishing, construction
+or combat. The idle art generation attempt did not produce idle frames and is
+preserved as rejected; stationary characters use a static walk frame. Shoreline
+transitions, richer camp art, and user playtesting/approval remain before M2 can
+be called complete. See `docs/HANDOFF.md` and `art/MANIFEST.md`.
 
 ### Checkpoint and release rules
 

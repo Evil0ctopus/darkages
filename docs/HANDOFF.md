@@ -3,12 +3,13 @@
 ## Latest checkpoint
 
 - Date: 2026-12-17.
-- Milestone: M1, opt-in scrolling-world foundation, implemented pending review.
-- Branch: `copilot/scrolling-world-foundation`.
-- Publication: foundation PR targets `copilot/world-overhaul-plan` (planning PR
-  #63), not `main`. Resolve current status with
-  `gh pr view copilot/scrolling-world-foundation --repo Evil0ctopus/darkages`.
-  Neither planning nor foundation is authorized for automatic merge/deployment.
+- Milestone: M2 in progress; connected areas and directional walking are built,
+  but idle/shoreline art and user approval remain outstanding.
+- Branch: `copilot/connected-world-art`.
+- Publication: this branch targets `copilot/scrolling-world-foundation` (PR #64),
+  above planning PR #63, not `main`. Resolve its PR with
+  `gh pr view copilot/connected-world-art --repo Evil0ctopus/darkages`.
+  The stack is not authorized for automatic merge or deployment.
 - Live baseline: the original idle/tactical game plus the merged small Whisperwood
   prototype. The user rejected that prototype as too small; do not expand it into
   another fixed-screen board.
@@ -23,37 +24,37 @@ The conversation is not required to recover the agreed direction.
 
 ## Completed in this checkpoint
 
-- Pinned Phaser 3.90.0, lazy-loaded only when the World-tab experimental button is
-  opened. The ordinary game does not load the renderer bundle.
-- Added `data/world-preview.json`, pure collision/movement/action-event logic in
-  `src/worldPreview.js` and renderer/input lifecycle in `src/ui/worldPreview.js`.
-- Added a 96x72-tile sandbox with camera following, solid obstacles, held touch and
-  normalized WASD/arrow movement. Modals, blur, hidden tabs and exit clear input.
-- Save v5 adds only `worldPreview` map/position/facing; legacy progression remains
-  authoritative. Invalid preview positions recover explicitly without resetting
-  inventory/party/travel. Exit, focus loss and page hiding checkpoint position.
-- Animation-event probe demonstrates contact timing without granting items or XP.
-- Added simulation/save/browser coverage and recorded measured sprite/tile sizing.
+- Built connected camp (60x44 tiles) and Whisperwood (100x75 tiles) with walkable
+  transitions, camera bounds, collidable trees/ponds and tree depth sorting.
+- Generated original source sheets and integrated four-direction six-frame Knight
+  walking, grass, paths, water, oak and pine via `tools/slice_world_art.py`.
+  See `art/MANIFEST.md` for exact prompts, source and approval status.
+- Added subtle water animation, reduced-motion handling, map labels and saved
+  map-specific positions. Save v6 migrates the former proving-ground position to
+  camp without changing legacy progress; unknown map positions recover explicitly.
+- Added route/exit/reload, touch, animation and old-save coverage. The preview
+  remains opt-in, shows the Knight regardless of chosen party member and does not
+  grant resources or affect legacy travel/combat/rewards.
 
-This is a technical foundation, not the finished world. No new artwork, resource
-gameplay, camp placement, fishing or real-time battle has been built yet.
+The generated idle attempt was rejected: the model returned walking poses, not
+idle frames. It is preserved in `art/sprites/` for provenance, not integrated.
+The experimental world has no active gathering, fishing, construction or battle.
 
 ## Exact next task
 
-M2: generate the directional Knight idle/walk subset of A1 and A2 environment
-art using the saved reference/slicing pipeline. Follow the measured 48px terrain,
-64px character and foot-anchor contract in `art/MANIFEST.md`; record exact prompts,
-source files and provenance. Do not call the standing placeholders finished art.
+Finish M2 before claiming the milestone complete: produce and verify genuine
+four-direction idle frames (the recorded first attempt is unsuitable), add
+shoreline/path-edge transitions and richer original camp scenery, then playtest
+with the user. Record each source, prompt and output in `art/MANIFEST.md`.
 
-Build connected camp and Whisperwood maps on the foundation, with safe exits,
-depth sorting and persisted map-specific spawn positions. Extend the single-map
-position validation/migration when adding maps. Preserve the opt-in boundary and
-no-duplicate-reward contract; active gathering comes in M3.
+Once M2 is accepted, start M3 physical gathering/fishing or M4 camp placement.
+Keep the opt-in boundary and exactly-once reward contract; do not make idle
+gathering and active gathering pay for the same action.
 
 ## Decisions not yet finalized
 
-- Production map layouts and object footprints: M2. Initial tile/frame/zoom and
-  idle/walk frame counts are now recorded in the art manifest.
+- M2 initial maps and tree footprints are in `data/world-preview.json`; final
+  scenery/layout and idle frames still need user playtesting and approval.
 - Camp naming, resource regeneration times, construction costs and station unlocks:
   tune within the documented progression, do not invent broad systems in M1.
 - Combat encounter boundaries, defeat penalties and in-fight persistence: M5.
@@ -63,20 +64,20 @@ no-duplicate-reward contract; active gathering comes in M3.
 
 ## Checks and blockers
 
-- Full suite: 192 tests across 25 files; lint; production build; all five browser
-  scenarios passed. Browser checks cover scrolling/collision, close/reopen/reload,
-  touch cancellation, blur/modal interruption and resumption, and position recovery.
-- Production build was also served under `/darkages/`: desktop/mobile assets loaded
-  without HTTP or page errors. Character scale was visually inspected.
-- `npm audit --omit=dev` reported zero runtime vulnerabilities for the pinned
-  renderer and its installed dependency.
+- Full suite: 196 tests across 26 files, lint and production build passed; all
+  seven browser scenarios passed. After refining the path texture, the focused
+  art and connected-world browser tests passed again.
+- The connected-world build was served under `/darkages/` for desktop/mobile art
+  inspection with no HTTP or page errors. Terrain remains visually repetitive
+  and shores are square.
+- Slicer output was checked for reproducibility, transparent frame bounds,
+  aligned feet, distinct walking frames and matching tile edges.
 - Automated secret scanning, coordinated review and CodeQL tools were not available.
   Do not describe unavailable checks as passed.
 - Vite reports a large lazy Phaser chunk (~1.19MB raw / 318KB gzip). It loads only
   on preview entry; no warning suppression or global bundle-limit increase.
-- No gameplay/art work is blocked by user input at this point. If generation tools
-  or required permissions are unavailable, record that explicitly rather than
-  substituting emoji or labeling placeholder art as finished.
+- The user has not approved the new art or playtested this branch. If generation
+  tools are unavailable, do not label placeholders as completed animation.
 
 ## Checkpoint discipline
 

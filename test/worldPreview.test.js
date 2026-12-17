@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { previewMap, previewSpawn, previewPosition, movePreview, advancePreviewAction, canStand } from "../src/worldPreview.js";
+import { previewMap, previewSpawn, previewPosition, movePreview, transitionPreview, advancePreviewAction, canStand } from "../src/worldPreview.js";
 import { advance } from "../src/time.js";
 
 describe("scrolling world simulation", () => {
@@ -31,13 +31,54 @@ describe("scrolling world simulation", () => {
   it("reports invalid saved positions for explicit recovery without accepting embedded state", () => {
     for (const saved of [
       { ...previewSpawn(), x: Infinity }, { ...previewSpawn(), x: -1 },
-      { ...previewSpawn(), map: "unknown" }, { ...previewSpawn(), facing: "bad" },
-      { ...previewSpawn(), x: 500, y: 350 },
+      { ...previewSpawn(), map: "unknown" }, { ...previewSpawn(), map: "__proto__" }, { ...previewSpawn(), facing: "bad" },
+      { ...previewSpawn(), x: 500, y: 360 },
     ]) {
       expect(previewPosition(saved)).toEqual({ position: previewSpawn(), recovered: true });
     }
     expect(previewPosition(null).recovered).toBe(false);
     expect(previewPosition({ ...previewSpawn(), gold: 999 }).position).not.toHaveProperty("gold");
+  });
+
+  it("transitions in both directions into safe, non-triggering positions", () => {
+    const campExit = { map: "camp", x: 2800, y: 360, facing: "right" };
+    const forest = transitionPreview(campExit);
+    expect(forest).toEqual({ map: "forest", x: 120, y: 360, facing: "right" });
+    expect(previewPosition(forest).recovered).toBe(false);
+    expect(transitionPreview(forest)).toBe(forest);
+    const camp = transitionPreview({ ...forest, x: 60, facing: "left" });
+    expect(camp).toEqual({ map: "camp", x: 2760, y: 360, facing: "left" });
+    expect(previewPosition(camp).recovered).toBe(false);
+    expect(transitionPreview(camp)).toBe(camp);
+  });
+
+  it("keeps every exit accessible, with safe arrivals and a large forest", () => {
+    const tile = previewMap.tileSize;
+    expect(previewMap.maps.forest.columns * tile).toBeGreaterThanOrEqual(3 * 1365);
+    expect(previewMap.maps.forest.rows * tile).toBeGreaterThanOrEqual(3 * 701);
+    for (const [id, map] of Object.entries(previewMap.maps)) {
+      const start = [Math.floor(map.spawn.x / tile), Math.floor(map.spawn.y / tile)];
+      const queue = [start];
+      const visited = new Set([start.join(",")]);
+      for (let i = 0; i < queue.length; i++) {
+        const [x, y] = queue[i];
+        for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+          const a = x + dx;
+          const b = y + dy;
+          const key = [a, b].join(",");
+          if (!visited.has(key) && canStand((a + 0.5) * tile, (b + 0.5) * tile, map)) {
+            visited.add(key);
+            queue.push([a, b]);
+          }
+        }
+      }
+      for (const exit of map.exits) {
+        expect(visited.has([Math.floor(exit.x), Math.floor(exit.y)].join(",")), `${id} exit`).toBe(true);
+        const arrival = { map: exit.to, ...exit.arrival };
+        expect(previewPosition(arrival).recovered).toBe(false);
+        expect(transitionPreview(arrival)).toBe(arrival);
+      }
+    }
   });
 
   it("fires contact once, supports zero-time pause and cancels by discarding the action", () => {

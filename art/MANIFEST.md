@@ -1,8 +1,10 @@
 # World overhaul art manifest
 
-Status at M1: requirements only. No new artwork has been generated, integrated or
-approved. Existing art and derived eight-frame strips remain legacy assets, not
-proof that the directional animation requirements below are complete.
+Status at M2: a generated directional walk sheet and basic environment sheet are
+integrated in the experimental preview. Neither is user-approved. A separately
+generated idle sheet was rejected; stationary characters use a static walk frame.
+Existing derived eight-frame battle strips remain legacy assets, not proof that
+the other action animations below are complete.
 
 ## Production contract
 
@@ -52,8 +54,8 @@ explicitly if the first production batch reveals readability problems.
 
 | ID | Assets and required states | Needed by | Status |
 |---|---|---|---|
-| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | Planned |
-| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Planned |
+| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | Walk generated/integrated; idle rejected; other actions planned; user approval pending |
+| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Basic grass/path/water/oak/pine generated/integrated; shoreline, path edges, other props and user approval pending |
 | A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Planned |
 | A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Planned |
 | A5 | Tent, chest open/closed, campfire idle/working, workbench idle/working; fence, path, lamp and flower decoration set | M4 | Planned |
@@ -83,3 +85,77 @@ Append an entry here when a sheet is actually produced:
 Preserve rejected versions with a brief reason; never mark an asset approved
 without actual user approval. Existing generation prompts are not recoverable
 from the repository, so record every new prompt at generation time.
+
+## M2 generated sheet records
+
+### A1 walking v1
+
+- Source: `art/sprites/world-knight-walk-v1.png`; reference:
+  `public/sprites/knight_front.png`. Generated with the image-generation tool;
+  its underlying model was not disclosed.
+- Exact prompt: “Create an ORIGINAL pixel-art sprite sheet for the browser game
+  Darkages. Use the supplied Darkages knight sprite only as a character/palette
+  reference. The same small blue-and-gold armored knight throughout, simplified
+  for a top-down 2D RPG. Transparent background. A precisely aligned 6 columns
+  by 4 rows grid, 24 distinct walk animation frames, one character centered per
+  cell with equal generous padding. Each row is one consistent viewing direction:
+  front/down, left, right, back/up. Each row contains six successive walking poses
+  with visibly alternating legs and arms in a natural looping gait; preserve helmet,
+  proportions, feet position and palette consistently across frames. No weapon,
+  no shield, no overlap between cells, no captions or separators, no perspective
+  scene, no shadows outside each cell. Crisp deliberately pixelated edges. This is
+  a raw source sheet for slicing; not a mockup.”
+- Source grid 1536x1024, cells 256x256. `python3 tools/slice_world_art.py`
+  thresholds alpha, anchors each frame to foot y=56 and produces
+  `public/world/knight-walk.png` (384x256, 64x64 cells, six frames per row,
+  down/left/right/up). Walking frame duration 100ms; reduced motion uses frame 0.
+  Collision footprint is 20x20 around the foot anchor. The legacy action probe
+  remains a placeholder; no tool/combat animation is claimed.
+- Status: generated and integrated; frame layout/transparency and desktop/mobile
+  rendering checked; user approval pending. Static first frame is used for idle.
+
+### A2 environment v1
+
+- Source: `art/sprites/world-forest-tiles-v1.png`; reference:
+  `public/tiles/forest_a.png`. Generated with the image-generation tool; its
+  underlying model was not disclosed.
+- Exact prompt: “Create an ORIGINAL pixel art tileset source sheet for the browser
+  RPG Darkages, inspired by the colors and chunky outlines in the supplied existing
+  forest tile only. Top-down adventure game environment, overhead orthographic
+  viewpoint. Arrange 16 isolated square tile designs in a precise 4 columns by 4
+  rows equal grid filling the entire image: rows 1 and 2 seamless repeatable grass
+  variations, earthy footpath center and path edge; row 3 seamless water, shoreline,
+  flower and moss details; row 4 isolated oak tree, pine tree, stump and rock on
+  transparent background. Clearly separated tiles and no text, no characters, no
+  borders or labels. Consistent saturated woodland greens, browns and blue, dark
+  outlines, crisp pixel art. Grass and water should tile seamlessly when repeated;
+  path art should connect. This is a raw source sheet for programmatic slicing,
+  not an illustrated landscape.”
+- Source is 1254x1254, approximately 4x4. `python3 tools/slice_world_art.py`
+  produces mirrored seamless 192x192 grass/path/water patterns (4x4 logical
+  48px cells) and transparent 112x144 oak/pine assets. Tree anchors are bottom
+  center and render depth follows the trunk; solid footprint is one 48px tile.
+  Water scrolls subtly in code and stops under reduced motion.
+- Status: generated and integrated; tile-edge and desktop/mobile checks performed;
+  user approval pending. Path edges and shoreline transitions have not been built;
+  the pond uses rectangular water, and most scenery is still sparse.
+
+### A1 idle attempt v1 — rejected
+
+- Source: `art/sprites/world-knight-idle-rejected-v1.png`; reference:
+  `art/sprites/world-knight-walk-v1.png`; generated with the image-generation
+  tool (underlying model undisclosed).
+- Exact prompt: “Create an ORIGINAL pixel-art 2D RPG character idle animation
+  sprite sheet for Darkages, using the supplied image as the ONLY character style
+  and design reference. Same small blue-and-gold knight, same proportions,
+  colors and helmet, no shield and no weapon. Transparent background. Precisely
+  laid-out 4 equal columns and 4 equal rows. Each row is a viewing direction in
+  order: front/down, left, right, back/up. Each row has 4 successive idle frames
+  of the SAME knight: natural subtle breathing, weight shift or blink, feet firmly
+  anchored at the same position; maintain exactly the same character size and head
+  silhouette within that direction. All 16 full-body characters are separated,
+  centered in their own cell, no overlapping. Crisp chunky pixel-art edges. No
+  background, scenery, text, grid, borders, extra objects, shadows outside sprites,
+  or dramatic pose changes. Source sheet for programmatic slicing, not a mockup.”
+- Result was a 6x4 walking-like sheet rather than 4x4 idle poses. Preserved for
+  provenance but rejected, not sliced, not integrated and not approved.
