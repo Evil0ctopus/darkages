@@ -7,7 +7,9 @@
   this pass into the live game. Checklist: `docs/BATTLE-PROGRESS.md`; branch
   `copilot/animated-battles`. Current `main` already contains the world work and
   cache fix; preserve them while integrating battle changes. The world milestone
-  approvals below remain unchanged. Release verification is in progress.
+  approvals below remain unchanged. Release PR #68 passed full CI; an automated
+  review audio-timing finding was fixed before landing. Unique skill animations
+  remain deferred; the complete battle checklist is preserved for later work.
 
 - Playtest approval date: 2026-12-17.
 - Milestone: M2 remains in progress; the user playtested and approved the

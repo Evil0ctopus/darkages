@@ -454,7 +454,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   return {
     isActive: () => !!b,
     // What the audio engine needs to pick music: whether a fight is on, if it is a boss, and if a result is showing.
-    sound: () => ({ battle: !!b, boss: !!(b && encOf(b)?.boss), result: !!b?.result }),
+    sound: () => ({ battle: !!b, boss: !!(b && encOf(b)?.boss), result: !busy && !!b?.result }),
     // Restores a saved battle; ignores one whose encounter no longer exists.
     resume(saved) {
       if (!saved || !(saved.enc ?? encounters[saved.encounterId])) return false;

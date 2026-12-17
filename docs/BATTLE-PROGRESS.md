@@ -88,6 +88,11 @@ skipped animation frames under load; it now seeks the real animation endpoints
 and verifies the exact 192-pixel trip instead of depending on frame sampling.
 Arrow/fire browser checks pass after that test-only correction.
 
+The PR's full CI run passed lint, 223 unit tests, production build and all 33
+browser scenarios. Automated review identified premature result audio while a
+lethal action was still playing; `sound()` now delays the result flag until
+playback completes. GitGuardian's PR check passed. CodeQL remains unavailable.
+
 Remaining after release: bespoke multi-frame character motion, unique skill
 effects and pixel-art polish (explicitly deferred by the user); confirmation of
 the live missing-art issue after deployment. No M2, M3 or M5 milestone is marked
