@@ -1,5 +1,6 @@
-// Caches the app shell and assets so the game opens offline. Navigations are network-first, other same-origin GETs cache-first.
-const CACHE = "darkages-v1";
+// Caches the app shell and assets so the game opens offline. Only Vite's content-hashed /assets/ files are cache-first;
+// pages and unhashed files (sprites, items, backgrounds) are network-first so updated art is never masked by a stale copy.
+const CACHE = "darkages-v2";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(self.skipWaiting());
@@ -23,8 +24,8 @@ self.addEventListener("fetch", (e) => {
         if (res.ok) cache.put(req, res.clone());
         return res;
       }).catch(() => cached);
-      // Pages go network-first so a new release is picked up immediately; assets are hashed, so cache-first is safe.
-      return req.mode === "navigate" ? network : cached ?? network;
+      const hashed = new URL(req.url).pathname.includes("/assets/");
+      return hashed && cached ? cached : network;
     }),
   );
 });
