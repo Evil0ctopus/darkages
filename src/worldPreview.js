@@ -226,8 +226,8 @@ export function previewAction(position, toolId, resources, now = Date.now()) {
   const target = previewTarget(position, toolId, resources, now);
   if (!target) return null;
   const tool = definition.tools[toolId];
-  const dx = (target.x + target.width / 2) * definition.tileSize - position.x;
-  const dy = (target.y + target.height / 2) * definition.tileSize - position.y;
+  const dx = (target.x + (target.width ?? 1) / 2) * definition.tileSize - position.x;
+  const dy = (target.y + (target.height ?? 1) / 2) * definition.tileSize - position.y;
   const facing = Math.abs(dx) > Math.abs(dy) ? dx < 0 ? "left" : "right" : dy < 0 ? "up" : "down";
   return {
     kind: tool.action, label: tool.label, target, facing,

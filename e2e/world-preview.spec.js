@@ -485,6 +485,47 @@ test("fishing poses keep the approved knight's scale and planted feet", async ({
   }
 });
 
+for (const key of ["Space", "Enter"]) {
+  test(`releasing ${key} after tabbing away stops casting and reeling`, async ({ page }) => {
+    await prepare(page, { map: "camp", x: 1128, y: 930, facing: "down" }, 3600000, { tools: ["oak_rod"] });
+    const stage = page.locator(".preview-stage");
+    const action = page.getByRole("button", { name: "Action (E)" });
+    await page.getByLabel("Fishing assist (auto-hook; safe tension)").check();
+    await page.keyboard.press("4");
+    await action.focus();
+    await page.keyboard.down(key);
+    await expect(stage).toHaveAttribute("data-fishing-phase", "casting");
+    await page.keyboard.press("Tab");
+    await page.keyboard.up(key);
+    await expect(stage).toHaveAttribute("data-fishing-phase", "waiting");
+    await expect(stage).toHaveAttribute("data-fishing-phase", "fight", { timeout: 10000 });
+
+    await action.focus();
+    await page.keyboard.down(key);
+    await expect.poll(async () => Number(await stage.getAttribute("data-fishing-progress"))).toBeGreaterThan(0);
+    await page.keyboard.press("Tab");
+    await page.keyboard.up(key);
+    const progress = await stage.getAttribute("data-fishing-progress");
+    await page.waitForTimeout(300);
+    await expect(stage).toHaveAttribute("data-fishing-progress", progress);
+  });
+}
+
+test("bite splash animates without assist and respects reduced motion", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1128, y: 930, facing: "down" }, 3600000, { tools: ["oak_rod"] });
+  const stage = page.locator(".preview-stage");
+  await page.keyboard.press("4");
+  await page.keyboard.press("e");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "bite", { timeout: 10000 });
+  await expect(stage).toHaveAttribute("data-fishing-effect", "4");
+  await expect(stage).toHaveAttribute("data-fishing-effect", /^(?:5|6|7)$/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(stage).toHaveAttribute("data-fishing-effect", "4");
+  await page.waitForTimeout(200);
+  await expect(stage).toHaveAttribute("data-fishing-phase", "bite");
+  await expect(stage).toHaveAttribute("data-fishing-effect", "4");
+});
+
 test("fishing cancellation gives no reward; assist auto-hooks and lands one fish", async ({ page }) => {
   test.setTimeout(60000);
   await prepare(page, { map: "camp", x: 1128, y: 930, facing: "down" }, 3600000, { tools: ["oak_rod"] });

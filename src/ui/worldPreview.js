@@ -43,6 +43,7 @@ export function createWorldPreview({
   let focused = true;
   let actionRequested = false;
   let actionHeld = false;
+  let actionActivationKey = null;
   let selectedTool = "axe";
   let resources = {};
   let fishing = null;
@@ -52,6 +53,7 @@ export function createWorldPreview({
   const cancelFishing = () => {
     fishing = null;
     actionHeld = false;
+    actionActivationKey = null;
     tensionMeter.hidden = true;
     tensionMeter.value = 0;
     catchMeter.hidden = true;
@@ -212,16 +214,19 @@ export function createWorldPreview({
       (key === " " || key === "enter"));
     if (actionKey && !event.repeat) {
       event.preventDefault();
-      if (selectedTool === "rod") startFishingAction();
+      if (selectedTool === "rod") {
+        if (key === " " || key === "enter") actionActivationKey = key;
+        startFishingAction();
+      }
       else actionRequested = true;
     } else if (actionKey) event.preventDefault();
   });
   window.addEventListener("keyup", (event) => {
     const key = event.key.toLowerCase();
     keys.delete(key);
-    if (key === "e" || (selectedTool === "rod" && document.activeElement === actionButton &&
-        (key === " " || key === "enter"))) {
+    if (key === "e" || key === actionActivationKey) {
       event.preventDefault();
+      if (key === actionActivationKey) actionActivationKey = null;
       releaseFishingAction();
     }
   });
@@ -788,7 +793,8 @@ export function createWorldPreview({
             this.fishingArt.lineStyle(2, 0xf2e5ad, 0.9).beginPath()
               .moveTo(position.x, position.y - 24).lineTo(fishing.target.x, fishing.target.y).strokePath();
             const effectRow = fishing.phase === "bite" ? 1 : fishing.phase === "fight" ? 2 : 0;
-            const effectElapsed = fishing.phase === "fight" ? fishing.fightElapsed : fishing.elapsed;
+            const effectElapsed = fishing.phase === "fight" ? fishing.fightElapsed
+              : fishing.phase === "bite" ? fishing.biteElapsed : fishing.elapsed;
             const effectFrame = effectRow * 4 + (reducedMotion.matches ? 0 : Math.floor(effectElapsed / 150) % 4);
             stage.dataset.fishingEffect = String(effectFrame);
             this.fishingEffect.setFrame(effectFrame)

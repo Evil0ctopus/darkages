@@ -237,6 +237,20 @@ describe("scrolling world simulation", () => {
     expect(hitPreviewResource(picked.resources, "camp", patch, 1000, () => 0).accepted).toBe(false);
   });
 
+  it("faces the herb patch from each side when foraging", () => {
+    const patch = previewMap.maps.camp.foraging[0];
+    const x = (patch.x + 0.5) * 48;
+    const y = (patch.y + 0.5) * 48;
+    for (const [dx, dy, facing] of [
+      [-32, 0, "right"], [32, 0, "left"], [0, -32, "down"], [0, 32, "up"],
+    ]) {
+      const action = previewAction({ map: "camp", x: x + dx, y: y + dy, facing: "down" }, "forage");
+      expect(action.target).toEqual(patch);
+      expect(action.facing).toBe(facing);
+      expect(action.clip.sequence).toEqual(previewMap.tools.forage.clip.sequences[facing]);
+    }
+  });
+
   it("auto-faces reachable targets from each side and emits one contact per swing", () => {
     for (const [tool, y, baseRow] of [["axe", 360, 0], ["sword", 504, 4]]) {
       for (const [x, py, facing, row] of [
