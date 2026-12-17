@@ -14,12 +14,10 @@
   Herb pickups award one herb and 9 foraging XP per contact and use the same
   ten-minute persisted regrowth.
 - Branch: `copilot/connected-world-art`.
-- Publication: draft [PR #66](https://github.com/Evil0ctopus/darkages/pull/66)
-  targets `copilot/scrolling-world-foundation` (PR #64),
-  above planning PR #63, not `main`. Native stack #65 remains in that order.
-  The stack is not authorized for automatic merge or deployment.
-- The M3 gathering/fishing changes are currently uncommitted in this working copy
-  and are not part of PR #66 or any pushed branch.
+- Publication: [PR #66](https://github.com/Evil0ctopus/darkages/pull/66)
+  targets `main`, after foundation PR #64 and planning PR #63 were merged.
+  The experimental milestone is not authorized for automatic merge or deployment.
+- The M3 gathering/fishing checkpoint is part of PR #66.
 - Live baseline: the original idle/tactical game plus the merged small Whisperwood
   prototype. The user rejected that prototype as too small; do not expand it into
   another fixed-screen board.
@@ -177,6 +175,9 @@ milestone issue closed based only on this playtest.
 
 ## Checks and blockers
 
+- Base integration for PR #66 reconciles `PLAN.md`, `docs/DESIGN.md`,
+  `art/MANIFEST.md` and this handoff. The documentation-only resolution was
+  checked with `git diff --cached --check`; runtime checks were not rerun.
 - Idle/shore checkpoint: 204 unit tests, lint, production build (via browser
   runner) and 11 browser scenarios passed. New coverage checks the idle loop,
   reduced motion and bank-contour collision versus formerly empty corners.
@@ -215,6 +216,10 @@ milestone issue closed based only on this playtest.
   pending. Tree harvesting, foraging and fishing checks are recorded locally;
   219 unit tests, lint, production build and 19 browser scenarios pass. The
   service-worker/cache scenario passes against the production preview.
+- If generation tools or required permissions are unavailable, record that
+  explicitly rather than substituting emoji or labeling placeholder art as finished.
+- M0 approval is required before starting M1. Experimental M1 PR #64 and M2
+  PR #66 were started on stacked branches; they do not establish M0 approval.
 
 ## Checkpoint discipline
 
