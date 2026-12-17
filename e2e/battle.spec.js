@@ -37,7 +37,13 @@ function fixture(job = "knight", options = {}) {
 
 async function prepare(page, job, options, path = "/") {
   await page.goto(path);
-  await page.evaluate((save) => localStorage.setItem("darkages-save-v1", JSON.stringify(save)), fixture(job, options));
+  await page.addInitScript(() => {
+    const save = sessionStorage.getItem("battle-fixture");
+    if (save === null) return;
+    sessionStorage.removeItem("battle-fixture");
+    localStorage.setItem("darkages-save-v1", save);
+  });
+  await page.evaluate((save) => sessionStorage.setItem("battle-fixture", JSON.stringify(save)), fixture(job, options));
   await page.reload();
   await expect(page.locator("#battle .grid")).toBeVisible();
 }

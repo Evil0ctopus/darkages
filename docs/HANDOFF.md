@@ -2,6 +2,18 @@
 
 ## Latest checkpoint
 
+- PR #70 CI follow-up (`copilot/save-safe-updates`): job 154522106085 failed
+  because the `/darkages/` battle test could not find the grid after reload.
+  The fixture was written into a running game's storage, where its 250ms
+  autosave could overwrite it before reload. `e2e/battle.spec.js` now applies
+  each fixture before game startup, once per preparation, preserving later
+  reload tests. Twelve repeated targeted browser cases passed on the prior PR
+  head; on the updated PR head, lint, 239 unit tests and all 38 browser cases
+  passed (including the production build). The log lacks the failed page
+  snapshot, so the overwrite is a likely cause, not confirmed.
+  Next: verify current PR CI, review PR #70, and obtain approval before merge
+  or deployment; then verify the existing Chrome game.
+
 - PR #70 review follow-up (`copilot/save-safe-updates`): preliminary update
   fetches leave the offline shell untouched, and the final save precedes cache
   cleanup so failure keeps offline files and the current page. Changed paths:
