@@ -1,5 +1,10 @@
 # World overhaul art manifest
 
+M5 combat vertical slice reuses existing Knight, White Healer, Slime and Wolf
+runtime art. It does not add or complete bespoke combat animation sheets.
+Attack, ability, dodge, hurt, heal and defeat polish remains planned A1/A6/A7/A8
+work; approval of the combat feel is pending.
+
 First M4 building slice: placed tents and campfires reuse the existing versioned
 M2 camp-prop assets. No new A5 artwork has been generated; placed campfires are
 decorative, not functioning production stations. User approval of this placement

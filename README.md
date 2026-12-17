@@ -52,14 +52,18 @@ The world overhaul begins with an opt-in **Try scrolling world (experimental)**
 button on the World tab. This experimental preview contains connected camp and
 Whisperwood areas, newly generated walking/environment art and separately saved
 position. It includes persistent tree chopping and herb foraging, a playable
-fishing loop, and basic camp-object placement. Storage, station production and
-real-time combat are not yet implemented. The preview
+fishing loop, basic camp-object placement, and a real-time combat vertical slice.
+Storage and full station production are not yet implemented. The preview
 always shows a Knight, not yet the selected party member. Legacy progress continues
 normally.
 Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.
-Select **Axe (1)**, **Sword (2)**, **Forage (3)**, **Rod (4)** or **Build (5)** in the bottom
+Select **Axe (1)**, **Sword (2)**, **Forage (3)**, **Rod (4)**, **Build (5)** or **Combat (6)** in the bottom
 hotbar. Walk near a tree, the camp practice dummy or a marked herb patch, then
 press **Action (E)**.
+In Combat mode, press Action to start a Knight/White Healer encounter with a
+Slime and Wolf. WASD/arrows move the Knight, Action attacks, `Q` uses Shield
+Bash, `X` dodges and `P` toggles tactical pause. Combat is a bounded vertical
+slice; defeat and victory have no legacy inventory or quest rewards yet.
 For building, select a tent (5 oak logs) or campfire (3 oak logs), face an open
 space in camp, and use Action. A green outline marks an available space; red
 means it cannot be used. To move a placed object, select Move, face it and use

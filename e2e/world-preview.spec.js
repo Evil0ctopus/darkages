@@ -90,6 +90,36 @@ test("invalid saved camp data stops the game without overwriting progress", asyn
   expect(await saved(page)).toEqual(state);
 });
 
+test("real-time combat starts, attacks, pauses and restores", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  await page.getByRole("button", { name: "6 Combat" }).click();
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Combat");
+  await page.waitForTimeout(500);
+  expect(errors).toEqual([]);
+  await expect(stage).toHaveAttribute("data-combat-phase", "active");
+  await expect(stage).toHaveAttribute("data-combat-player-hp", "40/40");
+  await page.keyboard.down("d");
+  await page.waitForTimeout(300);
+  await page.keyboard.up("d");
+  await page.keyboard.press("e");
+  await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-combat-paused", "true");
+  const paused = await stage.getAttribute("data-combat-player-hp");
+  await page.waitForTimeout(500);
+  await expect(stage).toHaveAttribute("data-combat-player-hp", paused);
+  await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-combat-paused", "false");
+  await page.keyboard.press("q");
+  await expect(stage).toHaveAttribute("data-combat-player-hp", "40/40");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#world-preview")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test.describe("touch camp building", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

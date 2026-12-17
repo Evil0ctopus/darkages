@@ -2,6 +2,17 @@
 
 ## Latest checkpoint
 
+- M5 initial real-time combat slice on `copilot/real-time-combat`: selectable
+  Combat mode starts a bounded Knight/White Healer encounter against a Slime and
+  Wolf. WASD/arrow movement, Action basic attack, Q Shield Bash, X dodge and P
+  pause are implemented. The simulation is frame-rate independent, pauses freeze
+  updates, companion behavior follows/attacks/heals, and damage resolves once.
+  Victory/defeat change the encounter state with no legacy inventory or quest
+  rewards. This is not a complete M5 milestone: bespoke art, defeat penalties,
+  encounter persistence and balance tuning remain. Changed paths include
+  `src/realTimeCombat.js`, `src/ui/worldPreview.js`, `index.html`,
+  `src/style.css`, unit/browser tests and this roadmap.
+
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.
   A tent costs five oak logs and a campfire three; moving is free, dismantling
