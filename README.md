@@ -55,20 +55,25 @@ position. It includes persistent tree chopping and herb foraging, a playable
 fishing loop, basic camp-object placement, and one wandering forest slime that
 starts a tactical battle on contact. Camp is safe. Fleeing returns to the forest
 with a short grace period; defeat returns to camp. A defeated slime returns after
-ten minutes. Storage and station production are not yet implemented. The preview
+ten minutes. Chest storage is experimental; station production is not yet implemented. The preview
 always shows a Knight, not yet the selected party member. Legacy progress continues
 normally.
 Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.
 Select **Axe (1)**, **Sword (2)**, **Forage (3)**, **Rod (4)** or **Build (5)** in the bottom
 hotbar. Walk near a tree, the camp practice dummy or a marked herb patch, then
 press **Action (E)**.
-For building, select a tent (5 oak logs) or campfire (3 oak logs), face an open
+For building, select a tent (5 oak logs), campfire (3 oak logs) or chest (free
+for this playtest), face an open
 space in camp, and use Action. A green outline marks an available space; red
 means it cannot be used. To move a placed object, select Move, face it and use
 Action, then walk to and face its new location and use Action again. Dismantle
 returns its materials. Existing fixed camp scenery cannot be moved; placed
 campfires are decorative for now. Placement, moving and dismantling save
 immediately, and the camp supports up to 100 placed objects.
+To use a chest, select **Open chest** under Building action, face it and use
+Action. Name it and deposit or withdraw stackable backpack items. Moving keeps
+its contents; empty it before dismantling. Chest crafting and final artwork are
+not yet implemented.
 Foraging picks one herb and grants 9 foraging XP at contact; the patch returns after
 ten minutes, with its state saved across reloads. Each patch also has a 25% chance
 to yield basic bait. Selection and actions never teleport

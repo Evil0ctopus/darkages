@@ -11,6 +11,13 @@ PR #73's real-time experiment remains unmerged and unapproved. The broader
 progress list is proposed in PR #74. Earlier real-time plans below are historical
 where they conflict with this checkpoint.
 
+## Camp chest playtest
+
+The next M4 slice adds placeable, named storage chests. The user chose free
+placement for this playtest; gathering materials and crafting the chest are
+future work. The chest uses temporary procedural artwork, not approved A5 art.
+This branch builds on the unmerged tactical encounter branch and requires it.
+
 ## Active roadmap: explorable world and player-built camp
 
 The user approved this direction on 2026-12-17. This section supersedes the

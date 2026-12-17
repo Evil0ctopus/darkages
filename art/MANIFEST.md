@@ -1,5 +1,9 @@
 # World overhaul art manifest
 
+Chest playtest: a temporary procedural chest is rendered in the preview; it is
+not generated A5 artwork and is not approved final art. Open/closed chest art
+and its provenance remain to be produced.
+
 First M4 building slice: placed tents and campfires reuse the existing versioned
 M2 camp-prop assets. No new A5 artwork has been generated; placed campfires are
 decorative, not functioning production stations. User approval of this placement

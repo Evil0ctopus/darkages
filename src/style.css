@@ -457,6 +457,12 @@ body.preview-open { overflow: hidden; }
 .preview-assist input, .preview-bait input { width: 18px; height: 18px; }
 .preview-tension, .preview-catch { display: block; width: min(220px, 100%); height: 18px; margin: 6px 0; }
 .preview-tension[hidden], .preview-catch[hidden] { display: none; }
+.preview-chest { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  padding: 16px; background: #172941; border: 2px solid #d8c08a; }
+.preview-chest[hidden] { display: none; }
+.preview-chest label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px; }
+.preview-chest input, .preview-chest select { max-width: 100%; }
 @media (max-width: 600px) {
   .preview-header, .preview-footer { padding: 6px 10px; font-size: 14px; }
   .preview-header { flex-wrap: nowrap; align-items: flex-start; }

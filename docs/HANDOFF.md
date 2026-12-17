@@ -2,6 +2,22 @@
 
 ## Latest checkpoint
 
+- Camp chest playtest on `copilot/camp-chest-storage`, based on the unmerged
+  `copilot/forest-tactical-encounter` branch: free placement was explicitly
+  chosen for now; crafting from gathered materials is future work. Named chests
+  store stackable inventory items; moving preserves contents and dismantling
+  requires emptying them. Each rename or transfer saves camp and inventory
+  atomically. Save v12 validates chest names/contents and preserves older saves.
+  The procedural chest visual is a temporary placeholder, not approved A5 art.
+  Changes cover `data/camp.json`, `src/camp.js`, `src/save.js`,
+  `src/ui/worldPreview.js`, `index.html`, `src/style.css`, focused tests and
+  design/art/plan records. Checks passed: 254 unit tests, lint, production build
+  and 56 browser scenarios including touch and failed storage writes. Dedicated
+  secret scanning, CodeQL and automated review tools were unavailable.
+  Next: user playtest placement, storage and appearance;
+  neither the encounter nor chest branch should be merged or deployed without
+  approval. Functional stations and material-based chest crafting remain.
+
 - Roaming playtest feedback: the user likes the less predictable movement but
   requested a smaller slime. The forest sprite is now 35 by 35 instead of
   48 by 48 (about 27% smaller in each dimension), and its contact distance is
