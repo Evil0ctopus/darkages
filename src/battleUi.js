@@ -1,8 +1,9 @@
 import { play } from "./audio.js";
 import { battleSounds } from "./battleSounds.js";
 import encounters from "../data/encounters.json";
-import { jpReward, goldReward, heightAt, zoneAt, facingOf, flankOf, skillValue, createBattle, activeUnit, reachable, moveUnit, act, endTurn, targetsFor, effAtk, effDef, W, H } from "./battle.js";
+import { jpReward, goldReward, heightAt, zoneAt, facingOf, flankOf, skillValue, createBattle, activeUnit, reachable, battlePath, moveUnit, act, endTurn, targetsFor, effAtk, effDef, W, H } from "./battle.js";
 import { aiTurn } from "./battleAi.js";
+import { skillVisual, effectSvg } from "./battleAnimation.js";
 
 const encOf = (b) => b.enc ?? encounters[b.encounterId];
 
@@ -11,9 +12,7 @@ const ENEMY_DELAY_MS = 450;
 const STATUS_ICON = { atk_up: "ATK+", atk_down: "ATK-", def_up: "DEF+", def_down: "DEF-", poison: "PSN", regen: "RGN", stun: "STN" };
 const skillLabel = (s) => [{ heal: "heal", buff: "buff", debuff: "debuff" }[s.type] ?? "atk", s.aoe && "area", s.status && s.type === "attack" && s.status.kind.replace("_", " ")].filter(Boolean).join(", ");
 const ARROWS = { "1,0": "\u2192", "-1,0": "\u2190", "0,1": "\u2193", "0,-1": "\u2191" };
-// Every job has an `{id}_attack.png` pose (tools/slice_attacks.py) shown while the unit attacks.
-const ATTACK_ART = new Set(["knight", "archer", "monk", "thief", "black_mage", "white_healer", "lancer", "alchemist", "paladin", "ninja", "berserker", "sage", "duelist", "chronomancer", "conjurer", "minstrel", "earthshaper", "seer", "warden", "hexer", "ranger", "druid", "gladiator", "artificer"]);
-const animOf = (e) => (e.cls === "hit" ? "anim-hit" : e.lunge ? "anim-attack" : "anim-idle");
+const animOf = (e) => (e.cls === "hit" ? "anim-hit" : "anim-idle");
 // Stagger idle loops so units don't breathe in lockstep.
 const idleDelay = (uid) => -((uid.split("").reduce((n, c) => n + c.charCodeAt(0), 0) % 12) / 10);
 const badges = (u) => (u.statuses ?? []).map((st) => `<i class="st ${st.kind}">${STATUS_ICON[st.kind]}${st.turns}</i>`).join("");
@@ -26,25 +25,47 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   let shown = null; // last battle state rendered, used to diff for animations
   let fx = { units: new Map(), dead: [] };
   let cursor = { x: 0, y: 0 }; // keyboard position on the grid
+  let busy = false;
+  let display = null;
+  let playbackId = 0;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const artFailures = new Set();
+  const base = `${import.meta.env.BASE_URL}sprites/`;
+  const stemOf = (u) => `${u.id}_${u.side === "party" ? "front" : "enemy"}`;
 
-  // Compares two battle states to decide which tokens flash, lunge, float numbers or fade out.
+  function checkArtwork() {
+    for (const stem of new Set(b.units.map(stemOf))) {
+      for (const suffix of ["_anim", ""]) {
+        const file = `${stem}${suffix}.png`;
+        const image = new Image();
+        const failed = () => {
+          artFailures.add(file);
+          if (!busy) render();
+        };
+        image.onerror = failed;
+        image.onload = () => {
+          if (suffix && (image.naturalWidth !== 1024 || image.naturalHeight !== 128)) {
+            failed();
+            return;
+          }
+          if (artFailures.delete(file) && !busy) render();
+        };
+        image.src = `${base}${file}`;
+      }
+    }
+  }
+
+  // HP deltas also cover counters, reflection, drain and end-of-turn damage.
   function diffFx(prev, next) {
     const out = { units: new Map(), dead: [] };
     if (!prev || prev.encounterId !== next.encounterId) return out;
-    const attacker = activeUnit(prev);
-    let hurt = false;
     for (const u of next.units) {
       const old = prev.units.find((x) => x.uid === u.uid);
-      if (old && u.hp > 0 && (old.x !== u.x || old.y !== u.y)) {
-        out.units.set(u.uid, { walk: `--dx:${(old.x - u.x) * 64}px;--dy:${(old.y - u.y) * 64}px` });
-      }
       if (!old || old.hp === u.hp) continue;
       const delta = u.hp - old.hp;
       out.units.set(u.uid, { cls: delta < 0 ? "hit" : "healed", text: delta < 0 ? `${delta}` : `+${delta}` });
-      if (delta < 0) hurt = true;
       if (old.hp > 0 && u.hp <= 0) out.dead.push(old);
     }
-    if (hurt && attacker) out.units.set(attacker.uid, { ...(out.units.get(attacker.uid) ?? {}), lunge: attacker.side });
     return out;
   }
 
@@ -52,7 +73,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     for (const [name, delay] of battleSounds(prev, next)) play(name, delay);
   }
 
-  const playerTurn = () => b && !b.result && activeUnit(b).side === "party";
+  const playerTurn = () => b && !busy && !b.result && activeUnit(b).side === "party";
 
   function highlights() {
     const reach = new Set();
@@ -65,18 +86,18 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     return { reach, targets };
   }
 
-  function unitHtml(u, isActive) {
+  function unitHtml(u, isActive, state) {
     const e = fx.units.get(u.uid) ?? {};
-    const base = `${import.meta.env.BASE_URL}sprites/`;
-    const stem = u.side === "party" ? `${u.id}_front` : `${u.id}_enemy`;
-    const classes = ["token", u.side, e.cls, e.lunge && `lunge-${e.lunge}`, e.walk && "walk", isActive && !b.result && "bob"].filter(Boolean).join(" ");
+    const stem = stemOf(u);
+    const classes = ["token", u.side, e.cls, isActive && !state.result && "bob"].filter(Boolean).join(" ");
     const pct = Math.max(0, (u.hp / u.maxHp) * 100);
     const float = e.text ? `<span class="float ${e.cls}">${e.text}</span>` : "";
-    // Jobs with a painted attack pose swap to it; everyone else plays the frame strip (idle, attack, hit) from tools/make_frames.py.
-    const painted = e.lunge && u.side === "party" && ATTACK_ART.has(u.id);
-    const sprite = painted
-      ? `<img class="${classes}" alt="${u.name}" src="${base}${u.id}_attack.png"${e.walk ? ` style="${e.walk}"` : ""} />`
-      : `<span class="${classes}" role="img" aria-label="${u.name}"${e.walk ? ` style="${e.walk}"` : ""}><span class="sprite ${animOf(e)}" style="--sheet:url(${base}${stem}_anim.png);--d:${idleDelay(u.uid)}s"></span></span>`;
+    const fallback = artFailures.has(`${stem}_anim.png`);
+    const sprite = fallback
+      ? artFailures.has(`${stem}.png`)
+        ? `<span class="${classes} missing-art" data-uid="${u.uid}" role="img" aria-label="${u.name}: artwork unavailable">?</span>`
+        : `<img class="${classes}" data-uid="${u.uid}" alt="${u.name}" src="${base}${stem}.png" />`
+      : `<span class="${classes}" data-uid="${u.uid}" role="img" aria-label="${u.name}"><span class="sprite ${animOf(e)}" style="--sheet:url(${base}${stem}_anim.png);--d:${idleDelay(u.uid)}s"></span></span>`;
     return `${sprite}${float}<div class="hp"><div class="${u.side}" style="width:${pct}%"></div></div><div class="sts">${badges(u)}</div><span class="face">${ARROWS[facingOf(u).join()]}</span>`;
   }
 
@@ -91,34 +112,34 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     return g ? ghostHtml(g) : "";
   };
 
-  function render() {
-    if (!b) {
+  function render(state = display ?? b) {
+    if (!state) {
       root.hidden = true;
       root.innerHTML = "";
       return;
     }
     root.hidden = false;
-    if (b !== shown) {
-      fx = diffFx(shown, b);
-      playFx(shown, b);
-      shown = b;
-      onChange(b);
+    if (state !== shown) {
+      fx = diffFx(shown, state);
+      playFx(shown, state);
+      shown = state;
+      if (!busy) onChange(state);
     } else {
       fx = { units: new Map(), dead: [] };
     }
     const { reach, targets } = highlights();
-    const active = activeUnit(b);
+    const active = activeUnit(state);
     let cells = "";
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
-        const unit = b.units.find((u) => u.hp > 0 && u.x === x && u.y === y);
+        const unit = state.units.find((u) => u.hp > 0 && u.x === x && u.y === y);
         const cls = ["cell"];
-        if (b.walls.some(([wx, wy]) => wx === x && wy === y)) cls.push("wall");
+        if (state.walls.some(([wx, wy]) => wx === x && wy === y)) cls.push("wall");
         if (reach.has(`${x},${y}`)) cls.push("reach");
         if (unit && targets.has(unit.uid)) cls.push("target");
-        const h = heightAt(b, x, y);
+        const h = heightAt(state, x, y);
         if (h) cls.push(`h${h}`);
-        const zone = zoneAt(b, x, y);
+        const zone = zoneAt(state, x, y);
         if (zone) cls.push(`zone-${zone}`);
         let tip = [h && `height ${h}`, zone && `${zone} tile`].filter(Boolean).join(", ");
         if (unit && targets.has(unit.uid)) {
@@ -127,19 +148,21 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
           const flank = flankOf(me, unit);
           tip = `${sk.type === "attack" ? `~${skillValue(me, sk, unit, b)} dmg, ` : ""}${flank} attack${tip ? `, ${tip}` : ""}`;
         }
-        if (unit && unit.uid === active.uid && !b.result) cls.push("active");
+        if (unit && unit.uid === active.uid && !state.result) cls.push("active");
         const label = [`Column ${x + 1}, row ${y + 1}`, unit && `${unit.name}, ${unit.side === "party" ? "ally" : "enemy"}, ${unit.hp} of ${unit.maxHp} HP`, !unit && cls.includes("wall") && "wall", reach.has(`${x},${y}`) && "can move here", unit && targets.has(unit.uid) && "valid target", tip].filter(Boolean).join(", ");
-        cells += `<div class="${cls.join(" ")}" role="gridcell" tabindex="${x === cursor.x && y === cursor.y ? 0 : -1}" aria-label="${label}" data-x="${x}" data-y="${y}"${tip ? ` title="${tip}"` : ""}>${unit ? unitHtml(unit, unit.uid === active.uid) : ghostAt(x, y)}</div>`;
+        cells += `<div class="${cls.join(" ")}" role="gridcell" tabindex="${x === cursor.x && y === cursor.y ? 0 : -1}" aria-label="${label}" data-x="${x}" data-y="${y}"${tip ? ` title="${tip}"` : ""}>${unit ? unitHtml(unit, unit.uid === active.uid, state) : ghostAt(x, y)}</div>`;
       }
     }
 
     let controls;
-    if (b.result) {
-      const enc = encOf(b);
+    if (busy) {
+      controls = '<p role="status">Action in progress...</p>';
+    } else if (state.result) {
+      const enc = encOf(state);
       const loot = Object.entries(enc.drops ?? {}).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(", ") || "none";
-      const msg = b.result === "win" ? `Victory! Party gains ${enc.xp} XP, ${jpReward(enc)} JP and ${goldReward(enc)} gold. Loot: ${loot}.`
-        : b.result === "flee" ? "You fled the battle." : "Defeat. Your party limps back to town.";
-      controls = `<p class="result ${b.result}">${msg}</p><button data-do="done">Continue</button>`;
+      const msg = state.result === "win" ? `Victory! Party gains ${enc.xp} XP, ${jpReward(enc)} JP and ${goldReward(enc)} gold. Loot: ${loot}.`
+        : state.result === "flee" ? "You fled the battle." : "Defeat. Your party limps back to town.";
+      controls = `<p class="result ${state.result}">${msg}</p><button data-do="done">Continue</button>`;
     } else if (playerTurn()) {
       const skillButtons = active.skills
         .map((s, i) => `<button data-do="skill" data-skill="${i}" class="${mode === i ? "active" : ""}" ${b.turnState.acted ? "disabled" : ""}>${s.name} (${skillLabel(s)}, rng ${s.range})</button>`)
@@ -153,30 +176,197 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     }
 
     const hadFocus = root.contains(document.activeElement) && document.activeElement.classList.contains("cell");
-    root.innerHTML = `<h2>${encOf(b).name} <small>Round ${b.round}</small></h2>
-      <div class="grid biome-${encOf(b).biome ?? "grass"}" role="grid" aria-label="Battlefield" style="grid-template-columns: repeat(${W}, var(--cell, 64px))">${cells}</div>
+    const html = `<h2>${encOf(state).name} <small>Round ${state.round}</small></h2>
+      <div class="battle-stage"><div class="grid biome-${encOf(state).biome ?? "grass"}" role="grid" aria-label="Battlefield" style="grid-template-columns: repeat(${W}, var(--cell, 64px))">${cells}</div><div class="battle-effects" aria-hidden="true"></div></div>
       <div class="controls">${controls}</div>
       <small class="note">Keys: arrows + Enter on the grid, M move, 1-9 skills, E end turn, Esc cancel.</small>
-      <div class="log" role="log" aria-live="polite">${b.log.slice(-6).map((l) => `<div>${l}</div>`).join("")}</div>`;
+      <div class="art-warning" role="alert"></div>
+      <div class="log" role="log" aria-live="polite">${state.log.slice(-6).map((l) => `<div>${l}</div>`).join("")}</div>`;
+    // Keep unchanged cells in place so selection and highlights don't restart idle loops.
+    const oldGrid = root.querySelector(".grid");
+    if (!oldGrid) {
+      root.innerHTML = html;
+    } else {
+      const template = document.createElement("template");
+      template.innerHTML = html;
+      const nextGrid = template.content.querySelector(".grid");
+      oldGrid.className = nextGrid.className;
+      [...nextGrid.children].forEach((next, i) => {
+        const old = oldGrid.children[i];
+        for (const attr of [...old.attributes]) if (!next.hasAttribute(attr.name)) old.removeAttribute(attr.name);
+        for (const attr of next.attributes) old.setAttribute(attr.name, attr.value);
+        if (old.innerHTML !== next.innerHTML) old.innerHTML = next.innerHTML;
+      });
+      for (const selector of ["h2", ".controls", ".log"]) {
+        root.querySelector(selector).innerHTML = template.content.querySelector(selector).innerHTML;
+      }
+    }
+    const missing = [...new Set(state.units.flatMap((u) => {
+      const stem = stemOf(u);
+      return [`${stem}_anim.png`, `${stem}.png`].filter((file) => artFailures.has(file));
+    }))];
+    root.querySelector(".art-warning").textContent = missing.length
+      ? `Battle artwork is missing or incompatible: ${missing.join(", ")}. Reload when connected; static artwork is used where available.` : "";
+    root.setAttribute("aria-busy", String(busy));
     if (hadFocus) root.querySelector(`.cell[data-x="${cursor.x}"][data-y="${cursor.y}"]`)?.focus();
+  }
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const tokenOf = (uid) => [...root.querySelectorAll(".token[data-uid]")].find((el) => el.dataset.uid === uid);
+  const cellOf = (x, y) => root.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
+  const centerOf = (unit) => {
+    const cell = cellOf(unit.x, unit.y).getBoundingClientRect();
+    const layer = root.querySelector(".battle-effects").getBoundingClientRect();
+    return { x: cell.left - layer.left + cell.width / 2, y: cell.top - layer.top + cell.height / 2 };
+  };
+
+  function effect(family, point, impact = false) {
+    const el = document.createElement("span");
+    el.className = `battle-effect effect-${family}${impact ? " impact" : ""}`;
+    el.innerHTML = effectSvg(family);
+    el.style.left = `${point.x}px`;
+    el.style.top = `${point.y}px`;
+    root.querySelector(".battle-effects").append(el);
+    return el;
+  }
+
+  async function presentStep(before, { state, event }, id) {
+    const stillCurrent = () => playbackId === id;
+    const actor = before.units.find((u) => u.uid === event.uid);
+    const duration = reducedMotion.matches ? 100 : 240;
+    if (event.type === "move") {
+      root.dataset.phase = "move";
+      const next = state.units.find((u) => u.uid === event.uid);
+      const path = battlePath(before, event.uid, next.x, next.y);
+      if (!reducedMotion.matches && path.length) {
+        const from = centerOf(actor);
+        const frames = path.map(([x, y]) => {
+          const to = centerOf({ x, y });
+          return { transform: `translate(${to.x - from.x}px, ${to.y - from.y}px)` };
+        });
+        const token = tokenOf(actor.uid);
+        token.style.position = "relative";
+        token.parentElement.style.zIndex = "4";
+        const movement = token.animate(frames, { duration: Math.max(240, (path.length - 1) * 130), easing: "linear", fill: "forwards" });
+        await movement.finished;
+        if (!stillCurrent()) return;
+      }
+      display = state;
+      render();
+      // The moved token is now in its destination cell, not translated from its old cell.
+    } else if (event.type === "skill") {
+      const family = skillVisual(event.skill);
+      const target = before.units.find((u) => u.uid === event.targetUid);
+      root.dataset.effect = family;
+      root.dataset.skill = event.skill.name;
+      root.dataset.phase = "windup";
+      const token = tokenOf(actor.uid);
+      const strip = token?.querySelector(".sprite");
+      strip?.classList.replace("anim-idle", "anim-attack");
+      let windup;
+      if (!reducedMotion.matches) {
+        const from = centerOf(actor), to = centerOf(target);
+        const angle = Math.atan2(to.y - from.y, to.x - from.x);
+        windup = token?.animate([
+          { transform: "translate(0, 0)" },
+          { transform: `translate(${Math.cos(angle) * 7}px, ${Math.sin(angle) * 7}px)` },
+          { transform: "translate(0, 0)" },
+        ], { duration, easing: "ease-in-out" });
+      }
+      if (windup) await windup.finished;
+      else await wait(duration);
+      if (!stillCurrent()) return;
+      const travelling = ["arrow", "fire", "ice", "magic", "bolt"].includes(family) && actor.uid !== target.uid;
+      if (travelling && !reducedMotion.matches) {
+        root.dataset.phase = "travel";
+        const from = centerOf(actor), to = centerOf(target);
+        const projectile = effect(family, from);
+        const angle = family === "arrow" ? Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI : 0;
+        const travelMs = Math.min(520, Math.max(200, Math.hypot(to.x - from.x, to.y - from.y) * 1.3));
+        const flight = projectile.animate([
+          { transform: `translate(-50%, -50%) rotate(${angle}deg)` },
+          { transform: `translate(calc(-50% + ${to.x - from.x}px), calc(-50% + ${to.y - from.y}px)) rotate(${angle}deg)` },
+        ], { duration: travelMs, easing: "linear", fill: "forwards" });
+        await flight.finished;
+        projectile.remove();
+        if (!stillCurrent()) return;
+      }
+      root.dataset.phase = "impact";
+      display = state;
+      render();
+      const affected = state.units.filter((u) => {
+        const old = before.units.find((v) => v.uid === u.uid);
+        return old && (old.hp !== u.hp || JSON.stringify(old.statuses) !== JSON.stringify(u.statuses));
+      });
+      // Include the intended target even if a capped heal/buff causes no HP change.
+      if (!affected.some((u) => u.uid === target.uid)) affected.push(target);
+      const impacts = affected.map((u) => {
+        const old = before.units.find((v) => v.uid === u.uid);
+        const reaction = old && u.hp > old.hp ? "heal"
+          : u.uid === actor.uid && old && u.hp < old.hp ? "strike" : family;
+        return effect(reaction, centerOf(u), true);
+      });
+      if (!reducedMotion.matches) {
+        await Promise.all(impacts.map((el) => el.animate([
+          { opacity: 0.3, transform: "translate(-50%, -50%) scale(0.7)" },
+          { opacity: 1, transform: "translate(-50%, -50%) scale(1)" },
+          { opacity: 0, transform: "translate(-50%, -50%) scale(1.15)" },
+        ], { duration: 650, easing: "ease-out", fill: "forwards" }).finished));
+      } else await wait(180);
+      impacts.forEach((el) => el.remove());
+    } else {
+      display = state;
+      render();
+      // End-of-turn poison, regeneration and ground damage also need time to read.
+      if (before.units.some((u) => state.units.find((v) => v.uid === u.uid)?.hp !== u.hp)) {
+        root.dataset.phase = "impact";
+        await wait(reducedMotion.matches ? 180 : 650);
+      }
+    }
+  }
+
+  async function present(steps) {
+    if (!steps.length) return;
+    const id = ++playbackId;
+    busy = true;
+    display = b;
+    let before = b;
+    b = steps.at(-1).state;
+    // Persist the resolved action once, before playing it; reloading cannot repeat damage.
+    onChange(b);
+    mode = null;
+    render();
+    for (const step of steps) {
+      await presentStep(before, step, id);
+      if (id !== playbackId) return;
+      before = step.state;
+    }
+    busy = false;
+    display = null;
+    root.dataset.phase = "idle";
+    delete root.dataset.effect;
+    delete root.dataset.skill;
+    render();
+    stepEnemies();
   }
 
   function stepEnemies() {
     clearTimeout(timer);
+    if (busy) return;
     if (!b || b.result || activeUnit(b).side !== "enemy") {
       mode = null;
       render();
       return;
     }
     timer = setTimeout(() => {
-      b = aiTurn(b);
-      render();
-      stepEnemies();
+      const steps = [];
+      aiTurn(b, (state, event) => steps.push({ state, event }));
+      void present(steps);
     }, ENEMY_DELAY_MS);
   }
 
   root.addEventListener("click", (e) => {
-    if (!b) return;
+    if (!b || busy) return;
     const btn = e.target.closest("button");
     if (btn) {
       const what = btn.dataset.do;
@@ -198,10 +388,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
         mode = mode === i ? null : i;
         render();
       } else if (what === "end") {
-        b = endTurn(b);
-        mode = null;
-        render();
-        stepEnemies();
+        void present([{ state: endTurn(b), event: { type: "turn" } }]);
       }
       return;
     }
@@ -214,13 +401,23 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   function activateCell(x, y) {
     if (!playerTurn()) return;
     if (mode === "move") {
-      b = moveUnit(b, x, y);
-      mode = null;
+      const state = moveUnit(b, x, y);
+      if (state !== b) {
+        void present([{ state, event: { type: "move", uid: activeUnit(b).uid } }]);
+        return;
+      }
     } else if (typeof mode === "number") {
       const target = b.units.find((u) => u.hp > 0 && u.x === x && u.y === y);
-      if (target) b = act(b, mode, target.uid);
-      mode = null;
+      if (target) {
+        const actor = activeUnit(b);
+        const state = act(b, mode, target.uid);
+        if (state !== b) {
+          void present([{ state, event: { type: "skill", uid: actor.uid, skill: actor.skills[mode], targetUid: target.uid } }]);
+          return;
+        }
+      }
     }
+    mode = null;
     render();
   }
 
@@ -247,10 +444,8 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     if (key === "m" && !b.turnState.moved) mode = mode === "move" ? null : "move";
     else if (/^[1-9]$/.test(key) && u.skills[Number(key) - 1] && !b.turnState.acted) mode = mode === Number(key) - 1 ? null : Number(key) - 1;
     else if (key === "e") {
-      b = endTurn(b);
-      mode = null;
-      render();
-      return stepEnemies();
+      void present([{ state: endTurn(b), event: { type: "turn" } }]);
+      return;
     } else if (key === "escape") mode = null;
     else return;
     render();
@@ -264,18 +459,28 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
     resume(saved) {
       if (!saved || !(saved.enc ?? encounters[saved.encounterId])) return false;
       b = saved;
+      clearTimeout(timer);
+      playbackId++;
+      busy = false;
+      display = null;
       mode = null;
       shown = saved;
       render();
+      checkArtwork();
       stepEnemies();
       return true;
     },
     // `made` can supply a prebuilt battle (rift floors); otherwise the encounter id is used.
     start(party, encounterId, made = null) {
+      clearTimeout(timer);
+      playbackId++;
+      busy = false;
+      display = null;
       shown = null;
       b = made ?? createBattle(party, encounterId);
       mode = null;
       render();
+      checkArtwork();
       stepEnemies();
     },
   };

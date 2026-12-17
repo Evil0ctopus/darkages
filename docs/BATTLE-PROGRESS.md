@@ -1,0 +1,83 @@
+# Animated battle checklist
+
+## Scope and restart point
+
+Branch: `copilot/animated-battles`, based on `main` plus the separate sprite-cache
+fix. Keep this independent of the unfinished scrolling-world M2/M3 branch.
+Worktree: `/tmp/darkages-swfix`. No merge or deployment is authorized. This first
+pass is a local checkpoint, not published to the live game or world preview.
+
+Goal: original, readable tactical battles in which allies and enemies stay alive
+in idle poses, move between tiles, visibly perform their chosen attack, and react
+when it lands. Preserve turn order, combat balance, rewards, and saved games.
+Character scale must stay consistent; motion and effects must respect reduced
+motion.
+
+## Checklist
+
+- [x] Reproduce a local battle: Knight and Slime sprites render locally.
+- [x] Prepare separate cache fix with a stale-sprite regression test.
+- [ ] Verify missing sprites on the live game after that fix is deployed.
+- [x] Detect failed battle artwork loads and report them visibly.
+- [x] Keep idle loops running without restarting on selection changes.
+- [x] Sequence movement, wind-up, travel, impact, and recovery for both sides.
+- [x] Show sword slash, travelling arrow, fire projectile, and healing effects.
+- [x] Map every existing skill to a shared effect family (first-pass tuning).
+- [x] Handle area attacks, buffs, debuffs, counters, deaths, and victory timing.
+- [x] Preserve saves during playback; prevent duplicate actions while animating.
+- [x] Cover desktop, touch, reduced motion, and saved-battle resume.
+- [x] Run focused tests, lint, production build, and browser regression coverage.
+- [ ] User playtest and approval of the first animation pass.
+- [ ] Further art polish / distinct multi-frame character poses after playtest.
+
+## Current findings
+
+The existing battle renderer rebuilds the entire grid on each interaction. Its
+effects are inferred from HP differences, so it cannot reliably distinguish the
+chosen skill, an enemy moving then attacking, a non-damaging buff, or an impact
+that should happen after a projectile arrives. Existing animation strips derive
+idle, attack, and hit frames from approved static art; those are not bespoke
+walk or attack drawings.
+
+The live missing-art cause is not confirmed. All 24 class and 23 enemy atlases
+exist locally. The separate cache fix changes unhashed assets to network-first;
+do not describe that hypothesis as a confirmed live diagnosis.
+
+## Next task
+
+Prepare the first animation pass for user playtest. Shared
+procedural effects and existing derived unit strips are integrated; bespoke
+multi-frame walking, weapon swings and casting art are still future polish, not
+completed work. No new character art has been generated.
+
+Implementation lives in `src/battleUi.js` and `src/battleAnimation.js`.
+`aiTurn` optionally reports its real move/skill/turn steps to the presentation
+layer without changing the combat outcome. `battlePath` follows the existing
+movement BFS, so actors do not visually cross walls or occupied cells.
+
+Projectile and movement playback await the actual Web Animation completion,
+not a wall-clock timeout: a browser regression initially exposed effects being
+removed before their animation clock finished. The regression now measures
+actual projectile displacement and checks that visible HP stays unchanged until
+impact.
+
+## Validation and remaining limits
+
+- 190 unit tests in 25 files passed.
+- All 16 browser scenarios passed (13 battle scenarios plus 3 existing smoke /
+  cache scenarios), including all 47 class/enemy atlases, real projectile
+  displacement, movement layering and scale, area damage, buffs, debuffs,
+  reflection, death/victory timing, touch, reduced motion and reload mid-action.
+- Lint, production build and `git diff --check` passed.
+- Inspected a real Black Mage battle in the browser with a fire projectile
+  paused halfway between caster and Slime.
+- Local common-secret-pattern scan included all modified and new files and found
+  no matches. This is not a dedicated secret scanner.
+- Coordinated review, standalone review, CodeQL and dedicated secret-scanning
+  tools were unavailable. Combat/presentation integration was reviewed directly;
+  do not label unavailable automated checks as passed.
+
+Remaining: user visual/feel approval; bespoke multi-frame character motion and
+pixel-art effect polish; confirmation of the live missing-art issue after a
+separately approved deployment. The existing scrolling-world preview remains
+unchanged. No M2, M3 or M5 milestone is marked complete by this work.

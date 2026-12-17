@@ -50,6 +50,7 @@ const battleUi = createBattleUi($("battle"), (finished) => {
   render();
 }, (battle) => {
   state = { ...state, battle };
+  persistState();
 });
 const busy = () => !!state.travel || battleUi.isActive();
 
@@ -441,6 +442,13 @@ function unlockAchievements(s) {
 const invTotal = (s) => Object.values(s.inventory ?? {}).reduce((a, b) => a + b, 0) + (s.gear ?? []).length;
 
 let saveWarned = false;
+function persistState() {
+  if (!saveState(state) && !saveWarned) {
+    saveWarned = true;
+    toast("Could not save — browser storage is full or blocked. Use Export to keep your progress.");
+  }
+}
+
 function frame() {
   const prev = state;
   state = advance(state);
@@ -457,10 +465,7 @@ function frame() {
   }
   syncPush(state);
   render();
-  if (!saveState(state) && !saveWarned) {
-    saveWarned = true;
-    toast("Could not save — browser storage is full or blocked. Use Export to keep your progress.");
-  }
+  persistState();
 }
 
 if (state.battle && !battleUi.resume(state.battle)) state = { ...state, battle: null };

@@ -25,6 +25,7 @@
 | `concepts/icons-sheet-v2.png`, `public/locations/frostveil.png` | AI-generated, original design | Frostveil Reach location icon |
 | `concepts/world-map-v3.png`, `public/map.jpg` | AI-generated edit of world-map-v2, original design | World map repainted with Frostveil Reach |
 | `public/sprites/*_anim.png` | Derived programmatically from the sprites above by `tools/make_frames.py` | Idle/attack/hit frame strips |
+| Inline SVG in `src/battleAnimation.js` | Original procedural geometry authored for this project; no third-party assets | Shared slash, strike, arrow, fire, ice, magic, bolt, heal, buff and curse effects |
 
 No third-party, ripped, traced or recolored sprites are used. Inspiration (StepCraft look, tactics-style jobs) is mechanical/stylistic only; all names and characters are original.
 

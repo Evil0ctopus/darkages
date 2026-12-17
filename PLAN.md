@@ -2,6 +2,12 @@
 
 A browser, time-based idle/tactical RPG. Heavily inspired by StepCraft's gameplay loop and pixel-art style, and by tactical job-system RPGs, but with original names, characters, art and world.
 
+## Active battle presentation work
+
+The saved checklist, implementation status and exact restart point are in
+[`docs/BATTLE-PROGRESS.md`](docs/BATTLE-PROGRESS.md). This work is separate from
+the scrolling-world M2/M3 branch and does not change combat balance.
+
 ## Core idea
 - StepCraft-style loop: map locations, travel, gathering, crafting, combat, skills.
 - Real-world steps are replaced by **time**. Travel and actions take X minutes.

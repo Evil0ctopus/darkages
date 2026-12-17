@@ -18,6 +18,14 @@ section { margin-top: 1rem; }
 #battle { background: #1f2236; border: 2px solid #0d0e15; padding: 10px; overflow-x: auto; }
 #battle h2 { margin: 0 0 8px; }
 #battle .grid { display: grid; width: max-content; border: 2px solid #0d0e15; }
+#battle .battle-stage { position: relative; width: max-content; }
+#battle .battle-effects { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+#battle .battle-effect { position: absolute; width: 48px; height: 48px; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 2px #111); }
+#battle .battle-effect svg { display: block; width: 100%; height: 100%; }
+#battle .battle-effect.effect-arrow:not(.impact) { width: 38px; height: 26px; }
+#battle .battle-effect.impact { width: 58px; height: 58px; }
+#battle .art-warning:not(:empty) { padding: 8px; border: 1px solid #ffbd69; color: #ffda9d; }
+#battle .missing-art { display: grid; place-items: center; font-size: 32px; color: #ffda9d; }
 #battle .cell { position: relative; width: var(--cell, 64px); height: var(--cell, 64px); background: #2c5d4a; border: 1px solid #244a3b; box-sizing: border-box; }
 #battle .cell:nth-child(odd) { background: #306650; }
 #battle .cell.wall { background: #4a4a5c; }

@@ -26,7 +26,7 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 - **World (6 locations):** Port Haven, Whisperwood, Sunken Ruins, Ashen Keep, Gloomfen (marsh), Hollow Crypt; timed routes, painted map.
 - **Skills (7):** woodcutting, mining, fishing, foraging, smithing, cooking, alchemy; tiered activities with level reqs.
 - **Jobs (24, see step 7):** Knight, Archer, Monk, Thief, Black Mage, White Healer (start); Lancer (Knight 3), Alchemist (White Healer 3); Paladin (Knight 4), Ninja (Thief 4), Berserker (Monk 4), Sage (Black Mage 4). Each has 1-2 skills.
-- **Combat:** 8x6 grid, speed turn order, move + skill, enemy and healer AI, walls per encounter, XP/loot, battle save/resume, animations (idle bob, lunge, walk, hit flash, damage numbers, death fade).
+- **Combat:** 8x6 grid, speed turn order, move + skill, enemy and healer AI, walls per encounter, XP/loot, battle save/resume. Presentation sequences movement, wind-up, projectiles, impacts and recovery for both sides. Unchanged cells retain their idle loops. HP bars and reactions update at impact; the fully resolved action is saved before playback, so reload does not replay damage. Controls are locked during playback, and victory waits until the final impact/death animation finishes. Reduced motion uses static impact feedback without travel. Missing sprite requests produce a visible warning and use static art where available. See [battle progress](BATTLE-PROGRESS.md) for scope, remaining polish and live diagnosis.
 - **Enemies (9) / encounters (10):** slime, wolf, bandit, bandit archer, golem, bat, skeleton, wraith, drake (Ember Drake boss).
 - **Gear:** weapon + armor slots, 6 items (copper/iron/bone/spirit). Secondary job lends donor skills at Lv2.
 

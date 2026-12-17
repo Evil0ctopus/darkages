@@ -122,11 +122,11 @@ function isFree(b, x, y, ignoreUid) {
 }
 
 // BFS over free tiles within the unit's move allowance.
-export function reachable(b, uid) {
+function movementTiles(b, uid) {
   const u = getUnit(b, uid);
   const seen = new Map([[`${u.x},${u.y}`, 0]]);
   const queue = [[u.x, u.y]];
-  const out = [];
+  const out = new Map();
   while (queue.length) {
     const [x, y] = queue.shift();
     const d = seen.get(`${x},${y}`);
@@ -136,10 +136,27 @@ export function reachable(b, uid) {
       if (seen.has(key) || !isFree(b, nx, ny, uid) || Math.abs(heightAt(b, nx, ny) - heightAt(b, x, y)) > JUMP) continue;
       seen.set(key, d + 1);
       queue.push([nx, ny]);
-      out.push([nx, ny]);
+      out.set(key, { x: nx, y: ny, from: `${x},${y}` });
     }
   }
   return out;
+}
+
+export function reachable(b, uid) {
+  return [...movementTiles(b, uid).values()].map(({ x, y }) => [x, y]);
+}
+
+// Follow the same BFS as reachable, including walls, occupants and height limits.
+export function battlePath(b, uid, x, y) {
+  const tiles = movementTiles(b, uid);
+  const path = [];
+  let tile = tiles.get(`${x},${y}`);
+  while (tile) {
+    path.unshift([tile.x, tile.y]);
+    tile = tiles.get(tile.from);
+  }
+  const u = getUnit(b, uid);
+  return path.length ? [[u.x, u.y], ...path] : [];
 }
 
 // attack/debuff hit foes, heal targets hurt allies, buff targets any ally (range 0 = self only).

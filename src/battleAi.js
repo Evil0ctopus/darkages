@@ -22,7 +22,7 @@ function distanceField(b, sources) {
 const HEAL_BELOW = 0.5;
 
 // Healers tend a badly hurt ally first, stepping into range if needed. Returns the new state or null.
-function tryHeal(b, healIdx) {
+function tryHeal(b, healIdx, observe) {
   const u = activeUnit(b);
   const skill = u.skills[healIdx];
   const needy = (state) => targetsFor(state, u.uid, skill)
@@ -39,12 +39,16 @@ function tryHeal(b, healIdx) {
       }
     }
   }
-  return target ? act(cur, healIdx, target.uid) : null;
+  if (!target) return null;
+  if (cur !== b) observe(cur, { type: "move", uid: u.uid });
+  const next = act(cur, healIdx, target.uid);
+  observe(next, { type: "skill", uid: u.uid, skill, targetUid: target.uid });
+  return next;
 }
 
 // Buffs/debuffs: cast one that would land on a unit lacking the status.
 // Allies are buffed (self first); foes are debuffed (weakest first).
-function trySupport(b) {
+function trySupport(b, observe) {
   const u = activeUnit(b);
   const foes = livingUnits(b).filter((t) => t.side !== u.side);
   const strike = u.skills.find((k) => k.type === "attack");
@@ -56,7 +60,11 @@ function trySupport(b) {
     const target = targetsFor(b, u.uid, skill)
       .filter((t) => !hasStatus(t, skill.status.kind))
       .sort((a, c) => (a.uid === u.uid ? -1 : 0) - (c.uid === u.uid ? -1 : 0) || a.hp - c.hp)[0];
-    if (target && skill.type !== "attack") return act(b, i, target.uid);
+    if (target && skill.type !== "attack") {
+      const next = act(b, i, target.uid);
+      observe(next, { type: "skill", uid: u.uid, skill, targetUid: target.uid });
+      return next;
+    }
   }
   return null;
 }
@@ -85,32 +93,42 @@ function chooseStrike(b, skill, ai) {
 
 // AI: heal or buff when useful, otherwise strike the best target (see chooseStrike), otherwise close in.
 // Guardians hold their ground until a foe comes within reach.
-export function aiTurn(b) {
+export function aiTurn(b, observe = () => {}) {
   if (b.result) return b;
+  const finish = (state) => {
+    const next = endTurn(state);
+    observe(next, { type: "turn" });
+    return next;
+  };
   const u = activeUnit(b);
   const healIdx = u.skills.findIndex((s) => s.type === "heal");
   if (healIdx >= 0) {
-    const healed = tryHeal(b, healIdx);
-    if (healed) return endTurn(healed);
+    const healed = tryHeal(b, healIdx, observe);
+    if (healed) return finish(healed);
   }
-  const supported = trySupport(b);
-  if (supported) return endTurn(supported);
+  const supported = trySupport(b, observe);
+  if (supported) return finish(supported);
   const attackIdx = u.skills.findIndex((s) => s.type === "attack");
   const skill = u.skills[attackIdx];
-  if (!skill) return endTurn(b);
+  if (!skill) return finish(b);
   const strike = chooseStrike(b, skill, u.ai);
   if (strike) {
     const cur = strike.x === u.x && strike.y === u.y ? b : moveUnit(b, strike.x, strike.y);
-    return endTurn(act(cur, attackIdx, strike.uid));
+    if (cur !== b) observe(cur, { type: "move", uid: u.uid });
+    const next = act(cur, attackIdx, strike.uid);
+    observe(next, { type: "skill", uid: u.uid, skill, targetUid: strike.uid });
+    return finish(next);
   }
-  if (u.ai === "guardian") return endTurn(b);
+  if (u.ai === "guardian") return finish(b);
   const foes = livingUnits(b).filter((t) => t.side !== u.side);
   const field = distanceField(b, foes);
   const at = (x, y) => field.get(`${x},${y}`) ?? Infinity;
   const step = reachable(b, u.uid)
     .map((p) => ({ p, d: at(p[0], p[1]) + zonePenalty(b, p[0], p[1]) / 4 }))
     .sort((a, c) => a.d - c.d)[0];
-  return endTurn(step && step.d < at(u.x, u.y) ? moveUnit(b, step.p[0], step.p[1]) : b);
+  const next = step && step.d < at(u.x, u.y) ? moveUnit(b, step.p[0], step.p[1]) : b;
+  if (next !== b) observe(next, { type: "move", uid: u.uid });
+  return finish(next);
 }
 
 export function runEnemyTurns(b) {
