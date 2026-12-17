@@ -2,6 +2,19 @@
 
 ## Latest checkpoint
 
+- Gameplay direction checkpoint on `copilot/gameplay-roadmap`: the user asked
+  for a durable list covering the whole game, not just battles. Added
+  `docs/GAMEPLAY-ROADMAP.md` and linked it from `PLAN.md`. It distinguishes
+  implemented legacy systems and preview features from future integration,
+  storage, production, mining, exploration, animation and progression.
+  The user's proposed roaming-enemy-to-tactical-battle direction needs design
+  review; PR #73 remains an unmerged, unapproved real-time experiment. Do not
+  merge or deploy it on the basis of the earlier camp approval. Next task:
+  use the list to agree the next bounded milestone and its encounter/return and
+  persistence behavior before implementing it. This checkpoint changes only
+  documentation; no runtime tests are required. Branch:
+  `copilot/gameplay-roadmap`.
+
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.
   A tent costs five oak logs and a campfire three; moving is free, dismantling
