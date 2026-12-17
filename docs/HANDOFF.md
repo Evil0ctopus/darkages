@@ -2,6 +2,27 @@
 
 ## Latest checkpoint
 
+- M4 initial building slice on `copilot/camp-building-foundation`: place, move
+  and dismantle tents and decorative campfires with green/red footprint feedback.
+  A tent costs five oak logs and a campfire three; moving is free, dismantling
+  refunds materials, and up to 100 objects are supported. The simulation blocks
+  overlaps and access loss; save v10 validates placements and preserves old saves.
+  Camp updates save inventory and objects together; a failed write leaves both
+  unchanged. Invalid saved camp data stops startup rather than replacing the save.
+  Existing fixed props remain scenery. Storage, production, new A5 artwork and
+  real-time combat are not part of this slice. Changed paths include
+  `data/camp.json`, `src/camp.js`, `src/worldPreview.js`,
+  `src/ui/worldPreview.js`, `src/main.js`, `src/save.js`, `index.html`,
+  `src/style.css`, unit/data/save tests, browser tests and the related docs.
+  Validation: lint, 246 unit tests, production build and 43 browser scenarios
+  passed, including phone touch and the `/darkages/` base path. Dedicated secret
+  scanning, CodeQL and automated review tools were unavailable. The user described
+  the existing preview as looking good but basic; this is not specific approval
+  of all remaining M2/M3 art. Exact next task: review this bounded
+  experimental slice; the user approved the result. The camp PR is being
+  resolved for merge after PR #71. Afterward implement M5 real-time combat;
+  safe named chests and station production remain separate M4 work.
+
 - PR #70 was merged to `main` on 2026-12-17. Its merge workflow
   (`50118414146`) initially failed one browser test and skipped deployment;
   its second attempt passed and deployed successfully. The failing

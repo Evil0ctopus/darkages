@@ -15,11 +15,11 @@ Preserve the existing game during the transition.
 
 | Milestone | Dependencies | Acceptance gate | Status |
 |---|---|---|---|
-| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded and merged in PR #63 |
-| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented and merged in PR #64 |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Implemented in merged PR #66; art approval remains open for camp props |
-| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented in merged preview; remaining foraging/art playtest approval is open |
-| [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
+| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded and merged |
+| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented and merged |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Implemented and merged; camp prop approval remains open |
+| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented in merged preview; remaining art/playtest review is open |
+| [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | In progress: initial tent/campfire placement slice; storage and production remain |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
 | [M6: Integration and expansion gate](https://github.com/Evil0ctopus/darkages/issues/60) | M3, M4, M5 | Explore -> gather/fish -> build/craft -> fight -> save/reload works on desktop and touch; user playtest accepted | Not started |
 
@@ -31,18 +31,15 @@ only after user approval of that slice.
 
 ### Current checkpoint and next task
 
-Current task: stabilize post-merge browser CI on `copilot/fix-world-preview-camera-test`.
-PR #70 added save-preserving update recovery and is merged to `main`, but its
-merge workflow initially failed the world-preview camera E2E assertion; its
-second attempt passed and deployed successfully. The assertion compared the camera offset as well as the player
-position; camera follow can adjust slightly after a no-op action. The local fix
-checks player x/y only and waits for numeric position attributes before tests
-sample them. Lint, all 239 unit tests, production build and all 38 browser tests
-pass locally; the two affected browser scenarios also pass five repeated runs
-each. Next: publish the bounded fix and wait for CI. The user confirmed that
-battle sprites work in the existing game. Do not clear browser site data.
-Older tabs need a fresh navigation to load the
-update control; no save schema change is needed.
+Current task: the initial M4 camp-building slice on
+`copilot/camp-building-foundation`. Tent and campfire placement, movement and
+dismantling are implemented with save v10; they use existing art and are not
+functional stations. Storage, production and real-time combat remain.
+PR #70's update recovery is merged and deployed after a successful CI rerun.
+The user confirmed the battle fix works in their existing game. PR #71 contains
+the merged browser-test stabilization fix. The camp PR is approved and is being
+resolved for merge after the test fix. The next implementation target is M5
+real-time combat, while M4 storage and station production remain separate work.
 
 Shipped legacy battle release follow-up (PR #69): fix production CSS sprite URL resolution
 (living units requested `assets/sprites/` while defeat images used `sprites/`)

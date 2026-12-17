@@ -51,14 +51,22 @@ See [PLAN.md](PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md) for the roadmap and 
 The world overhaul begins with an opt-in **Try scrolling world (experimental)**
 button on the World tab. This experimental preview contains connected camp and
 Whisperwood areas, newly generated walking/environment art and separately saved
-position. It includes persistent tree chopping and herb foraging, plus a playable
-fishing loop. Building and real-time combat are not yet implemented. The preview
+position. It includes persistent tree chopping and herb foraging, a playable
+fishing loop, and basic camp-object placement. Storage, station production and
+real-time combat are not yet implemented. The preview
 always shows a Knight, not yet the selected party member. Legacy progress continues
 normally.
 Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.
-Select **Axe (1)**, **Sword (2)**, **Forage (3)** or **Rod (4)** in the bottom
+Select **Axe (1)**, **Sword (2)**, **Forage (3)**, **Rod (4)** or **Build (5)** in the bottom
 hotbar. Walk near a tree, the camp practice dummy or a marked herb patch, then
 press **Action (E)**.
+For building, select a tent (5 oak logs) or campfire (3 oak logs), face an open
+space in camp, and use Action. A green outline marks an available space; red
+means it cannot be used. To move a placed object, select Move, face it and use
+Action, then walk to and face its new location and use Action again. Dismantle
+returns its materials. Existing fixed camp scenery cannot be moved; placed
+campfires are decorative for now. Placement, moving and dismantling save
+immediately, and the camp supports up to 100 placed objects.
 Foraging picks one herb and grants 9 foraging XP at contact; the patch returns after
 ten minutes, with its state saved across reloads. Each patch also has a 25% chance
 to yield basic bait. Selection and actions never teleport

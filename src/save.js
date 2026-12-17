@@ -1,14 +1,15 @@
 import { previewSpawn, validPreviewResources } from "./worldPreview.js";
+import { validCampObjects } from "./camp.js";
 
 const KEY = "darkages-save-v1";
 export const BACKUP_KEY = "darkages-save-corrupt-backup";
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 export function newState(startLocation, now = Date.now()) {
   return {
     version: SAVE_VERSION, location: startLocation, travel: null, speed: 1,
-    lastTick: now, worldPreview: null, worldResources: {}, worldFishingAssist: false,
+    lastTick: now, worldPreview: null, worldResources: {}, worldFishingAssist: false, campObjects: [],
   };
 }
 
@@ -25,23 +26,38 @@ export function migrate(save) {
   if ((s.version ?? 1) < 7) s = { ...s, worldResources: s.worldResources ?? {} };
   if ((s.version ?? 1) < 8) s = { ...s, worldFishingAssist: s.worldFishingAssist ?? false };
   // Version 9 adds optional removed-stump states; older resource timers remain unchanged.
+  if ((s.version ?? 1) < 10) s = { ...s, campObjects: s.campObjects ?? [] };
   return { ...s, version: SAVE_VERSION };
 }
 
-const isSave = (s) => !!s && typeof s === "object" && typeof s.location === "string" &&
+const isBaseSave = (s) => !!s && typeof s === "object" && typeof s.location === "string" &&
   Number.isFinite(s.lastTick) && (s.worldResources == null || validPreviewResources(s.worldResources)) &&
   (s.worldFishingAssist == null || typeof s.worldFishingAssist === "boolean");
+const hasValidCamp = (s) => s.campObjects === undefined
+  ? (s.version ?? 1) < 10
+  : validCampObjects(s.campObjects);
+const isSave = (s) => isBaseSave(s) && hasValidCamp(s);
+
+export class InvalidCampSaveError extends Error {
+  constructor() {
+    super("Saved camp data is invalid. The game was not started or changed. Do not clear site data; your original save is still in this browser.");
+    this.name = "InvalidCampSaveError";
+  }
+}
 
 // A save that cannot be parsed is kept under a backup key instead of being silently overwritten.
 export function loadState(startLocation) {
   let raw = null;
+  let parsed = null;
   try {
     raw = localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (isSave(parsed)) return migrate(parsed);
-    }
+    if (raw) parsed = JSON.parse(raw);
   } catch {}
+  if (parsed && typeof parsed === "object" && typeof parsed.location === "string" &&
+      Number.isFinite(parsed.lastTick) && !hasValidCamp(parsed)) {
+    throw new InvalidCampSaveError();
+  }
+  if (isSave(parsed)) return migrate(parsed);
   if (raw) {
     try { localStorage.setItem(BACKUP_KEY, raw); } catch {}
   }
