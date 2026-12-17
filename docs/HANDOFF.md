@@ -3,11 +3,12 @@
 ## Latest checkpoint
 
 - Date: 2026-12-17.
-- Milestone: M0, durable planning checkpoint.
-- Branch: `copilot/world-overhaul-plan`.
-- Publication: planning PR on the branch above. Resolve its current state with
-  `gh pr view copilot/world-overhaul-plan --repo Evil0ctopus/darkages`.
-  Nothing from this overhaul has been deployed.
+- Milestone: M1, opt-in scrolling-world foundation, implemented pending review.
+- Branch: `copilot/scrolling-world-foundation`.
+- Publication: foundation PR targets `copilot/world-overhaul-plan` (planning PR
+  #63), not `main`. Resolve current status with
+  `gh pr view copilot/scrolling-world-foundation --repo Evil0ctopus/darkages`.
+  Neither planning nor foundation is authorized for automatic merge/deployment.
 - Live baseline: the original idle/tactical game plus the merged small Whisperwood
   prototype. The user rejected that prototype as too small; do not expand it into
   another fixed-screen board.
@@ -16,37 +17,43 @@
 
 Read `AGENTS.md`, the active sections of `PLAN.md` and `docs/DESIGN.md`,
 then `art/MANIFEST.md`. Read [foundation issue #57](https://github.com/Evil0ctopus/darkages/issues/57)
-before implementing M1; all six milestone issues are linked in `PLAN.md`.
+for the integration contract and [world/art issue #58](https://github.com/Evil0ctopus/darkages/issues/58)
+for the next task. All six milestone issues are linked in `PLAN.md`.
 The conversation is not required to recover the agreed direction.
 
 ## Completed in this checkpoint
 
-- Recorded the approved scrolling-world, active fishing/gathering, placeable camp,
-  station production and animated real-time party combat direction.
-- Defined milestone dependencies and measurable completion gates.
-- Specified how to preserve the legacy game/saves while introducing an opt-in mode.
-- Added art requirements and a prompt/provenance/approval record template.
-- Added repository instructions requiring progress and handoff updates.
-- Created six milestone issues with acceptance criteria and explicit prerequisites.
+- Pinned Phaser 3.90.0, lazy-loaded only when the World-tab experimental button is
+  opened. The ordinary game does not load the renderer bundle.
+- Added `data/world-preview.json`, pure collision/movement/action-event logic in
+  `src/worldPreview.js` and renderer/input lifecycle in `src/ui/worldPreview.js`.
+- Added a 96x72-tile sandbox with camera following, solid obstacles, held touch and
+  normalized WASD/arrow movement. Modals, blur, hidden tabs and exit clear input.
+- Save v5 adds only `worldPreview` map/position/facing; legacy progression remains
+  authoritative. Invalid preview positions recover explicitly without resetting
+  inventory/party/travel. Exit, focus loss and page hiding checkpoint position.
+- Animation-event probe demonstrates contact timing without granting items or XP.
+- Added simulation/save/browser coverage and recorded measured sprite/tile sizing.
 
-No Phaser dependency, runtime implementation, generated artwork, save migration or
-gameplay change is included in M0. Do not report those planned features as built.
+This is a technical foundation, not the finished world. No new artwork, resource
+gameplay, camp placement, fishing or real-time battle has been built yet.
 
 ## Exact next task
 
-M1: inspect the current application/render loop, save migration, input and
-offline-progress paths. Define the scene/simulation/save boundary in its issue,
-choose and check a compatible Phaser version, then implement an opt-in scrolling
-world entry without changing live travel, rewards or tactical combat.
+M2: generate the directional Knight idle/walk subset of A1 and A2 environment
+art using the saved reference/slicing pipeline. Follow the measured 48px terrain,
+64px character and foot-anchor contract in `art/MANIFEST.md`; record exact prompts,
+source files and provenance. Do not call the standing placeholders finished art.
 
-Prove camera following, collision and keyboard/touch movement with temporary
-existing assets. Measure readable character/tile scale before fixing art dimensions
-and generating A1/A2. Record the chosen dimensions and animation/event metadata
-contract in `art/MANIFEST.md` before production generation.
+Build connected camp and Whisperwood maps on the foundation, with safe exits,
+depth sorting and persisted map-specific spawn positions. Extend the single-map
+position validation/migration when adding maps. Preserve the opt-in boundary and
+no-duplicate-reward contract; active gathering comes in M3.
 
 ## Decisions not yet finalized
 
-- Exact tile/frame sizes, zoom, map layouts and animation frame counts: M1/M2.
+- Production map layouts and object footprints: M2. Initial tile/frame/zoom and
+  idle/walk frame counts are now recorded in the art manifest.
 - Camp naming, resource regeneration times, construction costs and station unlocks:
   tune within the documented progression, do not invent broad systems in M1.
 - Combat encounter boundaries, defeat penalties and in-fight persistence: M5.
@@ -56,11 +63,17 @@ contract in `art/MANIFEST.md` before production generation.
 
 ## Checks and blockers
 
-- This checkpoint changes documentation only; no runtime validation required.
-- `git diff --check` and relative Markdown link checks passed for the planning
-  documents. Gameplay tests were not run for this documentation-only checkpoint.
-- Automated secret scanning, coordinated review and CodeQL tools were not available
-  when the planning checkpoint began. Do not describe unavailable checks as passed.
+- Full suite: 192 tests across 25 files; lint; production build; all five browser
+  scenarios passed. Browser checks cover scrolling/collision, close/reopen/reload,
+  touch cancellation, blur/modal interruption and resumption, and position recovery.
+- Production build was also served under `/darkages/`: desktop/mobile assets loaded
+  without HTTP or page errors. Character scale was visually inspected.
+- `npm audit --omit=dev` reported zero runtime vulnerabilities for the pinned
+  renderer and its installed dependency.
+- Automated secret scanning, coordinated review and CodeQL tools were not available.
+  Do not describe unavailable checks as passed.
+- Vite reports a large lazy Phaser chunk (~1.19MB raw / 318KB gzip). It loads only
+  on preview entry; no warning suppression or global bundle-limit increase.
 - No gameplay/art work is blocked by user input at this point. If generation tools
   or required permissions are unavailable, record that explicitly rather than
   substituting emoji or labeling placeholder art as finished.

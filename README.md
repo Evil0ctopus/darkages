@@ -38,8 +38,12 @@ Source layout: `src/` game logic, `src/ui/` view modules (string renderers shari
 
 See [PLAN.md](PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md) for the roadmap and design. Art provenance is in [art/LICENSES.md](art/LICENSES.md).
 
-The scrolling-world and player-built camp overhaul is in planning, not yet
-implemented. Resume work from [docs/HANDOFF.md](docs/HANDOFF.md); new art requirements
+The world overhaul begins with an opt-in **Try scrolling world (experimental)**
+button on the World tab. This large movement/collision sandbox uses temporary art
+and saves its position separately; it does not yet include gathering, building or
+combat. Legacy progress continues normally and the sandbox grants no rewards.
+Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.
+Resume development from [docs/HANDOFF.md](docs/HANDOFF.md); new art requirements
 are tracked in [art/MANIFEST.md](art/MANIFEST.md).
 
 ## License
