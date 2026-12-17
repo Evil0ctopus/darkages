@@ -2,6 +2,13 @@
 
 ## Latest checkpoint
 
+- PR #66 review fixes: Space/Enter releases remain effective after focus moves,
+  bite splash uses bite time, and herb actions face their one-tile targets.
+  Changed `src/ui/worldPreview.js`, `src/worldPreview.js`,
+  `test/worldPreview.test.js`, and `e2e/world-preview.spec.js`.
+  Checks: 220 unit tests, lint, production build, and all 22 browser scenarios
+  passed; CodeQL found no alerts. The existing large Phaser chunk warning remains.
+  Next: request the pending playtests and art review described below.
 - Playtest approval date: 2026-12-17.
 - Milestone: M2 remains in progress; the user playtested and approved the
   four-direction idle animation and pond shoreline on Dec 17. Camp prop approval
