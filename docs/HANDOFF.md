@@ -23,7 +23,10 @@
   The first branch CI run failed an existing battle test that polled the brief
   windup after it had already passed. The test now records phase transitions and
   enemy position with a MutationObserver, retaining its sequencing and reload
-  assertions; eight repeated runs passed with two workers. Rerun branch CI.
+  assertions; eight repeated runs passed with two workers. A second CI run
+  exposed a separate base-path test teardown racing outstanding artwork requests.
+  That test now verifies both battle sprites decode and waits for network idle;
+  eight repeated runs passed with two workers. Rerun branch CI.
 
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.

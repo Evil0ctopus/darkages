@@ -171,25 +171,40 @@ test.describe("touch forest encounter", () => {
   });
 });
 
-test("forest encounter works under the deployed base path", async ({ page }) => {
-  await page.route("**/darkages/**", async (route) => {
-    const url = new URL(route.request().url());
-    url.pathname = url.pathname.replace(/^\/darkages\//, "/");
-    await route.fulfill({ response: await route.fetch({ url: url.href }) });
+test.describe("forest encounter on the deployed base path", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("loads its artwork and starts the battle", async ({ page }) => {
+    await page.route("**/darkages/**", async (route) => {
+      const url = new URL(route.request().url());
+      url.pathname = url.pathname.replace(/^\/darkages\//, "/");
+      await route.fulfill({ response: await route.fetch({ url: url.href }) });
+    });
+    await page.addInitScript(() => {
+      localStorage.setItem("darkages-save-v1", JSON.stringify({
+        version: 4, location: "harbor", speed: 1, lastTick: Date.now(),
+        party: [{ id: "knight", xp: 120 }], nextEventAt: Date.now() + 3600000,
+        worldPreview: { map: "forest", x: 1120, y: 360, facing: "right" },
+      }));
+    });
+    await page.goto("/darkages/");
+    await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+    await expect(page.locator(".preview-stage")).toHaveAttribute("data-slime-visible", "true");
+    await page.keyboard.down("d");
+    await expect(page.locator("#battle")).toContainText("Wandering Slime");
+    await page.keyboard.up("d");
+    await expect(page.locator("#battle .sprite")).toHaveCount(2);
+    const paths = await page.locator("#battle .sprite").evaluateAll((sprites) =>
+      Promise.all(sprites.map(async (sprite) => {
+        const url = getComputedStyle(sprite).backgroundImage.match(/^url\("(.*)"\)$/)[1];
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return new URL(url).pathname;
+      })));
+    expect(paths).toEqual(["/darkages/sprites/knight_front_anim.png", "/darkages/sprites/slime_enemy_anim.png"]);
+    await page.waitForLoadState("networkidle");
   });
-  await page.addInitScript(() => {
-    localStorage.setItem("darkages-save-v1", JSON.stringify({
-      version: 4, location: "harbor", speed: 1, lastTick: Date.now(),
-      party: [{ id: "knight", xp: 120 }], nextEventAt: Date.now() + 3600000,
-      worldPreview: { map: "forest", x: 1120, y: 360, facing: "right" },
-    }));
-  });
-  await page.goto("/darkages/");
-  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
-  await expect(page.locator(".preview-stage")).toHaveAttribute("data-slime-visible", "true");
-  await page.keyboard.down("d");
-  await expect(page.locator("#battle")).toContainText("Wandering Slime");
-  await page.keyboard.up("d");
 });
 
 test("camp objects can be placed, moved and dismantled without losing materials across reloads", async ({ page }) => {
