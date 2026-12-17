@@ -17,7 +17,7 @@ Preserve the existing game during the transition.
 |---|---|---|---|
 | M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded and merged |
 | [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented and merged |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; idle and pond shorelines user-approved; camp prop approval pending |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Implemented and merged; camp prop approval remains open |
 | [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented in merged preview; remaining art/playtest review is open |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | In progress: initial tent/campfire placement slice; storage and production remain |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
@@ -37,7 +37,9 @@ dismantling are implemented with save v10; they use existing art and are not
 functional stations. Storage, production and real-time combat remain.
 PR #70's update recovery is merged and deployed after a successful CI rerun.
 The user confirmed the battle fix works in their existing game. PR #71 contains
-a separate browser-test stabilization fix and remains open.
+the merged browser-test stabilization fix. The camp PR is approved and is being
+resolved for merge after the test fix. The next implementation target is M5
+real-time combat, while M4 storage and station production remain separate work.
 
 Shipped legacy battle release follow-up (PR #69): fix production CSS sprite URL resolution
 (living units requested `assets/sprites/` while defeat images used `sprites/`)

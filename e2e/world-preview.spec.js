@@ -13,6 +13,8 @@ async function prepare(page, worldPreview = null, eventDelay = 3600000, extra = 
   await page.reload();
   await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
   await expect(page.locator(".preview-stage")).toHaveAttribute("data-ready", "true");
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-x", /^\d+(?:\.\d+)?$/);
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-y", /^\d+(?:\.\d+)?$/);
 }
 
 const position = (page) => page.locator(".preview-stage").evaluate((el) => ({
@@ -141,7 +143,7 @@ test("world camera scrolls, collision blocks, exit/reload preserve position and 
   const beforeAction = await position(page);
   await page.getByRole("button", { name: "Action (E)", exact: true }).click();
   await expect(page.locator(".preview-status")).toContainText("No tree in range");
-  expect(await position(page)).toEqual(beforeAction);
+  expect(await position(page)).toMatchObject({ x: beforeAction.x, y: beforeAction.y });
   await expect(page.locator(".preview-stage")).toHaveAttribute("data-chop-contacts", "0");
   await page.keyboard.down("ArrowRight");
   await expect.poll(async () => (await position(page)).x).toBeGreaterThan(460);
