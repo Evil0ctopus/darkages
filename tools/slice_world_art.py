@@ -64,6 +64,98 @@ def make_idle_sheet():
     output.save(OUTPUT / "knight-idle.png")
 
 
+def make_forage_sheet():
+    source = Image.open(SOURCES / "world-knight-forage-v1.png").convert("RGBA")
+    if source.size != (1024, 1024):
+        raise ValueError(f"Unexpected forage sheet dimensions: {source.size}")
+    output = Image.new("RGBA", (4 * 64, 4 * 64))
+    for row in range(4):
+        for column in range(4):
+            cell = crisp_alpha(source.crop((column * 256, row * 256,
+                                           (column + 1) * 256, (row + 1) * 256)))
+            bounds = cell.getbbox()
+            if not bounds:
+                raise ValueError(f"Empty forage frame {row}:{column}")
+            character = cell.crop(bounds)
+            character = character.resize(
+                (round(character.width * 0.25), round(character.height * 0.25)),
+                Image.Resampling.NEAREST,
+            )
+            if character.width > 64 or character.height > 56:
+                raise ValueError(f"Forage frame {row}:{column} exceeds the 64x64 cell")
+            output.alpha_composite(
+                character,
+                (column * 64 + (64 - character.width) // 2, row * 64 + 56 - character.height),
+            )
+    output.save(OUTPUT / "knight-forage.png")
+
+
+def make_fishing_sheet():
+    source = Image.open(SOURCES / "world-knight-fishing-v2.png").convert("RGBA")
+    if source.size != (1254, 1254):
+        raise ValueError(f"Unexpected fishing sheet dimensions: {source.size}")
+    output = Image.new("RGBA", (4 * 96, 4 * 96))
+    for row, (top, bottom) in enumerate([(0, 313), (313, 600), (600, 900), (900, 1254)]):
+        for column in range(4):
+            cell = crisp_alpha(source.crop((round(column * source.width / 4), top,
+                                           round((column + 1) * source.width / 4), bottom)))
+            if row == 1:
+                cell = ImageOps.mirror(cell)
+            blue = Image.new("L", cell.size)
+            pixels = cell.tobytes()
+            blue.putdata([255 if a and b > 80 and b > r * 1.4 and b > g * 1.15 else 0
+                          for r, g, b, a in zip(pixels[0::4], pixels[1::4], pixels[2::4], pixels[3::4])])
+            character = blue.getbbox()
+            bounds = cell.getbbox()
+            if not character or not bounds:
+                raise ValueError(f"Empty fishing frame {row}:{column}")
+            scale = 0.25
+            x = 48 - round((character[0] + character[2]) * scale / 2)
+            y = 88 - round(bounds[3] * scale)
+            if (x + bounds[0] * scale < 0 or y + bounds[1] * scale < 0 or
+                    x + bounds[2] * scale > 96 or y + bounds[3] * scale > 96):
+                raise ValueError(f"Fishing frame {row}:{column} exceeds the 96x96 cell")
+            frame = cell.resize((round(cell.width * scale), round(cell.height * scale)), Image.Resampling.NEAREST)
+            output.alpha_composite(frame, (column * 96 + x, row * 96 + y))
+    output.save(OUTPUT / "knight-fishing.png")
+
+
+def make_fishing_effects():
+    source = Image.open(SOURCES / "world-fishing-effects-v1.png").convert("RGBA")
+    if source.size != (1024, 1024):
+        raise ValueError(f"Unexpected fishing effects sheet dimensions: {source.size}")
+    output = Image.new("RGBA", (4 * 64, 4 * 64))
+    for row in range(4):
+        for column in range(4):
+            cell = crisp_alpha(source.crop((column * 256, row * 256,
+                                           (column + 1) * 256, (row + 1) * 256)))
+            bounds = cell.getbbox()
+            if not bounds:
+                raise ValueError(f"Empty fishing effect frame {row}:{column}")
+            effect = cell.crop(bounds)
+            effect.thumbnail((48, 48), Image.Resampling.NEAREST)
+            output.alpha_composite(
+                effect,
+                (column * 64 + (64 - effect.width) // 2, row * 64 + (64 - effect.height) // 2),
+            )
+    output.save(OUTPUT / "fishing-effects.png")
+
+
+def make_herb_pickup():
+    source = Image.open(SOURCES / "world-herb-pickup-v1.png").convert("RGBA")
+    if source.size != (1024, 1024):
+        raise ValueError(f"Unexpected herb pickup source dimensions: {source.size}")
+    herb = crisp_alpha(source)
+    bounds = herb.getbbox()
+    if not bounds:
+        raise ValueError("Empty herb pickup source")
+    herb = herb.crop(bounds)
+    herb.thumbnail((28, 28), Image.Resampling.NEAREST)
+    output = Image.new("RGBA", (32, 32))
+    output.alpha_composite(herb, ((32 - herb.width) // 2, 30 - herb.height))
+    output.save(OUTPUT / "herb-pickup.png")
+
+
 def practice_figures(source):
     if source.size != (1536, 1024):
         raise ValueError(f"Unexpected practice sheet dimensions: {source.size}")
@@ -165,16 +257,35 @@ def make_tiles():
     for name, box in {
         "oak": (0, 925, 312, 1254),
         "pine": (312, 925, 625, 1254),
+        "stump": (625, 925, 938, 1254),
     }.items():
         cell = crisp_alpha(source.crop(box), 160)
         bounds = cell.getbbox()
         if not bounds:
             raise ValueError(f"Empty tree source: {name}")
         tree = cell.crop(bounds)
-        tree.thumbnail((108, 144), Image.Resampling.NEAREST)
+        tree.thumbnail((44, 40) if name == "stump" else (108, 144), Image.Resampling.NEAREST)
         out = Image.new("RGBA", (112, 144))
         out.alpha_composite(tree, ((112 - tree.width) // 2, 144 - tree.height))
         out.save(OUTPUT / f"{name}.png")
+
+
+def make_tree_harvest():
+    source = Image.open(SOURCES / "world-tree-harvest-v1.png").convert("RGBA")
+    if source.size != (1536, 1024):
+        raise ValueError(f"Unexpected tree harvest sheet dimensions: {source.size}")
+    for row, kind in enumerate(("oak", "pine")):
+        for column, state in enumerate(("damaged-1", "damaged-2", "fall-1", "fall-2")):
+            cell = crisp_alpha(source.crop((column * 384, row * 512,
+                                           (column + 1) * 384, (row + 1) * 512)))
+            bounds = cell.getbbox()
+            if not bounds:
+                raise ValueError(f"Empty {kind} {state} tree frame")
+            tree = cell.crop(bounds)
+            tree.thumbnail((108, 116) if kind == "oak" else (108, 144), Image.Resampling.NEAREST)
+            output = Image.new("RGBA", (112, 144))
+            output.alpha_composite(tree, ((112 - tree.width) // 2, 144 - tree.height))
+            output.save(OUTPUT / f"{kind}-{state}.png")
 
 
 def make_shore():
@@ -223,9 +334,14 @@ def make_camp_props():
 if __name__ == "__main__":
     make_walk_sheet()
     make_idle_sheet()
+    make_forage_sheet()
+    make_fishing_sheet()
+    make_fishing_effects()
+    make_herb_pickup()
     make_practice_sheet()
     make_ground()
     make_tiles()
+    make_tree_harvest()
     make_shore()
     make_camp_props()
     versions = {path.stem: sha256(path.read_bytes()).hexdigest()[:16] for path in sorted(OUTPUT.glob("*.png"))}

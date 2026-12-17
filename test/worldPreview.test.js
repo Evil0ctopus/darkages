@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   previewMap, previewSpawn, previewPosition, movePreview, transitionPreview, advancePreviewAction, canStand,
   previewAction, previewTarget, previewAssetUrl, previewWalkFrame, previewPaths, previewPondContour,
+  previewFishingTarget, previewWaterInset, hitPreviewResource, previewResourceStatus, pruneRegrownResources, validPreviewResources,
 } from "../src/worldPreview.js";
 import { advance } from "../src/time.js";
 
@@ -39,6 +40,36 @@ describe("scrolling world simulation", () => {
     expect(canStand(pond.x * 48 + 5, pond.y * 48 + 5, camp)).toBe(true);
     expect(canStand(top.x, top.y - 5, camp)).toBe(false);
     expect(canStand(top.x, top.y - 20, camp)).toBe(true);
+  });
+
+  it("only casts along a facing that reaches pond water within the equipped rod range", () => {
+    const position = { map: "camp", x: 1128, y: 930, facing: "down" };
+    expect(previewFishingTarget(position)).toMatchObject({ pond: { kind: "pond" }, x: 1128 });
+    expect(previewFishingTarget({ ...position, facing: "up" })).toBeNull();
+    expect(previewFishingTarget({ ...position, y: 850 }, 100)).toBeNull();
+    expect(() => previewFishingTarget({ ...position, map: "unknown" })).toThrow("Unknown world map");
+  });
+
+  it("places short and long casts within visible water from every shore", () => {
+    const pond = previewMap.maps.camp.obstacles.find((obstacle) => obstacle.kind === "pond");
+    const contour = previewPondContour(pond);
+    const inside = (point, polygon) => polygon.reduce((result, a, i) => {
+      const b = polygon[(i + 1) % polygon.length];
+      return (a.y > point.y) !== (b.y > point.y) &&
+        point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x ? !result : result;
+    }, false);
+    for (const [index, dx, dy, facing] of [
+      [72, 0, -1, "down"], [24, 0, 1, "up"], [48, -1, 0, "right"], [0, 1, 0, "left"],
+    ]) {
+      const edge = contour[index];
+      const position = { map: "camp", x: edge.x + dx * 20, y: edge.y + dy * 20, facing };
+      const short = previewFishingTarget(position, 240, 0);
+      const long = previewFishingTarget(position, 240, 1);
+      expect(short).not.toBeNull();
+      expect(long.distance).toBeGreaterThan(short.distance);
+      expect(inside(short, previewPondContour(pond, previewWaterInset + 20))).toBe(true);
+      expect(inside(long, previewPondContour(pond, previewWaterInset + 20))).toBe(true);
+    }
   });
 
   it("reports invalid saved positions for explicit recovery without accepting embedded state", () => {
@@ -129,6 +160,81 @@ describe("scrolling world simulation", () => {
     expect(previewAction({ ...position, x: 470, y: 504 }, "sword").target.id).toBe("practice-dummy");
     expect(previewAction(previewSpawn(), "axe")).toBeNull();
     expect(() => previewAction(position, "__proto__")).toThrow("Unknown preview tool");
+  });
+
+  it("awards one log per contact, persists damage and regrows a depleted tree after ten minutes", () => {
+    const tree = previewMap.maps.camp.obstacles.find((obstacle) => obstacle.id === "practice-tree");
+    const start = { map: "camp", x: 448, y: 360, facing: "right" };
+    let resources = {};
+    for (const remaining of [2, 1, 0]) {
+      const target = previewTarget(start, "axe", resources, 1000);
+      expect(target).toEqual(tree);
+      const hit = hitPreviewResource(resources, "camp", target, 1000);
+      expect(hit.accepted).toBe(true);
+      expect(hit.reward).toEqual({ items: { oak_log: 1 }, skill: "woodcutting", xp: 1 });
+      expect(hit.status).toMatchObject({ hitsRemaining: remaining });
+      resources = hit.resources;
+    }
+    expect(validPreviewResources(resources)).toBe(true);
+    expect(previewResourceStatus(resources, "camp", tree, 1000)).toMatchObject({
+      hitsRemaining: 0, regrowsAt: 601000, depleted: true,
+    });
+    expect(previewTarget(start, "axe", resources, 1000)).toEqual(tree);
+    expect(previewTarget(start, "axe", resources, 601000)).toEqual(tree);
+    expect(pruneRegrownResources(resources, "camp", 601000)).toEqual({});
+    expect(validPreviewResources({ camp: { bad: { hitsRemaining: -1, regrowsAt: 1 } } })).toBe(false);
+    expect(validPreviewResources({ camp: { "pine:12:4": { hitsRemaining: 2, regrowsAt: 0 } } })).toBe(true);
+    expect(validPreviewResources({ camp: { "pine:12:4": { hitsRemaining: 2, regrowsAt: 1 } } })).toBe(false);
+  });
+
+  it("removes a stump without extra rewards, collision, or future regrowth", () => {
+    const tree = previewMap.maps.camp.obstacles.find((obstacle) => obstacle.id === "practice-tree");
+    const position = { map: "camp", x: 448, y: 360, facing: "right" };
+    const depleted = { camp: { "practice-tree": { hitsRemaining: 0, regrowsAt: 601000 } } };
+    expect(previewTarget(position, "axe", depleted, 1000)).toEqual(tree);
+    const removed = hitPreviewResource(depleted, "camp", tree, 1000);
+    expect(removed).toMatchObject({ accepted: true, reward: null, status: { depleted: true, removed: true } });
+    expect(validPreviewResources(removed.resources)).toBe(true);
+    expect(previewResourceStatus(removed.resources, "camp", tree, 999999999)).toMatchObject({ removed: true, depleted: true });
+    expect(pruneRegrownResources(removed.resources, "camp", 999999999)).toEqual(removed.resources);
+    expect(previewTarget(position, "axe", removed.resources, 999999999)).toBeNull();
+    expect(hitPreviewResource(removed.resources, "camp", tree, 999999999).accepted).toBe(false);
+    const inside = { ...position, x: (tree.x + 0.5) * 48, y: (tree.y + 0.5) * 48 };
+    expect(previewPosition(inside).recovered).toBe(true);
+    expect(previewPosition(inside, removed.resources)).toEqual({ position: inside, recovered: false });
+    const nearTree = { ...position, x: 469 };
+    expect(movePreview(nearTree, { x: 1, y: 0 }, 100, removed.resources).x).toBeGreaterThan(
+      movePreview(nearTree, { x: 1, y: 0 }, 100, depleted).x,
+    );
+    expect(validPreviewResources({ camp: { "herb-camp-1": { hitsRemaining: 0, regrowsAt: 0, removed: true } } })).toBe(false);
+    expect(validPreviewResources({ camp: { "practice-tree": { hitsRemaining: 1, regrowsAt: 0, removed: true } } })).toBe(false);
+  });
+
+  it("forages a reachable herb pickup once and restores it after ten minutes", () => {
+    const patch = previewMap.maps.camp.foraging[0];
+    const position = { map: "camp", x: patch.x * 48 - 16, y: (patch.y + 0.5) * 48, facing: "right" };
+    expect(previewAction(position, "forage").target).toEqual(patch);
+    let resources = {};
+    const picked = hitPreviewResource(resources, "camp", patch, 1000, () => 1);
+    expect(picked).toMatchObject({
+      accepted: true,
+      status: { hitsRemaining: 0, regrowsAt: 601000, depleted: true },
+      reward: { items: { herb: 1 }, skill: "foraging", xp: 9 },
+    });
+    resources = picked.resources;
+    expect(validPreviewResources(resources)).toBe(true);
+    expect(previewTarget(position, "forage", resources, 1000)).toBeNull();
+    expect(hitPreviewResource(resources, "camp", patch, 1000).accepted).toBe(false);
+    expect(previewTarget(position, "forage", resources, 601000)).toEqual(patch);
+    expect(pruneRegrownResources(resources, "camp", 601000)).toEqual({});
+    expect(validPreviewResources({ camp: { "herb-camp-1": { hitsRemaining: 0, regrowsAt: 0 } } })).toBe(false);
+  });
+
+  it("can find bait when foraging without duplicating depleted rewards", () => {
+    const patch = previewMap.maps.camp.foraging[0];
+    const picked = hitPreviewResource({}, "camp", patch, 1000, () => 0);
+    expect(picked.reward.items).toEqual({ herb: 1, basic_bait: 1 });
+    expect(hitPreviewResource(picked.resources, "camp", patch, 1000, () => 0).accepted).toBe(false);
   });
 
   it("auto-faces reachable targets from each side and emits one contact per swing", () => {

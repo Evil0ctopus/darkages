@@ -1,14 +1,15 @@
 import { test, expect } from "@playwright/test";
 
-async function prepare(page, worldPreview = null, eventDelay = 3600000) {
+async function prepare(page, worldPreview = null, eventDelay = 3600000, extra = {}) {
   await page.goto("/");
-  await page.evaluate(({ position, delay }) => {
+  await page.evaluate(({ position, delay, extra }) => {
     localStorage.setItem("darkages-save-v1", JSON.stringify({
       version: 4, location: "harbor", travel: null, speed: 1, lastTick: Date.now(),
       party: [{ id: "knight", xp: 120 }], inventory: { herb: 5 }, worldPreview: position,
       nextEventAt: Date.now() + delay,
+      ...extra,
     }));
-  }, { position: worldPreview, delay: eventDelay });
+  }, { position: worldPreview, delay: eventDelay, extra });
   await page.reload();
   await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
   await expect(page.locator(".preview-stage")).toHaveAttribute("data-ready", "true");
@@ -159,9 +160,9 @@ test("idle animates without moving, walking resumes, and reduced motion freezes 
   const start = await position(page);
   await expect(stage).toHaveAttribute("data-motion", "idle");
   const frames = new Set();
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 15; i++) {
     frames.add(await stage.getAttribute("data-sprite-frame"));
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(100);
   }
   expect(frames.size).toBeGreaterThan(1);
   for (const frame of frames) expect(Number(frame)).toBeGreaterThanOrEqual(12);
@@ -176,7 +177,7 @@ test("idle animates without moving, walking resumes, and reduced motion freezes 
   await expect(stage).toHaveAttribute("data-frame", "0");
 });
 
-test("hotbar tools act in range without teleporting, stay in front, and never award loot", async ({ page }) => {
+test("hotbar tools act in range without teleporting and strikes render in front of targets", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("response", (response) => {
@@ -187,9 +188,15 @@ test("hotbar tools act in range without teleporting, stay in front, and never aw
   const stage = page.locator(".preview-stage");
   for (const [kind, button] of [["chop", "1 Axe"], ["attack", "2 Sword"]]) {
     if (kind === "attack") {
-      await page.keyboard.down("s");
-      await expect.poll(async () => (await position(page)).y).toBeGreaterThan(480);
-      await page.keyboard.up("s");
+      await page.getByRole("button", { name: "Return to game" }).click();
+      await page.evaluate(() => {
+        const save = JSON.parse(localStorage.getItem("darkages-save-v1"));
+        save.worldPreview = { map: "camp", x: 470, y: 504, facing: "right" };
+        localStorage.setItem("darkages-save-v1", JSON.stringify(save));
+      });
+      await page.reload();
+      await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+      await expect(stage).toHaveAttribute("data-ready", "true");
       await page.getByRole("button", { name: "Action (E)", exact: true }).click();
       await expect(page.locator(".preview-status")).toContainText("No tree in range");
       await expect(stage).toHaveAttribute("data-attack-contacts", "0");
@@ -203,11 +210,11 @@ test("hotbar tools act in range without teleporting, stay in front, and never aw
     await expect(stage).toHaveAttribute("data-map", "camp");
     await expect(stage).toHaveAttribute("data-action", kind);
     await expect(stage).toHaveAttribute("data-facing", "right");
-    expect(await position(page)).toEqual(before);
+    expect(await position(page)).toMatchObject({ x: before.x, y: before.y });
     const depths = await stage.evaluate((el) => ({ player: Number(el.dataset.playerDepth), target: Number(el.dataset.targetDepth) }));
     expect(depths.player).toBeGreaterThan(depths.target);
     const frames = new Set();
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 12; i++) {
       frames.add(await stage.getAttribute("data-frame"));
       await page.waitForTimeout(100);
     }
@@ -221,7 +228,8 @@ test("hotbar tools act in range without teleporting, stay in front, and never aw
   }
   await page.getByRole("button", { name: "Return to game" }).click();
   const state = await saved(page);
-  expect(state.inventory).toEqual({ herb: 5 });
+  expect(state.inventory).toEqual({ herb: 5, oak_log: 1 });
+  expect(state.skills.woodcutting).toBe(1);
   expect(state.party).toEqual([{ id: "knight", xp: 120 }]);
   expect(state.location).toBe("harbor");
   expect(state).not.toHaveProperty("practice");
@@ -258,6 +266,354 @@ test("tool changes, blur and closing cancel pending contacts rather than resumin
   await expect(stage).toHaveAttribute("data-action", "idle");
 });
 
+test("tree contacts award once, persist damage and return as a stump until regrowth", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 448, y: 360, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  const action = page.getByRole("button", { name: "Action (E)", exact: true });
+  await action.click();
+  await expect(stage).toHaveAttribute("data-chop-contacts", "1");
+  await expect(stage).toHaveAttribute("data-reward", /\+1 Oak log.*\+1 Woodcutting XP/s);
+  await expect(stage).toHaveAttribute("data-resource-hits-remaining", "2");
+  await action.click();
+  await expect(stage).toHaveAttribute("data-action", "idle");
+  await expect(stage).toHaveAttribute("data-resource-texture", "oak-damaged-1");
+  await expect(stage).toHaveAttribute("data-chop-contacts", "1");
+  expect((await saved(page)).inventory).toEqual({ herb: 5, oak_log: 1 });
+  expect((await saved(page)).skills.woodcutting).toBe(1);
+
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await expect(stage).toHaveAttribute("data-target", "practice-tree");
+  await expect(stage).toHaveAttribute("data-target-texture", "oak-damaged-1");
+  await stage.evaluate((element) => {
+    window.treeTextures = [];
+    new MutationObserver(() => window.treeTextures.push(element.dataset.resourceTexture))
+      .observe(element, { attributes: true, attributeFilter: ["data-resource-texture"] });
+  });
+  for (const remaining of ["1", "0"]) {
+    await action.click();
+    await expect(stage).toHaveAttribute("data-resource-hits-remaining", remaining);
+    await expect(stage).toHaveAttribute("data-action", "idle");
+    await expect(stage).toHaveAttribute("data-resource-texture", remaining === "0" ? "stump" : "oak-damaged-2");
+  }
+  await expect(stage).toHaveAttribute("data-resource-depleted", "true");
+  await expect(stage).toHaveAttribute("data-resource-visual", "stump");
+  const treeTextures = await page.evaluate(() => window.treeTextures);
+  expect(treeTextures).toContain("oak-fall-1");
+  expect(treeTextures).toContain("oak-fall-2");
+  const bounds = await page.evaluate(async () => {
+    const measure = async (name) => {
+      const image = new Image();
+      image.src = `/world/${name}.png`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, image.width, image.height).data;
+      let left = image.width, top = image.height, right = -1, bottom = -1;
+      for (let y = 0; y < image.height; y++) {
+        for (let x = 0; x < image.width; x++) {
+          if (pixels[(y * image.width + x) * 4 + 3] === 0) continue;
+          left = Math.min(left, x); right = Math.max(right, x);
+          top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+      }
+      return { width: right - left + 1, height: bottom - top + 1, bottom, canvasHeight: image.height };
+    };
+    return {
+      stump: await measure("stump"),
+      oak: await measure("oak"), oak1: await measure("oak-damaged-1"), oak2: await measure("oak-damaged-2"),
+      pine: await measure("pine"), pine1: await measure("pine-damaged-1"), pine2: await measure("pine-damaged-2"),
+    };
+  });
+  for (const [tree, damaged] of [[bounds.oak, [bounds.oak1, bounds.oak2]], [bounds.pine, [bounds.pine1, bounds.pine2]]]) {
+    expect(bounds.stump.width / tree.width).toBeLessThanOrEqual(0.5);
+    expect(bounds.stump.height / tree.height).toBeLessThanOrEqual(0.4);
+    expect(bounds.stump.width / tree.width).toBeGreaterThan(0.2);
+    for (const frame of damaged) {
+      expect(frame.width / tree.width).toBeGreaterThanOrEqual(0.8);
+      expect(frame.width / tree.width).toBeLessThanOrEqual(1.05);
+      expect(frame.height / tree.height).toBeGreaterThanOrEqual(0.8);
+      expect(frame.height / tree.height).toBeLessThanOrEqual(1.05);
+      expect(frame.bottom).toBe(frame.canvasHeight - 1);
+    }
+  }
+  expect(bounds.stump.bottom).toBe(bounds.stump.canvasHeight - 1);
+  const harvested = await saved(page);
+  expect(harvested.inventory).toEqual({ herb: 5, oak_log: 3 });
+  expect(harvested.skills.woodcutting).toBe(3);
+  expect(harvested.worldResources.camp["practice-tree"]).toMatchObject({ hitsRemaining: 0 });
+  expect(harvested.worldResources.camp["practice-tree"].regrowsAt).toBeGreaterThan(Date.now());
+});
+
+test("pine damage survives reload and reduced motion skips falling animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await prepare(page, { map: "camp", x: 560, y: 216, facing: "right" }, 3600000, {
+    worldResources: { camp: { "pine:12:4": { hitsRemaining: 1, regrowsAt: 0 } } },
+  });
+  const stage = page.locator(".preview-stage");
+  await expect(stage).toHaveAttribute("data-target", "pine");
+  await expect(stage).toHaveAttribute("data-target-texture", "pine-damaged-2");
+  await stage.evaluate((element) => {
+    window.treeTextures = [];
+    new MutationObserver(() => window.treeTextures.push(element.dataset.resourceTexture))
+      .observe(element, { attributes: true, attributeFilter: ["data-resource-texture"] });
+  });
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-resource-depleted", "true");
+  await expect(stage).toHaveAttribute("data-action", "idle");
+  await expect(stage).toHaveAttribute("data-resource-texture", "stump");
+  expect(await page.evaluate(() => window.treeTextures)).not.toContain("pine-fall-1");
+  expect(await page.evaluate(() => window.treeTextures)).not.toContain("pine-fall-2");
+  expect((await saved(page)).inventory).toEqual({ herb: 5, oak_log: 1 });
+});
+
+test("chopping a stump removes it permanently without an extra reward or collider", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 448, y: 360, facing: "right" }, 3600000, {
+    worldResources: { camp: { "practice-tree": { hitsRemaining: 0, regrowsAt: Date.now() + 600000 } } },
+  });
+  const stage = page.locator(".preview-stage");
+  await expect(stage).toHaveAttribute("data-target", "practice-tree");
+  await expect(stage).toHaveAttribute("data-target-texture", "stump");
+  await expect(page.locator(".preview-target")).toContainText("remove it permanently");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-action", "chop");
+  await page.getByRole("button", { name: "2 Sword", exact: true }).click();
+  expect((await saved(page)).worldResources.camp["practice-tree"].regrowsAt).toBeGreaterThan(Date.now());
+  await page.getByRole("button", { name: "1 Axe", exact: true }).click();
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-resource-visual", "removed");
+  await expect(stage).toHaveAttribute("data-action", "idle");
+  await expect(stage).toHaveAttribute("data-target", "");
+  const state = await saved(page);
+  expect(state.worldResources.camp["practice-tree"]).toEqual({ hitsRemaining: 0, regrowsAt: 0, removed: true });
+  expect(state.inventory).toEqual({ herb: 5 });
+  expect(state.skills?.woodcutting ?? 0).toBe(0);
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await expect(stage).toHaveAttribute("data-target", "");
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(async () => (await position(page)).x, { timeout: 10000 }).toBeGreaterThan(490);
+  await page.keyboard.up("ArrowRight");
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await expect.poll(async () => (await position(page)).x).toBeGreaterThan(490);
+});
+
+test("foraging picks a reachable herb once and persists its regrowth timer", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 800, y: 648, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  await page.getByRole("button", { name: "3 Forage", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-target", "herb-camp-1");
+  await expect(stage).toHaveAttribute("data-target-texture", "herb-world");
+  const action = page.getByRole("button", { name: "Action (E)", exact: true });
+  await action.click();
+  await expect(stage).toHaveAttribute("data-action", "forage");
+  await expect(stage).toHaveAttribute("data-motion", "forage");
+  await expect(stage).toHaveAttribute("data-forage-contacts", "1");
+  await expect(stage).toHaveAttribute("data-reward", /\+1 Herb.*\+9 Foraging XP/s);
+  await expect(stage).toHaveAttribute("data-resource-visual", "picked");
+  await action.click();
+  await expect(stage).toHaveAttribute("data-action", "idle");
+
+  const collected = await saved(page);
+  expect(collected.inventory.herb).toBe(6);
+  expect(collected.inventory.basic_bait ?? 0).toBeLessThanOrEqual(1);
+  expect(collected.skills.foraging).toBe(9);
+  expect(collected.worldResources.camp["herb-camp-1"]).toMatchObject({ hitsRemaining: 0 });
+  expect(collected.worldResources.camp["herb-camp-1"].regrowsAt).toBeGreaterThan(Date.now());
+
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await page.getByRole("button", { name: "3 Forage", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-target", "");
+  expect((await saved(page)).inventory).toEqual(collected.inventory);
+});
+
+test("fishing poses keep the approved knight's scale and planted feet", async ({ page }) => {
+  await page.goto("/");
+  const bounds = await page.evaluate(async () => {
+    const inspect = async (name, cellSize) => {
+      const image = new Image();
+      image.src = `/world/${name}.png`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      return Array.from({ length: 4 }, (_, row) => Array.from({ length: 4 }, (_, col) => {
+        const pixels = context.getImageData(col * cellSize, row * cellSize, cellSize, cellSize).data;
+        let blueTop = cellSize, blueBottom = -1, left = cellSize, right = -1, bottom = -1, top = cellSize;
+        for (let y = 0; y < cellSize; y++) {
+          for (let x = 0; x < cellSize; x++) {
+            const i = (y * cellSize + x) * 4;
+            const [r, g, b, a] = pixels.slice(i, i + 4);
+            if (!a) continue;
+            left = Math.min(left, x); right = Math.max(right, x);
+            top = Math.min(top, y); bottom = Math.max(bottom, y);
+            if (b > 80 && b > r * 1.4 && b > g * 1.15) {
+              blueTop = Math.min(blueTop, y); blueBottom = Math.max(blueBottom, y);
+            }
+          }
+        }
+        return { blueHeight: blueBottom - blueTop + 1, left, right, top, bottom };
+      }));
+    };
+    return { idle: await inspect("knight-idle", 64), fishing: await inspect("knight-fishing", 96) };
+  });
+  for (let row = 0; row < 4; row++) {
+    for (const pose of bounds.fishing[row]) {
+      expect(pose.blueHeight / bounds.idle[row][0].blueHeight).toBeGreaterThan(0.85);
+      expect(pose.blueHeight / bounds.idle[row][0].blueHeight).toBeLessThan(1.15);
+      expect(pose.bottom).toBeGreaterThanOrEqual(86);
+      expect(pose.bottom).toBeLessThanOrEqual(87);
+      expect(pose.left).toBeGreaterThan(0);
+      expect(pose.right).toBeLessThan(95);
+      expect(pose.top).toBeGreaterThan(0);
+    }
+  }
+});
+
+test("fishing cancellation gives no reward; assist auto-hooks and lands one fish", async ({ page }) => {
+  test.setTimeout(60000);
+  await prepare(page, { map: "camp", x: 1128, y: 930, facing: "down" }, 3600000, { tools: ["oak_rod"] });
+  let stage = page.locator(".preview-stage");
+  await page.keyboard.press("4");
+  const actionButton = page.getByRole("button", { name: "Action (E)" });
+  await actionButton.hover();
+  await page.mouse.down();
+  await expect(stage).toHaveAttribute("data-fishing-phase", "casting");
+  await actionButton.dispatchEvent("pointercancel");
+  await page.mouse.up();
+  await expect(stage).toHaveAttribute("data-fishing-phase", "idle");
+  await actionButton.focus();
+  await page.keyboard.down("Space");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "casting");
+  await page.waitForTimeout(350);
+  await page.keyboard.up("Space");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "waiting");
+  await page.getByRole("button", { name: "Return to game" }).click();
+  expect((await saved(page)).inventory).toEqual({ herb: 5 });
+
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  stage = page.locator(".preview-stage");
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  expect(await page.getByLabel("Fishing assist (auto-hook; safe tension)").isChecked()).toBe(false);
+  await page.getByLabel("Fishing assist (auto-hook; safe tension)").check();
+  expect((await saved(page)).worldFishingAssist).toBe(true);
+  await page.keyboard.press("4");
+  await page.keyboard.down("e");
+  await page.waitForTimeout(350);
+  await page.keyboard.up("e");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "waiting");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "fight", { timeout: 30000 });
+  await page.keyboard.down("e");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "caught", { timeout: 30000 });
+  await page.keyboard.up("e");
+  const caught = await saved(page);
+  await expect(stage).toHaveAttribute("data-reward", /\+1 Minnow.*\+10 Fishing XP/s);
+  expect(caught.inventory).toEqual({ herb: 5, minnow: 1 });
+  expect(caught.skills.fishing).toBe(10);
+  expect(caught.worldFishingAssist).toBe(true);
+
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(page.getByLabel("Fishing assist (auto-hook; safe tension)")).toBeChecked();
+  expect((await saved(page)).inventory).toEqual({ herb: 5, minnow: 1 });
+});
+
+test("bait is optional, uses the selected rod and is consumed only on a released cast", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1128, y: 930, facing: "down" }, 3600000, {
+    tools: ["oak_rod", "ironbark_rod"], inventory: { herb: 5, basic_bait: 2 },
+  });
+  const stage = page.locator(".preview-stage");
+  await page.keyboard.press("4");
+  await page.getByLabel("Fishing rod").selectOption("oak_rod");
+  await page.getByLabel(/Use basic bait/).check();
+  await page.keyboard.down("e");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "casting");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("e");
+  expect((await saved(page)).inventory.basic_bait).toBe(2);
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await page.getByLabel("Fishing rod").selectOption("oak_rod");
+  await page.keyboard.down("e");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "casting");
+  await page.keyboard.up("e");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "waiting");
+  await expect(stage).toHaveAttribute("data-fishing-rod", "oak_rod");
+  await expect(stage).toHaveAttribute("data-fishing-baited", "true");
+  expect((await saved(page)).inventory.basic_bait).toBe(1);
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.reload();
+  expect((await saved(page)).inventory.basic_bait).toBe(1);
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await page.keyboard.press("4");
+  await page.getByLabel(/Use basic bait/).check();
+  await page.keyboard.down("e");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "waiting", { timeout: 15000 });
+  expect((await saved(page)).inventory.basic_bait).toBe(0);
+  await page.keyboard.up("e");
+});
+
+test("fishing casts and reels with held touch input on a phone viewport", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepare(page, { map: "camp", x: 1128, y: 930, facing: "down" }, 3600000, { tools: ["oak_rod"] });
+  const stage = page.locator(".preview-stage");
+  await page.getByLabel("Fishing assist (auto-hook; safe tension)").check();
+  await page.keyboard.press("4");
+  await expect(stage).toHaveAttribute("data-motion", "fish");
+  await expect(stage).toHaveAttribute("data-fishing-pose", "0");
+
+  const actionButton = page.getByRole("button", { name: "Action (E)" });
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+  const dispatchTouch = async (type) => {
+    const box = type === "touchStart" ? await actionButton.boundingBox() : null;
+    if (type === "touchStart") expect(box).not.toBeNull();
+    await touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: box ? [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }] : [],
+    });
+  };
+
+  await dispatchTouch("touchStart");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "waiting", { timeout: 15000 });
+  await dispatchTouch("touchEnd");
+  await expect(stage).toHaveAttribute("data-fishing-pose", "2");
+  expect(Number(await stage.getAttribute("data-fishing-target-y"))).toBeGreaterThan(1000);
+  await expect(stage).toHaveAttribute("data-fishing-effect", /^[0-3]$/);
+  await expect(stage).toHaveAttribute("data-fishing-phase", "fight", { timeout: 30000 });
+  await expect(stage).toHaveAttribute("data-fishing-pose", "3");
+  await expect(stage).toHaveAttribute("data-fishing-effect", /^(?:[89]|1[01])$/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(stage).toHaveAttribute("data-fishing-effect", "8");
+  await page.waitForTimeout(500);
+  await expect(stage).toHaveAttribute("data-fishing-effect", "8");
+  await dispatchTouch("touchStart");
+  await expect(stage).toHaveAttribute("data-fishing-phase", "caught", { timeout: 30000 });
+  await expect(stage).toHaveAttribute("data-fishing-effect", /^1[2-5]$/);
+  await expect(stage).toHaveAttribute("data-fishing-effect", "12");
+  await dispatchTouch("touchEnd");
+  expect((await saved(page)).inventory).toEqual({ herb: 5, minnow: 1 });
+});
+
 test("old service-worker artwork cannot turn walking frames into another direction", async ({ page }) => {
   await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "down" });
   await page.getByRole("button", { name: "Return to game" }).click();
@@ -287,7 +643,7 @@ test("old service-worker artwork cannot turn walking frames into another directi
       const frames = [];
       function sample() {
         frames.push({ facing: el.dataset.facing, frame: Number(el.dataset.spriteFrame) });
-        if (performance.now() - start < 800) requestAnimationFrame(sample);
+        if (performance.now() - start < 2200) requestAnimationFrame(sample);
         else resolve(frames);
       }
       requestAnimationFrame(() => requestAnimationFrame(sample));

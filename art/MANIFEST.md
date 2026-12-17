@@ -1,9 +1,17 @@
 # World overhaul art manifest
 
-Status at M2: eight-frame directional walking, four-direction idle, finer grass/dirt,
-path edges, pond banks, camp props and axe/sword feedback clips are integrated.
-The user liked the hotbar/control revision. The new idle and shoreline art need
-playtest approval. Both earlier idle sheets remain rejected.
+Status at M2/M3: eight-frame directional walking, four-direction idle, finer
+grass/dirt, path edges, pond banks, camp props and axe/sword clips are integrated.
+The user approved the idle and pond shoreline art in the Dec 17 playtest; camp prop
+approval remains pending. Both earlier idle sheets remain rejected. M3 tree chopping
+uses the source-sheet stump and generated oak/pine damage and fall frames; tree art
+has not yet been approved by the user. Four-direction forage/fishing action sheets,
+a dedicated herb pickup, and fishing water-effect atlas are generated and integrated,
+pending user playtest approval. The user said the corrected stump and camp prop
+proportions look good; this does not approve the remaining artwork or fishing feel.
+The user reported that the first fishing character looked different from the other
+animations; a replacement using the approved character as reference is integrated
+and the user likes it for now, with further refinement possible later.
 Existing derived eight-frame battle strips remain legacy assets, not proof that
 the other action animations below are complete.
 
@@ -56,10 +64,10 @@ explicitly if the first production batch reveals readability problems.
 
 | ID | Assets and required states | Needed by | Status |
 |---|---|---|---|
-| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | v2 walk, v3 idle and four-direction chop/attack feedback integrated; user liked prior controls; v3 idle needs playtest; other actions planned |
-| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Grass/dirt/path edges, trees, camp props and textured pond shorelines integrated; new shorelines need playtest |
-| A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Planned |
-| A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Planned |
+| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | v2 walk, v3 idle and four-direction chop/attack integrated; idle approved and fishing v2 liked for now; forage pending user playtest; combat actions remain planned |
+| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Grass/dirt/path edges, trees, camp props and textured pond shorelines integrated; shoreline user-approved, camp props pending |
+| A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Existing stump, generated oak/pine damage/fall states, and chopping/wood-chip effects integrated; herb pickup and forage poses integrated; pending user playtest |
+| A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Fishing poses with rod, line/bobber and generated waiting/bite/hook/catch water effects integrated with catch text; pending user playtest |
 | A5 | Tent, chest open/closed, campfire idle/working, workbench idle/working; fence, path, lamp and flower decoration set | M4 | Planned |
 | A6 | White Healer: four-direction idle/walk, attack, heal/cast, hurt and defeat | M5 | Planned |
 | A7 | Slime and wolf: directional movement, attack wind-up/impact/recovery, hurt and defeat | M5 | Planned |
@@ -374,7 +382,8 @@ All current runtime outputs above are rebuilt with `python3 tools/slice_world_ar
   from the player's foot to the object's collision rectangle. Nearest compatible
   target wins; actions auto-face it without moving the player and temporarily
   render above that target. Idle/walking returns to ordinary world depth sorting.
-  Contact is feedback only, with no resources, health change or tool consumption.
+  Axe contacts now harvest trees with persisted one-log/one-XP rewards; sword
+  contact with the dummy remains feedback only. Neither consumes a tool.
 - Existing original copper axe/sword item icons are reused in the hotbar.
   `data/world-art.json` contains generated SHA-256 prefixes for all runtime world
   PNGs. Every world request includes its content version; loaded atlas dimensions
@@ -398,5 +407,158 @@ All current runtime outputs above are rebuilt with `python3 tools/slice_world_ar
 - The 1774x887 source is cropped to a square and mirrored into a 192x192 repeat.
   Both water and the textured bank use the same irregular contour; collision follows
   the outside bank rather than blocking invisible corners. Water animation is unchanged.
-- Status: generated and integrated, deterministic slicing and runtime views checked;
-  user approval of these two new assets remains pending.
+- Status: generated and integrated; deterministic slicing and runtime views checked.
+  The user approved idle v3 and shore v1 in the Dec 17 playtest.
+
+### A1 forage v1, A1/A4 fishing v1, A3 pickup v1, and A4 effects v1
+
+- Both original 1024x1024 RGBA source sheets were generated with the image-generation
+  tool (underlying model undisclosed), with no external image references.
+- `art/sprites/world-knight-forage-v1.png` exact prompt: “Create an ORIGINAL
+  pixel-art animation source sheet for the browser RPG Darkages. One small blue-and-gold
+  armored knight, rounded steel-blue closed helmet with a gold visor, navy tunic,
+  gold trim, brown belt and boots, no shield, no weapon. Chunky pixel art, crisp dark
+  outlines, saturated but restrained forest-game palette. EXACTLY 4 equal columns by
+  4 equal rows, 16 distinct full-body sprites on a genuinely transparent background.
+  Fixed grid, no margins, no gutters, no text, no labels, no border, no scenery, no
+  shadows. Each cell has the same 64x64 logical character scale and ample clear
+  padding; entire character visible and boots aligned to the same foot baseline in
+  every cell. Rows strictly face DOWN/front, LEFT, RIGHT, UP/back, with the same
+  facing maintained across each row. Each row is a four-frame herb-foraging cycle:
+  frame 1 standing alert with empty hands; frame 2 leaning and reaching toward a
+  small herb sprig at ground level; frame 3 plucking it with one hand while the
+  other steadies the body; frame 4 rising to stand with the herb held briefly. The
+  herb is a tiny simple green sprig close to the hand, not a held weapon. Clear
+  natural body articulation between frames, planted feet, readable silhouette,
+  consistent armor and proportions. No extra characters or objects. Clean pixel-art
+  sprite-sheet production, not a mockup.”
+- `art/sprites/world-knight-fishing-v1.png` exact prompt: “Create an ORIGINAL
+  pixel-art animation source sheet for the browser RPG Darkages. One small blue-and-gold
+  armored knight, rounded steel-blue closed helmet with gold visor, navy tunic, gold
+  trim, brown belt and boots, no shield. The character is consistent across the whole
+  sheet. Chunky pixel art, crisp dark outlines, saturated but restrained forest-game
+  palette. EXACTLY 4 equal columns by 4 equal rows, 16 distinct full-body sprites on
+  a genuinely transparent background. Fixed grid, no margins, no gutters, no text,
+  no labels, no border, no scenery, no shadows. Each cell has the same 64x64 logical
+  character scale and clear padding; entire character and fishing rod visible and
+  boots align to one fixed foot baseline. Rows strictly face DOWN/front, LEFT, RIGHT,
+  UP/back, with each direction maintained for all four poses in that row. The four
+  columns are fishing action poses in order: (1) ready, standing with a simple slim
+  brown fishing rod in one hand angled toward the direction faced; (2) casting,
+  twisting and raising the rod back with the line following the rod; (3) waiting,
+  planted stance holding the rod forward with a very thin curved line extending from
+  its tip; (4) reeling in a small original silver-green minnow at the end of the line,
+  leaning back slightly while pulling the rod. Rod, thin line and minnow must stay
+  within the same cell. The rod must be clearly visible, simple and slender, not a
+  spear or weapon. Natural body articulation, readable silhouette, consistent armor
+  and proportions. No extra characters or objects. Clean pixel-art sprite-sheet
+  production, not a mockup.”
+- `tools/slice_world_art.py` thresholds source alpha at 180 and crops exact 256px
+  cells. Forage is scaled 0.25 into a 256x256 64px atlas with a shared foot baseline.
+  Fishing v1 originally used the largest connected silhouette to align the character;
+  it is superseded by v2 below after the user's off-model feedback.
+  The forage clip uses four 200ms poses with contact at pose 2. Fishing poses map to
+  cast, wait/bite and fight phases; procedural line and bobber feedback remains.
+- Status: forage is integrated and pending user playtest approval; fishing v1 is
+  preserved for provenance but no longer used.
+
+### A1/A4 fishing v2
+
+- Source: `art/sprites/world-knight-fishing-v2.png`, generated using
+  `public/world/knight-idle.png` and `public/world/knight-walk.png` as references.
+  Image-generation model undisclosed. Exact prompt: “Create an ORIGINAL pixel-art
+  sprite sheet for the game Darkages. The attached images show the exact SAME
+  approved knight character: use their design and proportions as the strict
+  reference, not merely inspiration. Preserve the bright blue plumed helmet/hood
+  with closed gold-trimmed visor, blue and gold armor, broad gold shoulder trim,
+  navy body, boots, dark pixel outline, chunky pixel size and compact proportions
+  in every frame. The helmet and plume must always remain on; never reveal hair or
+  change to a different character. Make an animation production sheet with exactly
+  4 columns and 4 rows on a genuinely transparent background. Rows show down/front,
+  left, right, and up/back respectively, matching the references' viewing
+  directions; never rotate direction within a row. Columns show (1) standing with
+  a slender brown fishing rod in hand, (2) raising the rod to cast, (3) standing
+  holding rod toward the water while waiting, (4) pulling/reeling the rod. Keep the
+  same knight and the same apparent body size in all 16 cells, with boots planted
+  on a consistent baseline. Entire body and rod must fit comfortably inside each
+  equal grid cell, no overlaps between cells, ample transparent padding; no oversized
+  rod, fishing line, bobber, fish, extra characters, text, frame, background, or grid.
+  Distinct articulated arms and rod positions communicate the animation while keeping
+  the character unmistakably identical to the supplied knight. Sharp original pixel
+  art; not a mockup.”
+- The 1254x1254 source uses measured row boundaries 0/313/600/900/1254. The
+  generated side rows both face right, so the first side row is mirrored to face
+  left. The slicer thresholds alpha, anchors the blue character silhouette rather
+  than the rod, and scales by 0.25 into 96px cells with feet at y=88. The larger
+  cell leaves room for the rod without changing character size; the scene uses the
+  same world-space foot anchor. The line and water effects remain separate.
+- Status: generated and integrated. The user likes the current fishing character;
+  further refinement can happen later.
+
+### A3 pickup v1 and A4 effects v1
+
+- `art/sprites/world-herb-pickup-v1.png` exact prompt: “Create an ORIGINAL
+  pixel-art world pickup sprite for the browser RPG Darkages: one small herb patch
+  item, a vivid but natural green sprig with three distinct leaves, a short stem and
+  two tiny white blossoms. Direct top-down 2D game view so it reads on a forest
+  floor, chunky clean pixels, crisp dark outline, restrained forest-green palette
+  with a few bright highlights. The sprite is isolated, centered, fully visible, on
+  a genuinely transparent square background. No pot, no soil tile, no shadow, no
+  character, no hands, no text, no border, no grid, no lighting gradient, no
+  background. Strong clear silhouette that remains legible at 28 by 28 pixels; this
+  is a runtime game pickup asset, not a concept illustration.”
+- `art/sprites/world-fishing-effects-v1.png` exact prompt: “Create an ORIGINAL
+  pixel-art sprite sheet of fishing water effects for the browser RPG Darkages.
+  EXACTLY 4 equal columns by 4 equal rows, 16 separate 64x64 effect cells on a
+  genuinely transparent background. No gridlines, no borders, no labels, no text,
+  no full background water, no tiles or scenery. Effects are top-down arcade RPG
+  pixel art, crisp dark outlines, restrained teal-blue water with pale aqua
+  highlights and a few warm golden bite sparks. Each row is one 4-frame animation,
+  with timing shown left to right: row 1 soft idle pond ripple around a tiny red-and-
+  white fishing bobber; row 2 a clear fish-bite ring and small yellow splash around
+  the bobber; row 3 a stronger hooked-fish splash with a few bright bubbles; row 4 a
+  celebratory catch splash with a small original silver-green minnow briefly jumping
+  from the water. Keep each complete effect centered within its own cell with
+  generous transparent padding, consistent size, no overlap between cells. Make
+  consecutive frames visibly animate the ripples/splash/bubbles while preserving the
+  effect's center. Readable at 32 pixels. Pure transparent canvas outside the
+  isolated water effect; no gradients, glow halos or checkerboard backgrounds. This
+  is a precisely laid out runtime sprite sheet, not a mockup.”
+- The herb source is alpha-thresholded at 180, cropped to its silhouette and reduced
+  to a 32x32 world pickup. The fishing-effects source is alpha-thresholded, cropped
+  per 256px cell and centered in a 256x256 atlas; rows map to idle, bite, hooked and
+  catch phases and each row animates over four frames.
+- Status: generated and integrated; deterministic outputs and mobile browser fishing
+  flow are verified. User playtest approval remains.
+
+### A3 tree harvest v1
+
+- Source `art/sprites/world-tree-harvest-v1.png`, generated with the image-generation
+  tool (underlying model undisclosed), using `public/world/oak.png` and
+  `public/world/pine.png` as references. Exact prompt: “Create an ORIGINAL pixel-art
+  sprite sheet for the Darkages top-down RPG. Use the supplied oak and pine tree
+  images as precise visual style and appearance references: keep the same distinct
+  shapes, branch/canopy proportions, dark outlines, green and brown palette,
+  perspective and pixel scale. EXACTLY 4 equally sized columns by 2 rows on a
+  genuinely transparent background. Row 1 is the same OAK in each cell; row 2 is the
+  same PINE in each cell. Columns left to right: (1) upright tree with a small fresh
+  pale axe notch at the base of its trunk, (2) upright tree with a larger deep V-shaped
+  chop notch at the same base position, (3) the same chopped tree beginning to fall
+  RIGHT approximately 30 degrees from upright, pivoting from the base, (4) the same
+  tree falling RIGHT approximately 60 degrees from upright, pivoting from the base.
+  Show the complete canopy, trunk and any roots in each generous equal-sized cell;
+  no overlaps or clipping. Each row remains the same species and same tree design
+  in all frames. All trees are isolated, with no background, no ground tile, no
+  shadows, no characters, no text, no labels, no border and no gridlines. Use crisp
+  chunky pixel art, not painted illustration. These are clear gameplay resource
+  damage and fall frames for a small 2D game. Do not invent extra trees or add
+  decorations.”
+- The 1536x1024 source is alpha-thresholded at 180 and sliced into eight 112x144
+  transparent images, bottom-aligned like the existing trees. Their oak/pine
+  bounding sizes are constrained to their intact counterparts to avoid growing on
+  contact. One and two successful chops show the corresponding damage images; the
+  third plays two 120ms fall frames and returns to the existing stump. The stump is
+  limited to 44x40 visible pixels rather than scaling to full tree height; its
+  112x144 transparent canvas retains the same base anchor. Reduced motion skips
+  falling frames. Resource collision and save state do not change with the artwork.
+- Status: generated and integrated; user playtest approval pending.

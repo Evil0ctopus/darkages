@@ -36,6 +36,10 @@
         { "x": 14, "y": 15, "kind": "flowers" },
         { "x": 18, "y": 17, "kind": "flowers" }
       ],
+      "foraging": [
+        { "id": "herb-camp-1", "x": 17, "y": 13, "kind": "herb" },
+        { "id": "herb-camp-2", "x": 12, "y": 25, "kind": "herb" }
+      ],
       "landmarks": [
         { "x": 5, "y": 4, "label": "Camp clearing" },
         { "x": 17, "y": 18, "label": "Camp pond" },
@@ -82,12 +86,40 @@
         { "x": 39, "y": 13, "label": "Deep forest trail ↓" },
         { "x": 72, "y": 47, "label": "Far shore" }
       ],
+      "foraging": [
+        { "id": "herb-forest-1", "x": 15, "y": 15, "kind": "herb" },
+        { "id": "herb-forest-2", "x": 46, "y": 34, "kind": "herb" },
+        { "id": "herb-forest-3", "x": 82, "y": 57, "kind": "herb" }
+      ],
       "exits": [
         { "x": 0, "y": 6, "width": 1.5, "height": 3, "to": "camp", "arrival": { "x": 2760, "y": 360, "facing": "left" } }
       ]
     }
   },
   "walk": { "frames": 8, "stride": 96 },
+  "resources": {
+    "oak": { "maxHits": 3, "regrowMs": 600000, "removableStump": true, "drops": { "oak_log": 1 }, "skill": "woodcutting", "xp": 1 },
+    "pine": { "maxHits": 3, "regrowMs": 600000, "removableStump": true, "drops": { "oak_log": 1 }, "skill": "woodcutting", "xp": 1 },
+    "herb": { "maxHits": 1, "regrowMs": 600000, "drops": { "herb": 1 }, "bonusDrop": { "item": "basic_bait", "chance": 0.25 }, "skill": "foraging", "xp": 9 }
+  },
+  "fishing": {
+    "castChargeMs": 700,
+    "maxCastDistance": 240,
+    "rodControl": { "oak_rod": 0.2, "ironbark_rod": 0.4 },
+    "pondSpecies": { "camp": ["minnow", "trout"], "forest": ["minnow", "trout"] },
+    "species": {
+      "minnow": {
+        "name": "Minnow", "item": "minnow", "xp": 10, "levelReq": 1, "biteDelayMs": [900, 1700],
+        "hookWindowMs": 900, "fightMs": 3600, "strugglePeriodMs": 1500,
+        "pull": 0.2, "reelTension": 0.14, "relax": 0.11, "safeTension": [0.2, 0.85]
+      },
+      "trout": {
+        "name": "Trout", "item": "trout", "xp": 26, "levelReq": 3, "biteDelayMs": [1300, 2300],
+        "hookWindowMs": 700, "fightMs": 5400, "strugglePeriodMs": 850,
+        "pull": 0.32, "reelTension": 0.17, "relax": 0.1, "safeTension": [0.2, 0.85]
+      }
+    }
+  },
   "tools": {
     "axe": {
       "label": "Axe",
@@ -119,6 +151,38 @@
           "up": [0, 1, 2, 5, 4, 3, 0, 0]
         },
         "events": [{ "frame": 4, "name": "contact" }]
+      }
+    },
+    "forage": {
+      "label": "Forage",
+      "action": "forage",
+      "targets": ["herb"],
+      "range": 32,
+      "clip": {
+        "frames": 4, "frameMs": 200, "row": 0,
+        "sequences": {
+          "down": [0, 1, 2, 3],
+          "left": [0, 1, 2, 3],
+          "right": [0, 1, 2, 3],
+          "up": [0, 1, 2, 3]
+        },
+        "events": [{ "frame": 2, "name": "contact" }]
+      }
+    },
+    "rod": {
+      "label": "Rod",
+      "action": "fish",
+      "targets": [],
+      "range": 240,
+      "clip": {
+        "frames": 8, "frameMs": 100, "row": 0,
+        "sequences": {
+          "down": [0, 1, 2, 3, 4, 5, 6, 7],
+          "left": [0, 1, 2, 3, 4, 5, 6, 7],
+          "right": [0, 1, 2, 3, 4, 5, 6, 7],
+          "up": [0, 1, 2, 3, 4, 5, 6, 7]
+        },
+        "events": []
       }
     }
   },

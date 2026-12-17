@@ -14,6 +14,7 @@ describe("connected-world art", () => {
   it("ships directional walking, practice actions and terrain used by the maps", () => {
     expect(pngSize("public/world/knight-walk.png")).toEqual([8 * 64, 4 * 64]);
     expect(pngSize("public/world/knight-idle.png")).toEqual([4 * 64, 4 * 64]);
+    expect(pngSize("public/world/knight-fishing.png")).toEqual([4 * 96, 4 * 96]);
     expect(pngSize("public/world/knight-practice.png")).toEqual([6 * 96, 8 * 96]);
     expect(pngSize("public/world/path-edges.png")).toEqual([4 * 48, 4 * 48]);
     for (const tile of ["grass", "path", "water", "shore"]) {

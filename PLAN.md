@@ -17,8 +17,8 @@ Preserve the existing game during the transition.
 |---|---|---|---|
 | M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
 | [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; user liked hotbar revision; new idle and pond shorelines need playtest |
-| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; idle and pond shorelines user-approved; camp prop approval pending |
+| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented locally; user feedback on stump/fishing is positive; foraging review pending |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
 | [M6: Integration and expansion gate](https://github.com/Evil0ctopus/darkages/issues/60) | M3, M4, M5 | Explore -> gather/fish -> build/craft -> fight -> save/reload works on desktop and touch; user playtest accepted | Not started |
@@ -46,13 +46,33 @@ Tool selection and Action never teleport the player; too far means no swing/hit.
 The walking-direction glitch was reproduced as a stale cached six-column sheet
 used by eight-column frame code; content-versioned asset URLs and loaded-layout
 checks address it. Eight-frame distance-driven walking, quieter ground/path edges,
-camp scenery and connected maps remain. At the user's choice these demonstrations
-still grant no resources, XP or damage. There is no active
-gathering, fishing, placement or real-time battle. The user liked the hotbar
-revision. A new four-direction idle sheet and textured pond shorelines are integrated;
-their visual quality and feel still need user playtesting before M2 can be complete.
-The first two idle attempts remain rejected. See `docs/HANDOFF.md` and
-`art/MANIFEST.md`.
+camp scenery and connected maps remain. At the user's choice the prototype originally granted no resources or XP. M3 now
+adds persistent tree harvesting, optional permanent stump removal, reachable herb
+foraging and playable fishing. Item and XP rewards briefly appear above the player.
+Fishing includes selectable owned rods, optional basic bait from markets or
+foraging (spent at cast release), and skill/rod/bait-weighted fish selection.
+Fishing includes visible-water pond targeting,
+held/full-charge or early-release casting and reeling, bite/hook/
+tension/catch-or-loss states, fish rewards, and saved assist preference (off by
+default; when enabled, it auto-hooks and keeps tension safe while still requiring
+reeling). In-progress casts/fights are transient and never grant rewards when
+interrupted; catches are saved immediately. Save format v9 carries the assist
+setting and permanently removed stumps in the shared persisted resource
+state. Dummy strikes remain feedback-only. Placement and real-time battle are not
+implemented. The user approved the four-direction idle sheet and textured pond
+shorelines in the Dec 17 playtest; camp prop approval remains pending. Generated
+forage/fishing action sheets are integrated. After the
+user reported an off-model fishing character, a replacement was generated using
+the approved knight artwork as reference; the user likes it for now, with further
+refinement possible later. After being asked to playtest stump removal and fishing,
+the user said they liked it; foraging art still needs review. Desktop
+and phone visual inspection corrected missing herb textures and premature
+tree-stump rendering; reduced-motion fishing effects now stay still. The user
+accepted the character-to-tree scale but found the stump too large; its visible
+size and the damage-frame proportions have been corrected, and the user said the
+proportions look good. Use the character/tree
+relationship as the reference when reviewing other world objects. See
+`docs/HANDOFF.md` and `art/MANIFEST.md`.
 
 ### Checkpoint and release rules
 

@@ -26,6 +26,12 @@ describe("economy", () => {
     expect([s.gold, s.inventory.herb]).toEqual([2, 1]);
   });
 
+  it("sells basic bait through the existing market", () => {
+    const purchased = buy({ ...town, gold: 10, inventory: {} }, "basic_bait");
+    expect(purchased.inventory.basic_bait).toBe(1);
+    expect(purchased.gold).toBe(5);
+  });
+
   it("tools cost gold and materials, and the best one speeds gathering", () => {
     expect(buyTool({ ...town, gold: 10 }, "copper_axe")).toEqual({ ...town, gold: 10 });
     let s = buyTool({ ...town, gold: 40 }, "copper_axe");

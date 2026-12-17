@@ -41,21 +41,42 @@ See [PLAN.md](PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md) for the roadmap and 
 The world overhaul begins with an opt-in **Try scrolling world (experimental)**
 button on the World tab. This experimental preview contains connected camp and
 Whisperwood areas, newly generated walking/environment art and separately saved
-position; it does not yet include active gathering, fishing, building or combat.
-The preview always shows a Knight, not yet the selected party member. Legacy
-progress continues normally and the preview grants no rewards.
+position. It includes persistent tree chopping and herb foraging, plus a playable
+fishing loop. Building and real-time combat are not yet implemented. The preview
+always shows a Knight, not yet the selected party member. Legacy progress continues
+normally.
 Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.
-Select **Axe (1)** or **Sword (2)** in the bottom hotbar, walk near a tree or the
-camp practice dummy, then press **Action (E)**. Selection and actions never teleport
+Select **Axe (1)**, **Sword (2)**, **Forage (3)** or **Rod (4)** in the bottom
+hotbar. Walk near a tree, the camp practice dummy or a marked herb patch, then
+press **Action (E)**.
+Foraging picks one herb and grants 9 foraging XP at contact; the patch returns after
+ten minutes, with its state saved across reloads. Each patch also has a 25% chance
+to yield basic bait. Selection and actions never teleport
 the Knight. The axe targets nearby oaks/pines; the sword targets the dummy. A
 highlight and hint show when a compatible target is in range; out-of-range actions
 cause no swing or hit. Actions auto-face the target and stay visible in front of it.
-These are feedback-only demonstrations, not resource collection or real battles.
-Selecting a tool, leaving or losing focus cancels an unfinished swing. Reduced
-motion keeps the pose still while preserving contact feedback. Versioned artwork
-URLs prevent older offline-cached sprite sheets from changing walk directions.
-The Knight now has a four-direction idle loop; ponds have textured shores and
-collision that follows their visible banks. These additions need playtest review.
+Each successful tree contact collects one log and one woodcutting XP; three hits
+deplete a tree, which regrows after ten minutes unless you chop the stump once
+more to remove it permanently. Removing the stump gives no additional reward.
+Damage, removal and rewards persist across
+reloads. Dummy strikes remain feedback-only. Selecting a tool, leaving or losing
+focus cancels an unfinished swing. Reduced motion keeps the pose still while
+preserving contact. Versioned artwork URLs prevent older offline-cached sprite
+sheets from changing walk directions. The user approved the Knight's
+four-direction idle loop and textured pond shores in a Dec 17 playtest; camp prop
+art still needs approval.
+Rewards briefly appear above the character as item and skill-XP gains.
+At the pond, select an owned rod and hold Action to cast at full power or release
+early for a shorter cast. Basic bait is optional: buy it at a market or find it
+while foraging, then enable it before casting. One bait is consumed when the cast
+is released, even if the fish escapes. Fish available depend on the pond and your
+Fishing level; higher skill, the Ironbark rod and bait improve the odds of rarer
+eligible fish.
+Without assist, press
+Action when a bite appears, then hold to reel and release to ease tension. The
+optional Fishing assist (off by default) auto-hooks and keeps tension safe, but you
+still need to reel to land a fish. Catches save immediately; an interrupted session
+does not award a fish.
 Resume development from [docs/HANDOFF.md](docs/HANDOFF.md); new art requirements
 are tracked in [art/MANIFEST.md](art/MANIFEST.md).
 
