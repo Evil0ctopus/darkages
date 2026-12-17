@@ -2,16 +2,16 @@
 
 ## Latest checkpoint
 
-- PR #70 review follow-up (`copilot/save-safe-updates`, comment 4966380642):
-  moved the final save check ahead of cache cleanup so a failed final save keeps
-  offline files and the current page. Updated the cache-retention and successful
-  ordering assertions. Changed paths: `src/update.js`, `test/update.test.js`,
-  `PLAN.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`.
-  Checks: all 13 targeted update tests, all 237 unit tests, lint, production build
-  and all three update browser scenarios passed. Chromium installation resolved
-  the initial browser-launch blocker; no remaining test blockers.
-  Exact next task: review the remaining PR #70 feedback before merge/deployment;
-  no merge or deployment performed here.
+- PR #70 review follow-up (`copilot/save-safe-updates`): preliminary update
+  fetches leave the offline shell untouched, and the final save precedes cache
+  cleanup so failure keeps offline files and the current page. Changed paths:
+  `public/sw.js`, `src/update.js`, `test/update.test.js`, `PLAN.md`,
+  `docs/DESIGN.md`, `docs/HANDOFF.md`.
+  Checks: all 15 targeted update tests, all 239 unit tests, lint, production build
+  and all 38 browser scenarios passed. Chromium installation resolved the initial
+  browser-launch blocker. CodeQL found no alerts; secret scanning found no secrets.
+  Exact next task: review PR #70 before merge/deployment, then verify the user's
+  existing Chrome game. No merge or deployment performed here.
 
 - Save-preserving update recovery: branch `copilot/save-safe-updates`, based on
   current `main` (`66504c4`, merged/deployed PR #69). The user reports that a fresh
@@ -27,11 +27,6 @@
   The new worker is `darkages-v3`; unhashed fetches also revalidate the HTTP cache,
   activation no longer deletes unrelated apps' caches, and refreshed HTML is
   retained under its canonical URL so the next offline reopen still works.
-  PR #70 review follow-up: preliminary update fetches no longer replace the
-  offline shell, and a failed final save no longer triggers cache cleanup.
-  Follow-up paths: `public/sw.js`, `src/update.js`, `test/update.test.js`,
-  `PLAN.md`, `docs/DESIGN.md`, and this handoff. Focused update tests passed
-  (15 tests); broader verification is pending.
   Changed paths: `index.html`, `src/main.js`, `src/update.js`, `public/sw.js`,
   `test/update.test.js`, `e2e/update.spec.js`, README and these progress/design docs.
   All 237 unit tests, lint, production build and all 38 browser scenarios pass.
