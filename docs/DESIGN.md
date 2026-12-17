@@ -2,6 +2,120 @@
 
 Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipeline in [art/README.md](../art/README.md).
 
+## Active design: world overhaul (agreed 2026-12-17)
+
+This section supersedes the original vision below for new development. Existing
+systems remain available until replacements are integrated, verified and approved.
+Stardew Valley is a reference for direct movement, interaction and a sense of
+place, not a source of assets, characters, maps or an exact interface to copy.
+
+### Experience and first playable scope
+
+- The world is the primary play surface: top-down movement, camera following the
+  player, connected regions, readable paths and physical resource interactions.
+  The earlier fixed 7x6 clearing was rejected as too small.
+- Use Phaser alongside the existing Vite/JS application. Keep simulation, content
+  definitions, saves and DOM menus separate from scene rendering.
+- First deliver a spacious personal camp connected to Whisperwood, one playable
+  hero and one companion, chopping/foraging, fishing, basic crafting/building,
+  and animated encounters with a slime and wolf. Port Haven is the next region,
+  not a prerequisite for proving that complete loop.
+- Working title: "camp". Players decorate and develop it into a settlement; no
+  final settlement name, automatic visual tier upgrade or mandatory survival
+  upkeep is implied.
+- Preserve inventory, jobs, party progression, quests and equipment where
+  compatible. Real-time combat needs an explicit balance pass; do not blindly
+  translate turn counts, speed stats or existing encounter difficulty.
+
+### World, controls and interaction
+
+- Smooth movement with keyboard and touch at first. Keep an input-action boundary
+  so controller support can follow; do not claim controller support before tested.
+- Camera follows within map bounds. World size and zoom must provide meaningful
+  exploration rather than show the entire area as a board. M2 must demonstrate
+  at least three viewport widths and heights at its normal desktop zoom, connected
+  paths, off-screen destinations and readable characters on a phone.
+- Terrain, placed objects and characters use explicit collision footprints. Tall
+  trees/buildings draw above a passing character where appropriate.
+- Interact with a reachable object in the character's facing direction. Show
+  target/prompt and explain failures such as a missing tool, recipe or ingredient.
+- Menus, tactical pause, scene changes and lost focus must not leave movement or
+  tool input stuck. Simulation and animation timing must be frame-rate independent.
+
+### Gathering and fishing
+
+- Trees have hit/remaining-resource states, tool swings and wood-chip effects;
+  foraging removes a visible pickup. Collected items must be awarded exactly once.
+  Resource regeneration uses persisted state rather than reloading for free yields.
+- Fishing: aim/hold/release cast -> wait for bite -> hook -> reel while managing
+  tension -> land or lose the fish. Species vary struggle patterns; gear improves
+  control. Provide an easier assist mode and equivalent keyboard/touch controls.
+- Animate casting, bobber/water response, reeling and catch feedback. Leaving,
+  cancelling, pausing and reloading must not duplicate bait, resources or rewards.
+- Active gathering is direct play, not a timer with a decorative sprite. Legacy
+  idle gathering remains available during the transition; its long-term role must
+  be decided before retiring the old UI. Do not silently run both reward paths.
+
+### Player-built camp, storage and crafting
+
+- Grid-snapped placement with a footprint preview, valid/invalid feedback and
+  rotation only for orientations with matching art and collision definitions.
+- Begin with a tent, chest, campfire, workbench, paths and a small decoration set.
+  Subsequent station unlocks include furnace, anvil, kitchen and alchemy bench.
+- Moving owned objects costs nothing. Dismantling returns construction materials,
+  but must not duplicate contents, in-progress ingredients or completed products.
+- Prevent overlaps and blocked entrances/access routes. Chests are named, hold
+  persisted contents and cannot be removed while holding items without an explicit
+  safe transfer. Capacity failures are visible and never destroy items.
+- Craft at reachable stations. Show recipe requirements, batches, queues and
+  production state. Nearby-storage crafting is a later upgrade with a documented
+  range and deterministic ingredient consumption, not a first-slice requirement.
+- Camp production is the primary new offline loop. Use persisted timestamps,
+  explicit input reservations and exactly-once claims. Retain the current 12-hour
+  offline cap and 1x offline policy until intentionally changed and documented.
+- Crafting finishing challenges are optional and deferred; do not force a minigame
+  on every batch. Station animations should visibly distinguish idle and working.
+- Companion downtime presence is planned after the core placement/production slice.
+
+### Combat direction
+
+- Real-time party combat with tactical pause: directly control a hero, switch to
+  the companion, and pause to issue commands. Companion behavior must be predictable
+  and visible rather than silently spending scarce consumables.
+- First slice: Knight with basic attack, block/dodge and one ability; White Healer
+  companion with follow, attack and heal; slime and wolf with distinct readable
+  attacks. Exact costs, cooldowns and controls are tuned during M5.
+- Attacks have wind-up, impact/release and recovery phases. Apply damage once at
+  the impact event; projectiles resolve on collision. Interruptions cancel pending
+  events. Pause must freeze gameplay and resume without repeated damage.
+- Supported actions require idle, movement, action, hurt and defeat animations;
+  include weapon/spell effects, telegraphs and target reactions. No unanimated
+  ability should ship as a supposedly finished part of this slice.
+- Preserve the old tactical battle and in-progress battle saves while the new mode
+  is experimental. Decide encounter boundaries, defeat penalties and save/resume
+  during combat in M5 before enabling persistent real-time fights.
+
+### Persistence, art and completion
+
+- Persist map/position, changed resource nodes, placed objects, chest contents and
+  production queues through versioned migrations. Validate loaded data and surface
+  recovery errors; never overwrite a failed migration with a fresh success-shaped save.
+- Support old saves and export/import; switching between legacy and experimental
+  entry points must not duplicate rewards or strand the player.
+- Generate original art using the saved pipeline, extended for proper directional
+  and multi-frame animation. See [art manifest](../art/MANIFEST.md). Frame dimensions,
+  origins and event timing must be fixed before producing sheets at scale.
+- Verify desktop/touch gameplay, reduced motion, reload/offline behavior and asset
+  loading under the deployed `/darkages/` base path.
+- User approval of the integrated slice is required before broad content expansion
+  or replacing the live experience. No overhaul runtime or new art exists at M0.
+
+## Historical design and implementation reference
+
+The sections below describe the original idle/tactical game. Their vision,
+animation assumptions and historical content counts do not override the active
+overhaul above. Data-format and mechanics references still apply to legacy mode.
+
 ## Vision
 **StepCraft's RPG loop + a tactics job system, driven by time instead of steps.**
 - From StepCraft (Android): world map of towns/areas, travel between them, idle gathering skills (woodcutting, mining, fishing, foraging), crafting (smithing, cooking, alchemy), inventory, skill levels, and its chunky colorful pixel-art look. Steps are replaced by **real time**: travel and actions take minutes and keep progressing while the tab is closed.

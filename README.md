@@ -38,5 +38,9 @@ Source layout: `src/` game logic, `src/ui/` view modules (string renderers shari
 
 See [PLAN.md](PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md) for the roadmap and design. Art provenance is in [art/LICENSES.md](art/LICENSES.md).
 
+The scrolling-world and player-built camp overhaul is in planning, not yet
+implemented. Resume work from [docs/HANDOFF.md](docs/HANDOFF.md); new art requirements
+are tracked in [art/MANIFEST.md](art/MANIFEST.md).
+
 ## License
 MIT, see [LICENSE](LICENSE).

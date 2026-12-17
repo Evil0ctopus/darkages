@@ -1,5 +1,10 @@
 # Art
 
+For the active scrolling-world overhaul, read [MANIFEST.md](MANIFEST.md) before
+generating assets. It extends this saved workflow with directional animation,
+placement footprints, event timing and exact prompt records. The legacy layouts
+below remain valid for existing assets, not as the specification for new sheets.
+
 - `concepts/classes-v1.png` - first class concept sheet (AI-generated, original designs)
 - `sprites/classes-sheet-v1.png` - 4x4 sheet, front/back for 8 classes on flat green (#00FF00) for chroma-key cutout
 - `sprites/enemies-sheet-v1.png` - transparent sheet of 5 enemies (slime, wolf, bandit, bandit archer, golem); sliced by `python3 tools/slice_enemies.py` into `public/sprites/{id}_enemy.png`
