@@ -1,16 +1,24 @@
 import { test, expect } from "@playwright/test";
 
+async function reloadWithSave(page, state) {
+  await page.addInitScript(() => {
+    const fixture = sessionStorage.getItem("world-preview-fixture");
+    if (fixture === null) return;
+    sessionStorage.removeItem("world-preview-fixture");
+    localStorage.setItem("darkages-save-v1", fixture);
+  });
+  await page.evaluate((fixture) => sessionStorage.setItem("world-preview-fixture", JSON.stringify(fixture)), state);
+  await page.reload();
+}
+
 async function prepare(page, worldPreview = null, eventDelay = 3600000, extra = {}) {
   await page.goto("/");
-  await page.evaluate(({ position, delay, extra }) => {
-    localStorage.setItem("darkages-save-v1", JSON.stringify({
-      version: 4, location: "harbor", travel: null, speed: 1, lastTick: Date.now(),
-      party: [{ id: "knight", xp: 120 }], inventory: { herb: 5 }, worldPreview: position,
-      nextEventAt: Date.now() + delay,
-      ...extra,
-    }));
-  }, { position: worldPreview, delay: eventDelay, extra });
-  await page.reload();
+  await reloadWithSave(page, {
+    version: 4, location: "harbor", travel: null, speed: 1, lastTick: Date.now(),
+    party: [{ id: "knight", xp: 120 }], inventory: { herb: 5 }, worldPreview,
+    nextEventAt: Date.now() + eventDelay,
+    ...extra,
+  });
   await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
   await expect(page.locator(".preview-stage")).toHaveAttribute("data-ready", "true");
   await expect(page.locator(".preview-stage")).toHaveAttribute("data-x", /^\d+(?:\.\d+)?$/);
@@ -27,12 +35,9 @@ test("a wandering forest slime starts a resumable tactical battle and fleeing re
   const stage = page.locator(".preview-stage");
   await expect(stage).toHaveAttribute("data-slime-visible", "false");
   await page.getByRole("button", { name: "Return to game" }).click();
-  await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem("darkages-save-v1"));
-    state.worldPreview = { map: "forest", x: 1120, y: 360, facing: "right" };
-    localStorage.setItem("darkages-save-v1", JSON.stringify(state));
-  });
-  await page.reload();
+  const forestState = await saved(page);
+  forestState.worldPreview = { map: "forest", x: 1120, y: 360, facing: "right" };
+  await reloadWithSave(page, forestState);
   await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
   await expect(stage).toHaveAttribute("data-ready", "true");
   await expect(stage).toHaveAttribute("data-slime-visible", "true");
@@ -58,12 +63,9 @@ for (const outcome of ["win", "lose"]) {
     await page.keyboard.down("d");
     await expect(page.locator("#battle")).toBeVisible();
     await page.keyboard.up("d");
-    await page.evaluate((result) => {
-      const state = JSON.parse(localStorage.getItem("darkages-save-v1"));
-      state.battle.result = result;
-      localStorage.setItem("darkages-save-v1", JSON.stringify(state));
-    }, outcome);
-    await page.reload();
+    const fixture = await saved(page);
+    fixture.battle.result = outcome;
+    await reloadWithSave(page, fixture);
     await expect(page.locator("#battle")).toBeVisible();
     const before = await saved(page);
     await page.getByRole("button", { name: "Continue" }).click();
@@ -83,17 +85,14 @@ test("the forest battle can be won with an actual attack", async ({ page }) => {
   await page.keyboard.down("d");
   await expect(page.locator("#battle")).toBeVisible();
   await page.keyboard.up("d");
-  await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem("darkages-save-v1"));
-    const hero = state.battle.units.find((unit) => unit.side === "party");
-    const slime = state.battle.units.find((unit) => unit.side === "enemy");
-    Object.assign(hero, { x: 0, y: 1 });
-    Object.assign(slime, { x: 1, y: 1, hp: 1 });
-    state.battle.order = [hero.uid, slime.uid];
-    state.battle.turn = 0;
-    localStorage.setItem("darkages-save-v1", JSON.stringify(state));
-  });
-  await page.reload();
+  const fixture = await saved(page);
+  const hero = fixture.battle.units.find((unit) => unit.side === "party");
+  const slime = fixture.battle.units.find((unit) => unit.side === "enemy");
+  Object.assign(hero, { x: 0, y: 1 });
+  Object.assign(slime, { x: 1, y: 1, hp: 1 });
+  fixture.battle.order = [hero.uid, slime.uid];
+  fixture.battle.turn = 0;
+  await reloadWithSave(page, fixture);
   await page.getByRole("button", { name: /^Slash/ }).click();
   await page.locator('#battle .cell[data-x="1"][data-y="1"]').click();
   await expect(page.locator("#battle")).toContainText("Victory!");
@@ -131,12 +130,9 @@ test("a failed result save leaves victory claimable without granting rewards twi
   await page.keyboard.down("d");
   await expect(page.locator("#battle")).toBeVisible();
   await page.keyboard.up("d");
-  await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem("darkages-save-v1"));
-    state.battle.result = "win";
-    localStorage.setItem("darkages-save-v1", JSON.stringify(state));
-  });
-  await page.reload();
+  const fixture = await saved(page);
+  fixture.battle.result = "win";
+  await reloadWithSave(page, fixture);
   await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
   await page.evaluate(() => {
     window.originalSetItem = Storage.prototype.setItem;
@@ -489,12 +485,9 @@ test("hotbar tools act in range without teleporting and strikes render in front 
   for (const [kind, button] of [["chop", "1 Axe"], ["attack", "2 Sword"]]) {
     if (kind === "attack") {
       await page.getByRole("button", { name: "Return to game" }).click();
-      await page.evaluate(() => {
-        const save = JSON.parse(localStorage.getItem("darkages-save-v1"));
-        save.worldPreview = { map: "camp", x: 470, y: 504, facing: "right" };
-        localStorage.setItem("darkages-save-v1", JSON.stringify(save));
-      });
-      await page.reload();
+      const fixture = await saved(page);
+      fixture.worldPreview = { map: "camp", x: 470, y: 504, facing: "right" };
+      await reloadWithSave(page, fixture);
       await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
       await expect(stage).toHaveAttribute("data-ready", "true");
       await page.getByRole("button", { name: "Action (E)", exact: true }).click();
