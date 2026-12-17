@@ -26,7 +26,8 @@ Preserve the existing game during the transition.
 M3, M4 and M5 do not depend on one another, but must share the world, input,
 animation and save contracts from M1/M2. Implement in that order unless the user
 reprioritizes. Do not generate the full 24-job roster before the slice is accepted.
-M6 expands content only after the combined loop feels right.
+M6 integrates and playtests the combined loop; broad content expansion begins
+only after user approval of that slice.
 
 ### M1 checkpoint and next task
 

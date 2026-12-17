@@ -77,6 +77,8 @@ no-duplicate-reward contract; active gathering comes in M3.
 - No gameplay/art work is blocked by user input at this point. If generation tools
   or required permissions are unavailable, record that explicitly rather than
   substituting emoji or labeling placeholder art as finished.
+- M0 approval is required before starting M1. Experimental M1 PR #64 and M2
+  PR #66 were started on stacked branches; they do not establish M0 approval.
 
 ## Checkpoint discipline
 

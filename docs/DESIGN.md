@@ -32,9 +32,10 @@ place, not a source of assets, characters, maps or an exact interface to copy.
 - Smooth movement with keyboard and touch at first. Keep an input-action boundary
   so controller support can follow; do not claim controller support before tested.
 - Camera follows within map bounds. World size and zoom must provide meaningful
-  exploration rather than show the entire area as a board. M2 must demonstrate
-  at least three viewport widths and heights at its normal desktop zoom, connected
-  paths, off-screen destinations and readable characters on a phone.
+  exploration rather than show the entire area as a board. In M2, Whisperwood
+  itself must span at least three viewport widths and heights at normal desktop
+  zoom, with connected paths, off-screen destinations and readable characters on
+  a phone.
 - Terrain, placed objects and characters use explicit collision footprints. Tall
   trees/buildings draw above a passing character where appropriate.
 - Interact with a reachable object in the character's facing direction. Show
@@ -72,7 +73,8 @@ place, not a source of assets, characters, maps or an exact interface to copy.
   range and deterministic ingredient consumption, not a first-slice requirement.
 - Camp production is the primary new offline loop. Use persisted timestamps,
   explicit input reservations and exactly-once claims. Retain the current 12-hour
-  offline cap and 1x offline policy until intentionally changed and documented.
+  offline cap and 1x offline policy unless a change is intentionally approved by
+  the user and documented.
 - Crafting finishing challenges are optional and deferred; do not force a minigame
   on every batch. Station animations should visibly distinguish idle and working.
 - Companion downtime presence is planned after the core placement/production slice.
@@ -93,7 +95,7 @@ place, not a source of assets, characters, maps or an exact interface to copy.
   ability should ship as a supposedly finished part of this slice.
 - Preserve the old tactical battle and in-progress battle saves while the new mode
   is experimental. Decide encounter boundaries, defeat penalties and save/resume
-  during combat in M5 before enabling persistent real-time fights.
+  during combat in M5 before implementing persistence for real-time fights.
 
 ### Persistence, art and completion
 
