@@ -5,6 +5,8 @@
 - Save-preserving update recovery: branch `copilot/save-safe-updates`, based on
   current `main` (`66504c4`, merged/deployed PR #69). The user reports that a fresh
   Edge game renders battle sprites but the existing Chrome game does not.
+  Publication: [PR #70](https://github.com/Evil0ctopus/darkages/pull/70) targets
+  `main`; the implementation checkpoint is pushed. Not merged or deployed.
   Settings -> App now has **Check for updates & reload**. It saves first, checks
   fresh HTML, updates/activates the existing worker with bounded waits, clears
   only `darkages-v<number>` file caches, saves the latest state and performs a
@@ -21,9 +23,9 @@
   and upgrade from the exact previous Pages artifact's v2 worker to v3 without
   losing the existing save or another app's cache.
   After the final query-URL offline alias refinement, all 237 unit tests, lint
-  and the six smoke/update browser cases passed again. Direct patch review and
-  a limited common-secret-pattern scan found no matches; this is not a dedicated
-  scanner.
+  and the six smoke/update browser cases passed again. Direct patch review is
+  complete; a limited common-secret-pattern scan found no matches. This is not a dedicated
+  scanner. GitGuardian's PR check also passed on the implementation commit.
   Dedicated review, CodeQL and secret-scanning tools are unavailable in this session.
   **Exact next task:** review/merge this bounded update fix, then have the user reopen
   the same Chrome game once to receive the button and verify existing progress

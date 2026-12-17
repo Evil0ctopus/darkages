@@ -35,8 +35,9 @@ Current task: save-preserving update recovery on `copilot/save-safe-updates`.
 Settings -> App now offers an online update/reload action that saves first,
 checks fresh HTML and the worker, clears only Darkages file caches and saves
 again before reloading. It does not reset progress or unregister push alerts.
-Offline or storage failures are shown without reloading. Publication and the
-user's existing Chrome-game verification are next; older tabs need one fresh
+Offline or storage failures are shown without reloading. PR #70 is open; merge,
+deployment and the user's existing Chrome-game verification are next. Older
+tabs need one fresh
 navigation to receive the new button. No save schema change is needed.
 
 Shipped legacy battle release follow-up (PR #69): fix production CSS sprite URL resolution
