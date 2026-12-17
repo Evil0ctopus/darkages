@@ -16,7 +16,7 @@ Preserve the existing game during the transition.
 | Milestone | Dependencies | Acceptance gate | Status |
 |---|---|---|---|
 | M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; pending review |
-| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Not started |
+| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 approval | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Not started on this branch |
 | [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Not started |
 | [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
@@ -26,7 +26,8 @@ Preserve the existing game during the transition.
 M3, M4 and M5 do not depend on one another, but must share the world, input,
 animation and save contracts from M1/M2. Implement in that order unless the user
 reprioritizes. Do not generate the full 24-job roster before the slice is accepted.
-M6 expands content only after the combined loop feels right.
+M6 integrates and playtests the combined loop; broad content expansion begins
+only after user approval of that slice.
 
 ### First M1 task
 

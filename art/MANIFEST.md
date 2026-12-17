@@ -11,23 +11,27 @@ sheet -> versioned file in `art/sprites/` or `art/concepts/` -> reproducible sli
 tool -> runtime atlas/assets under `public/` -> provenance in `art/LICENSES.md`.
 Do not overwrite historical sources or hand-edit generated runtime outputs.
 
-Before the first animation batch, M1 must fix and record:
+M1 must define the shared format and, after readability testing, fix and record
+the concrete values needed for the initial M2 sheets:
 
 - Logical terrain tile size, character frame size and pixel scale; camera zoom.
 - Sheet row/column order, exact cell dimensions, transparent padding and foot anchor.
-- Direction order (down, left, right, up), animation names, frame counts and timing.
-- Collider/placement footprint separate from the visible sprite, including rotated
-  footprints, entry points and depth-sorting anchors.
-- Event frames for tool contact, weapon impact, projectile release and completion.
+- Direction order (down, left, right, up), animation names, frame counts and timing
+  for those sheets.
+- Collider footprint separate from the visible sprite and depth-sorting anchors
+  for those sheets.
 
-These are deliberately not invented measurements: prototype readability first.
-No production sheet is ready until those fields have concrete values.
+The shared format must also support placement footprints, rotated footprints,
+entry points and event frames. Define concrete values for each later sheet before
+its generation, including tool contact, weapon impact, projectile release and
+completion events where applicable. These are deliberately not invented
+measurements: prototype readability first.
 
 ## First-slice asset batches
 
 | ID | Assets and required states | Needed by | Status |
 |---|---|---|---|
-| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | Planned |
+| A1 | Knight: four-direction idle/walk (M2); chop, forage, cast/wait/reel/catch (M3); basic attack, block, dodge, ability, hurt and defeat (M5) | M2/M3/M5 | Planned |
 | A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Planned |
 | A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Planned |
 | A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Planned |
@@ -35,8 +39,9 @@ No production sheet is ready until those fields have concrete values.
 | A6 | White Healer: four-direction idle/walk, attack, heal/cast, hurt and defeat | M5 | Planned |
 | A7 | Slime and wolf: directional movement, attack wind-up/impact/recovery, hurt and defeat | M5 | Planned |
 | A8 | Knight ability and healer spell effects, attack warnings, block/impact/heal effects and combat UI indicators | M5 | Planned |
-| A9 | Furnace, anvil, kitchen and alchemy bench with idle/working states and supported rotations | After M6 unless needed to prove queue behavior | Deferred |
+| A9 | Furnace, anvil, kitchen and alchemy bench with idle/working states and supported rotations | After M6 user approval | Deferred |
 
+Prove M4 queue behavior with the A5 campfire or workbench, not advanced stations.
 All characters must stay consistent with existing Darkages silhouettes and palette.
 Use original art, not Stardew Valley screenshots/sprites as generation references.
 Two-frame flips or whole-sprite bobs alone do not satisfy walking/tool/attack states.

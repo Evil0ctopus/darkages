@@ -28,16 +28,18 @@ The conversation is not required to recover the agreed direction.
 - Added art requirements and a prompt/provenance/approval record template.
 - Added repository instructions requiring progress and handoff updates.
 - Created six milestone issues with acceptance criteria and explicit prerequisites.
+- Addressed PR #63 review feedback on milestone gates and art scope in
+  `PLAN.md`, `docs/DESIGN.md`, `art/MANIFEST.md` and this handoff.
 
 No Phaser dependency, runtime implementation, generated artwork, save migration or
 gameplay change is included in M0. Do not report those planned features as built.
 
 ## Exact next task
 
-M1: inspect the current application/render loop, save migration, input and
-offline-progress paths. Define the scene/simulation/save boundary in its issue,
-choose and check a compatible Phaser version, then implement an opt-in scrolling
-world entry without changing live travel, rewards or tactical combat.
+After M0 planning approval, M1: inspect the current application/render loop,
+save migration, input and offline-progress paths. Define the scene/simulation/save
+boundary in its issue, choose and check a compatible Phaser version, then implement
+an opt-in scrolling world entry without changing live travel, rewards or tactical combat.
 
 Prove camera following, collision and keyboard/touch movement with temporary
 existing assets. Measure readable character/tile scale before fixing art dimensions
@@ -59,11 +61,15 @@ contract in `art/MANIFEST.md` before production generation.
 - This checkpoint changes documentation only; no runtime validation required.
 - `git diff --check` and relative Markdown link checks passed for the planning
   documents. Gameplay tests were not run for this documentation-only checkpoint.
+- PR #63 review corrections: `git diff --check` passed and secret scanning found
+  no secrets. Runtime tests were not run for these documentation-only changes.
 - Automated secret scanning, coordinated review and CodeQL tools were not available
   when the planning checkpoint began. Do not describe unavailable checks as passed.
-- No gameplay/art work is blocked by user input at this point. If generation tools
-  or required permissions are unavailable, record that explicitly rather than
-  substituting emoji or labeling placeholder art as finished.
+- M0 approval is required before starting M1. Experimental M1 PR #64 and M2
+  PR #66 have already been started on stacked branches; they do not establish
+  M0 approval or change this prerequisite. Consult their handoffs for their status.
+- If generation tools or required permissions are unavailable, record that
+  explicitly rather than substituting emoji or labeling placeholder art as finished.
 
 ## Checkpoint discipline
 
