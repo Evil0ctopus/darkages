@@ -15,10 +15,10 @@ Preserve the existing game during the transition.
 
 | Milestone | Dependencies | Acceptance gate | Status |
 |---|---|---|---|
-| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
-| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; idle and pond shorelines user-approved; camp prop approval pending |
-| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented locally; user feedback on stump/fishing is positive; foraging review pending |
+| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded and merged in PR #63 |
+| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented and merged in PR #64 |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Implemented in merged PR #66; art approval remains open for camp props |
+| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented in merged preview; remaining foraging/art playtest approval is open |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
 | [M6: Integration and expansion gate](https://github.com/Evil0ctopus/darkages/issues/60) | M3, M4, M5 | Explore -> gather/fish -> build/craft -> fight -> save/reload works on desktop and touch; user playtest accepted | Not started |
@@ -31,14 +31,18 @@ only after user approval of that slice.
 
 ### Current checkpoint and next task
 
-Current task: save-preserving update recovery on `copilot/save-safe-updates`.
-Settings -> App now offers an online update/reload action that saves first,
-checks fresh HTML and the worker, saves again, then clears only Darkages file
-caches before reloading. It does not reset progress or unregister push alerts.
-Offline or storage failures are shown without reloading. PR #70 is open; merge,
-deployment and the user's existing Chrome-game verification are next. Older
-tabs need one fresh
-navigation to receive the new button. No save schema change is needed.
+Current task: stabilize post-merge browser CI on `copilot/fix-world-preview-camera-test`.
+PR #70 added save-preserving update recovery and is merged to `main`, but its
+merge workflow initially failed the world-preview camera E2E assertion; its
+second attempt passed and deployed successfully. The assertion compared the camera offset as well as the player
+position; camera follow can adjust slightly after a no-op action. The local fix
+checks player x/y only and waits for numeric position attributes before tests
+sample them. Lint, all 239 unit tests, production build and all 38 browser tests
+pass locally; the two affected browser scenarios also pass five repeated runs
+each. Next: publish the bounded fix and wait for CI. The user confirmed that
+battle sprites work in the existing game. Do not clear browser site data.
+Older tabs need a fresh navigation to load the
+update control; no save schema change is needed.
 
 Shipped legacy battle release follow-up (PR #69): fix production CSS sprite URL resolution
 (living units requested `assets/sprites/` while defeat images used `sprites/`)
