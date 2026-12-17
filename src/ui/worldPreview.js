@@ -461,7 +461,7 @@ export function createWorldPreview({
               this.load.image(key, previewAssetUrl(key, base));
             }
           }
-          for (const prop of ["tent", "campfire", "signpost", "flowers", "dummy"]) {
+          for (const prop of ["tent", "campfire", "signpost", "flowers", "dummy", "chest"]) {
             this.load.image(prop, previewAssetUrl(prop, base));
           }
           this.load.spritesheet("walk", previewAssetUrl("knight-walk", base), { frameWidth: 64, frameHeight: 64 });
@@ -491,14 +491,6 @@ export function createWorldPreview({
             return;
           }
           this.scenery = [];
-          const chestArt = this.make.graphics({ x: 0, y: 0, add: false });
-          chestArt.fillStyle(0x26170f).fillRect(5, 14, 38, 29);
-          chestArt.fillStyle(0x86502a).fillRect(8, 17, 32, 23);
-          chestArt.fillStyle(0xb97a3b).fillRect(8, 17, 32, 8);
-          chestArt.fillStyle(0x4c2b19).fillRect(8, 26, 32, 3);
-          chestArt.fillStyle(0xe4c26e).fillRect(21, 24, 6, 8);
-          chestArt.generateTexture("chest", 48, 48);
-          chestArt.destroy();
           this.campSprites = [];
           this.buildMarker = this.add.graphics().setDepth(100000);
           this.buildCheckKey = "";

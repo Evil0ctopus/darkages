@@ -14,8 +14,8 @@ place, not a source of assets, characters, maps or an exact interface to copy.
 Named chests can be placed for free in the camp preview, moved with their contents,
 and opened from the Build controls to transfer stackable backpack items. Both
 sides of each transfer are saved together; a failed write changes neither.
-Nonempty chests cannot be dismantled. The chest uses temporary procedural artwork;
-crafting a chest from gathered materials and final A5 artwork remain future work.
+Nonempty chests cannot be dismantled. The generated closed-chest sprite awaits
+user review; an open-chest state and crafting from gathered materials remain future work.
 
 ### Safe game updates
 

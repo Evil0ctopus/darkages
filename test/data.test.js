@@ -21,7 +21,7 @@ describe("game data integrity", () => {
   it("camp objects have valid footprints and obtainable material costs", () => {
     const produced = new Set(Object.values(skills.activities).flatMap((activity) => Object.keys(activity.yields)));
     for (const [id, object] of Object.entries(camp)) {
-      if (id !== "chest") expect(existsSync(`public/world/${id}.png`), id).toBe(true);
+      expect(existsSync(`public/world/${id}.png`), id).toBe(true);
       expect(Number.isInteger(object.width) && object.width > 0, id).toBe(true);
       expect(Number.isInteger(object.height) && object.height > 0, id).toBe(true);
       if (id !== "chest") expect(Object.keys(object.cost).length, id).toBeGreaterThan(0);

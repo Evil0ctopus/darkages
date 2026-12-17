@@ -2,13 +2,24 @@
 
 ## Latest checkpoint
 
+- Chest art feedback: the user rejected the procedural placeholder because it
+  did not follow the established artwork pipeline. Replaced it with an original
+  generated closed-chest source using the camp-prop sheet as the style reference;
+  `tools/slice_world_art.py` produces the versioned 48x48 runtime asset.
+  Slicing reproduced the runtime image and hash manifest, and desktop/phone
+  placement was inspected. Lint, 254 unit tests, production build and 56 browser
+  scenarios passed. Dedicated secret scanning, CodeQL and automated review
+  tools were unavailable. The new art is integrated but not yet approved; next
+  ask the user to reload the chest playtest and review it in camp. The open-chest
+  art state is deferred.
+
 - Camp chest playtest on `copilot/camp-chest-storage`, based on the unmerged
   `copilot/forest-tactical-encounter` branch: free placement was explicitly
   chosen for now; crafting from gathered materials is future work. Named chests
   store stackable inventory items; moving preserves contents and dismantling
   requires emptying them. Each rename or transfer saves camp and inventory
   atomically. Save v12 validates chest names/contents and preserves older saves.
-  The procedural chest visual is a temporary placeholder, not approved A5 art.
+  The initial procedural chest visual was rejected and has been replaced as above.
   Changes cover `data/camp.json`, `src/camp.js`, `src/save.js`,
   `src/ui/worldPreview.js`, `index.html`, `src/style.css`, focused tests and
   design/art/plan records. Checks passed: 254 unit tests, lint, production build

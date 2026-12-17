@@ -402,8 +402,33 @@ test.describe("camp building on the deployed base path", () => {
       }));
     });
     await page.goto("/darkages/");
+    const chestImage = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === "/darkages/world/chest.png");
     await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
     await expect(page.locator(".preview-stage")).toHaveAttribute("data-ready", "true");
+    const artwork = await chestImage;
+    expect(artwork.status()).toBe(200);
+    expect(new URL(artwork.url()).searchParams.get("v")).toMatch(/^[a-f0-9]{16}$/);
+    const bounds = await page.evaluate(async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let left = canvas.width, right = -1, top = canvas.height, bottom = -1;
+      for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+        if (pixels[(y * canvas.width + x) * 4 + 3]) {
+          left = Math.min(left, x); right = Math.max(right, x);
+          top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+      }
+      return { width: canvas.width, height: canvas.height, left, right, top, bottom };
+    }, artwork.url());
+    expect(bounds).toEqual({ width: 48, height: 48, left: 5, right: 42, top: 13, bottom: 47 });
     await page.getByRole("button", { name: "5 Build" }).click();
     await page.getByLabel("Camp object").selectOption("campfire");
     await page.getByRole("button", { name: "Action (E)", exact: true }).click();

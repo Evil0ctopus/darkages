@@ -15,7 +15,8 @@ where they conflict with this checkpoint.
 
 The next M4 slice adds placeable, named storage chests. The user chose free
 placement for this playtest; gathering materials and crafting the chest are
-future work. The chest uses temporary procedural artwork, not approved A5 art.
+future work. A generated closed-chest sprite replaces the rejected procedural
+placeholder; the new artwork awaits user review.
 This branch builds on the unmerged tactical encounter branch and requires it.
 
 ## Active roadmap: explorable world and player-built camp

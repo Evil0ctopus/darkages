@@ -72,8 +72,8 @@ campfires are decorative for now. Placement, moving and dismantling save
 immediately, and the camp supports up to 100 placed objects.
 To use a chest, select **Open chest** under Building action, face it and use
 Action. Name it and deposit or withdraw stackable backpack items. Moving keeps
-its contents; empty it before dismantling. Chest crafting and final artwork are
-not yet implemented.
+its contents; empty it before dismantling. Chest crafting is not yet implemented;
+the generated closed-chest artwork awaits user review.
 Foraging picks one herb and grants 9 foraging XP at contact; the patch returns after
 ten minutes, with its state saved across reloads. Each patch also has a 25% chance
 to yield basic bait. Selection and actions never teleport
