@@ -13,6 +13,7 @@ import { existsSync } from "node:fs";
 import { ITEM_ICONS } from "../src/items.js";
 import { achievementDefs } from "../src/achievements.js";
 import { PERKS } from "../src/perks.js";
+import { FOREST_SLIME } from "../src/worldEncounter.js";
 
 const locs = Object.entries(world.locations);
 
@@ -62,7 +63,7 @@ describe("game data integrity", () => {
 
   it("every encounter, activity and recipe is reachable somewhere", () => {
     const used = (key) => new Set(locs.flatMap(([, l]) => l[key] ?? []));
-    for (const id of Object.keys(encounters)) expect(used("encounters").has(id), id).toBe(true);
+    for (const id of Object.keys(encounters)) expect(used("encounters").has(id) || id === FOREST_SLIME.id, id).toBe(true);
     for (const id of Object.keys(skills.activities)) expect(used("activities").has(id), id).toBe(true);
     for (const id of Object.keys(recipes.recipes)) expect(used("crafting").has(id), id).toBe(true);
   });

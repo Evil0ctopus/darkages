@@ -3,6 +3,7 @@ import world from "../data/locations.json";
 import encounters from "../data/encounters.json";
 import classes from "../data/classes.json";
 import { questDefs } from "../src/quests.js";
+import { FOREST_SLIME } from "../src/worldEncounter.js";
 
 // Plays the critical path abstractly: travel wherever roads are open, complete every quest whose giver is reachable.
 function simulate() {
@@ -43,7 +44,8 @@ describe("playthrough", () => {
 
   it("every encounter can be fought from some reachable location", () => {
     for (const id of Object.keys(encounters)) {
-      expect([...seen].some((l) => world.locations[l].encounters?.includes(id)), id).toBe(true);
+      expect([...seen].some((l) => world.locations[l].encounters?.includes(id)) ||
+        (id === FOREST_SLIME.id && seen.has(FOREST_SLIME.map)), id).toBe(true);
     }
   });
 });

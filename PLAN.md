@@ -1,5 +1,16 @@
 # Darkages – Project Plan
 
+## Tactical world encounter checkpoint
+
+The user asked to explore a broader gameplay loop and proposed visible roaming
+enemies that trigger the existing tactical battle. The experimental forest
+slime integration on `copilot/forest-tactical-encounter` is the first slice:
+camp stays safe, and battle victory, fleeing and defeat return to the world.
+It awaits user playtesting and does not complete M5 or the whole gameplay loop.
+PR #73's real-time experiment remains unmerged and unapproved. The broader
+progress list is proposed in PR #74. Earlier real-time plans below are historical
+where they conflict with this checkpoint.
+
 ## Active roadmap: explorable world and player-built camp
 
 The user approved this direction on 2026-12-17. This section supersedes the

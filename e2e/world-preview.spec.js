@@ -22,6 +22,176 @@ const position = (page) => page.locator(".preview-stage").evaluate((el) => ({
 }));
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")));
 
+test("a wandering forest slime starts a resumable tactical battle and fleeing returns safely", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1200, y: 360, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  await expect(stage).toHaveAttribute("data-slime-visible", "false");
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem("darkages-save-v1"));
+    state.worldPreview = { map: "forest", x: 1120, y: 360, facing: "right" };
+    localStorage.setItem("darkages-save-v1", JSON.stringify(state));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await expect(stage).toHaveAttribute("data-slime-visible", "true");
+  await page.keyboard.down("d");
+  await expect(page.locator("#battle")).toBeVisible();
+  await page.keyboard.up("d");
+  await expect(page.locator("#world-preview")).toBeHidden();
+  await expect(page.locator("#battle")).toContainText("Wandering Slime");
+  expect((await saved(page)).battle.worldEncounter.returnPosition.map).toBe("forest");
+  await page.reload();
+  await expect(page.locator("#battle")).toBeVisible();
+  await page.getByRole("button", { name: "Flee" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await expect(stage).toHaveAttribute("data-map", "forest");
+  await expect(stage).toHaveAttribute("data-slime-visible", "false");
+  expect((await saved(page)).battle).toBeNull();
+});
+
+for (const outcome of ["win", "lose"]) {
+  test(`forest encounter ${outcome} is applied once and returns to the right map`, async ({ page }) => {
+    await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
+    await page.keyboard.down("d");
+    await expect(page.locator("#battle")).toBeVisible();
+    await page.keyboard.up("d");
+    await page.evaluate((result) => {
+      const state = JSON.parse(localStorage.getItem("darkages-save-v1"));
+      state.battle.result = result;
+      localStorage.setItem("darkages-save-v1", JSON.stringify(state));
+    }, outcome);
+    await page.reload();
+    await expect(page.locator("#battle")).toBeVisible();
+    const before = await saved(page);
+    await page.getByRole("button", { name: "Continue" }).click();
+    const stage = page.locator(".preview-stage");
+    await expect(stage).toHaveAttribute("data-ready", "true");
+    await expect(stage).toHaveAttribute("data-map", outcome === "win" ? "forest" : "camp");
+    const after = await saved(page);
+    expect(after.battle).toBeNull();
+    expect(after.stats?.battles ?? 0).toBe((before.stats?.battles ?? 0) + (outcome === "win" ? 1 : 0));
+    await page.reload();
+    expect((await saved(page)).stats?.battles ?? 0).toBe(after.stats?.battles ?? 0);
+  });
+}
+
+test("the forest battle can be won with an actual attack", async ({ page }) => {
+  await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
+  await page.keyboard.down("d");
+  await expect(page.locator("#battle")).toBeVisible();
+  await page.keyboard.up("d");
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem("darkages-save-v1"));
+    const hero = state.battle.units.find((unit) => unit.side === "party");
+    const slime = state.battle.units.find((unit) => unit.side === "enemy");
+    Object.assign(hero, { x: 0, y: 1 });
+    Object.assign(slime, { x: 1, y: 1, hp: 1 });
+    state.battle.order = [hero.uid, slime.uid];
+    state.battle.turn = 0;
+    localStorage.setItem("darkages-save-v1", JSON.stringify(state));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: /^Slash/ }).click();
+  await page.locator('#battle .cell[data-x="1"][data-y="1"]').click();
+  await expect(page.locator("#battle")).toContainText("Victory!");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-map", "forest");
+  expect((await saved(page)).stats.battles).toBe(1);
+});
+
+test("storage failure prevents encounter entry and preserves the save", async ({ page }) => {
+  await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
+  const before = await saved(page);
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("storage unavailable"); }; });
+  await page.keyboard.down("d");
+  await expect(page.locator("#toasts")).toContainText("Could not save the encounter");
+  await page.keyboard.up("d");
+  await expect(page.locator("#battle")).toBeHidden();
+  expect((await saved(page)).battle).toEqual(before.battle);
+});
+
+test("encounter entry returns the inputs reserved for an interrupted craft", async ({ page }) => {
+  await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" }, 3600000, {
+    craft: { id: "smelt_copper", elapsed: 0 }, inventory: { copper_ore: 3 },
+  });
+  await page.keyboard.down("d");
+  await expect(page.locator("#battle")).toBeVisible();
+  await page.keyboard.up("d");
+  const state = await saved(page);
+  expect(state.craft).toBeNull();
+  expect(state.inventory.copper_ore).toBe(5);
+  await expect(page.locator("#toasts")).toContainText("reserved ingredients were returned");
+});
+
+test("a failed result save leaves victory claimable without granting rewards twice", async ({ page }) => {
+  await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
+  await page.keyboard.down("d");
+  await expect(page.locator("#battle")).toBeVisible();
+  await page.keyboard.up("d");
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem("darkages-save-v1"));
+    state.battle.result = "win";
+    localStorage.setItem("darkages-save-v1", JSON.stringify(state));
+  });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  await page.evaluate(() => {
+    window.originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { throw new Error("storage unavailable"); };
+  });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#toasts")).toContainText("Could not save the battle result");
+  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  expect((await saved(page)).stats?.battles ?? 0).toBe(0);
+  await page.evaluate(() => { Storage.prototype.setItem = window.originalSetItem; });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-map", "forest");
+  expect((await saved(page)).stats.battles).toBe(1);
+});
+
+test.describe("touch forest encounter", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("touch movement can start and flee the forest battle", async ({ page }) => {
+    await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
+    const right = page.getByRole("button", { name: "Walk right" });
+    const box = await right.boundingBox();
+    const touch = await page.context().newCDPSession(page);
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }],
+    });
+    await expect(page.locator("#battle")).toBeVisible();
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.getByRole("button", { name: "Flee" }).tap();
+    await page.getByRole("button", { name: "Continue" }).tap();
+    await expect(page.locator(".preview-stage")).toHaveAttribute("data-map", "forest");
+  });
+});
+
+test("forest encounter works under the deployed base path", async ({ page }) => {
+  await page.route("**/darkages/**", async (route) => {
+    const url = new URL(route.request().url());
+    url.pathname = url.pathname.replace(/^\/darkages\//, "/");
+    await route.fulfill({ response: await route.fetch({ url: url.href }) });
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem("darkages-save-v1", JSON.stringify({
+      version: 4, location: "harbor", speed: 1, lastTick: Date.now(),
+      party: [{ id: "knight", xp: 120 }], nextEventAt: Date.now() + 3600000,
+      worldPreview: { map: "forest", x: 1120, y: 360, facing: "right" },
+    }));
+  });
+  await page.goto("/darkages/");
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-slime-visible", "true");
+  await page.keyboard.down("d");
+  await expect(page.locator("#battle")).toContainText("Wandering Slime");
+  await page.keyboard.up("d");
+});
+
 test("camp objects can be placed, moved and dismantled without losing materials across reloads", async ({ page }) => {
   await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" }, 3600000, { inventory: { oak_log: 8, herb: 5 } });
   const stage = page.locator(".preview-stage");

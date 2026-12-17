@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { loadState, saveState, resetState, newState, migrate, importSave, exportSave, SAVE_VERSION, BACKUP_KEY, InvalidCampSaveError } from "../src/save.js";
+import { loadState, saveState, resetState, newState, migrate, importSave, exportSave, SAVE_VERSION, BACKUP_KEY, InvalidCampSaveError, InvalidWorldEncounterSaveError } from "../src/save.js";
 
 function memoryStorage() {
   const data = new Map();
@@ -45,6 +45,18 @@ describe("save storage", () => {
 });
 
 describe("save migration and import", () => {
+  it("preserves encounter state on export and refuses malformed data without overwriting it", () => {
+    const s = {
+      ...newState("harbor", 100), worldEnemyReadyAt: 500,
+      battle: { encounterId: "forest_slime", worldEncounter: { returnPosition: { map: "forest", x: 1200, y: 360, facing: "right" } } },
+    };
+    expect(importSave(exportSave(s))).toEqual(s);
+    const invalid = { ...s, worldEnemyReadyAt: -1 };
+    localStorage.setItem("darkages-save-v1", JSON.stringify(invalid));
+    expect(() => loadState("harbor")).toThrow(InvalidWorldEncounterSaveError);
+    expect(JSON.parse(localStorage.getItem("darkages-save-v1"))).toEqual(invalid);
+    expect(importSave(exportSave(invalid))).toBeNull();
+  });
   it("migrates the preview field without changing legacy progress and preserves it through storage and export", async () => {
     const old = {
       version: 4, location: "forest", lastTick: 100, speed: 2,
@@ -52,7 +64,7 @@ describe("save migration and import", () => {
     };
     const migrated = migrate(old);
     expect(migrated).toEqual({
-      ...old, version: SAVE_VERSION, worldPreview: null, worldResources: {}, worldFishingAssist: false, campObjects: [],
+      ...old, version: SAVE_VERSION, worldPreview: null, worldResources: {}, worldFishingAssist: false, campObjects: [], worldEnemyReadyAt: 0,
     });
     const saved = {
       ...migrated, worldPreview: { map: "forest", x: 400, y: 700, facing: "left" },
@@ -78,7 +90,7 @@ describe("save migration and import", () => {
     const migrated = migrate(old);
     expect(migrated).toEqual({
       ...old, version: SAVE_VERSION, worldPreview: { map: "camp", x: 360, y: 360, facing: "down" },
-      worldResources: {}, worldFishingAssist: false, campObjects: [],
+      worldResources: {}, worldFishingAssist: false, campObjects: [], worldEnemyReadyAt: 0,
     });
 
     expect(migrate(migrated)).toEqual(migrated);

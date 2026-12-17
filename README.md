@@ -52,8 +52,10 @@ The world overhaul begins with an opt-in **Try scrolling world (experimental)**
 button on the World tab. This experimental preview contains connected camp and
 Whisperwood areas, newly generated walking/environment art and separately saved
 position. It includes persistent tree chopping and herb foraging, a playable
-fishing loop, and basic camp-object placement. Storage, station production and
-real-time combat are not yet implemented. The preview
+fishing loop, basic camp-object placement, and one wandering forest slime that
+starts a tactical battle on contact. Camp is safe. Fleeing returns to the forest
+with a short grace period; defeat returns to camp. A defeated slime returns after
+ten minutes. Storage and station production are not yet implemented. The preview
 always shows a Knight, not yet the selected party member. Legacy progress continues
 normally.
 Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.

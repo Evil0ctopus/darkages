@@ -2,6 +2,25 @@
 
 ## Latest checkpoint
 
+- Tactical world encounter on `copilot/forest-tactical-encounter`: one visible
+  slime patrols the Whisperwood path, never camp, and contact enters the existing
+  tactical battle. Victory grants the encounter's rewards and suppresses respawn
+  for ten minutes; fleeing returns to the forest with ten seconds of safety;
+  defeat returns to camp. The user chose the flee/defeat destinations. Save v11
+  stores the respawn time and the battle's world return position; entry and
+  result/return are saved before proceeding and failed writes stop the transition.
+  Reloading resumes the battle. If a legacy craft is interrupted by the encounter,
+  its reserved ingredients are returned atomically. Invalid encounter data stops
+  startup without overwriting the save. Changed `src/worldEncounter.js`, `src/ui/worldPreview.js`,
+  `src/main.js`, `src/battleUi.js`, `src/save.js`, `data/encounters.json`,
+  `index.html`, related tests and documentation. No new art; the slime uses the
+  existing static enemy sprite. Lint, 249 unit tests, production build and all
+  52 browser scenarios passed, including touch, `/darkages/`, reload, outcomes,
+  rewards and storage failures. Dedicated secret scanning, CodeQL and automated
+  review tools were unavailable. Next: user playtest the encounter and feedback;
+  no merge or deployment without approval. PR #73 is an unapproved real-time
+  experiment, and PR #74 holds the broader gameplay checklist.
+
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.
   A tent costs five oak logs and a campfire three; moving is free, dismantling

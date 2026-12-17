@@ -1,15 +1,15 @@
-import { previewSpawn, validPreviewResources } from "./worldPreview.js";
+import { previewSpawn, previewPosition, validPreviewResources } from "./worldPreview.js";
 import { validCampObjects } from "./camp.js";
 
 const KEY = "darkages-save-v1";
 export const BACKUP_KEY = "darkages-save-corrupt-backup";
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 export function newState(startLocation, now = Date.now()) {
   return {
     version: SAVE_VERSION, location: startLocation, travel: null, speed: 1,
-    lastTick: now, worldPreview: null, worldResources: {}, worldFishingAssist: false, campObjects: [],
+    lastTick: now, worldPreview: null, worldResources: {}, worldFishingAssist: false, campObjects: [], worldEnemyReadyAt: 0,
   };
 }
 
@@ -27,6 +27,7 @@ export function migrate(save) {
   if ((s.version ?? 1) < 8) s = { ...s, worldFishingAssist: s.worldFishingAssist ?? false };
   // Version 9 adds optional removed-stump states; older resource timers remain unchanged.
   if ((s.version ?? 1) < 10) s = { ...s, campObjects: s.campObjects ?? [] };
+  if ((s.version ?? 1) < 11) s = { ...s, worldEnemyReadyAt: s.worldEnemyReadyAt ?? 0 };
   return { ...s, version: SAVE_VERSION };
 }
 
@@ -36,12 +37,28 @@ const isBaseSave = (s) => !!s && typeof s === "object" && typeof s.location === 
 const hasValidCamp = (s) => s.campObjects === undefined
   ? (s.version ?? 1) < 10
   : validCampObjects(s.campObjects);
-const isSave = (s) => isBaseSave(s) && hasValidCamp(s);
+const hasValidEncounter = (s) => {
+  if (s.worldEnemyReadyAt === undefined ? (s.version ?? 1) >= 11
+    : !Number.isFinite(s.worldEnemyReadyAt) || s.worldEnemyReadyAt < 0) return false;
+  const encounter = s.battle?.worldEncounter;
+  if (encounter === undefined) return true;
+  const position = encounter?.returnPosition;
+  return s.battle.encounterId === "forest_slime" && position?.map === "forest" &&
+    !previewPosition(position, s.worldResources, s.campObjects).recovered;
+};
+const isSave = (s) => isBaseSave(s) && hasValidCamp(s) && hasValidEncounter(s);
 
 export class InvalidCampSaveError extends Error {
   constructor() {
     super("Saved camp data is invalid. The game was not started or changed. Do not clear site data; your original save is still in this browser.");
     this.name = "InvalidCampSaveError";
+  }
+}
+
+export class InvalidWorldEncounterSaveError extends Error {
+  constructor() {
+    super("Saved world encounter data is invalid. The game was not started or changed. Do not clear site data; your original save is still in this browser.");
+    this.name = "InvalidWorldEncounterSaveError";
   }
 }
 
@@ -56,6 +73,10 @@ export function loadState(startLocation) {
   if (parsed && typeof parsed === "object" && typeof parsed.location === "string" &&
       Number.isFinite(parsed.lastTick) && !hasValidCamp(parsed)) {
     throw new InvalidCampSaveError();
+  }
+  if (parsed && typeof parsed === "object" && typeof parsed.location === "string" &&
+      Number.isFinite(parsed.lastTick) && !hasValidEncounter(parsed)) {
+    throw new InvalidWorldEncounterSaveError();
   }
   if (isSave(parsed)) return migrate(parsed);
   if (raw) {
