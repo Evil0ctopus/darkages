@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   previewMap, previewSpawn, previewPosition, movePreview, transitionPreview, advancePreviewAction, canStand,
-  previewAction, previewTarget, previewAssetUrl, previewWalkFrame, previewPaths,
+  previewAction, previewTarget, previewAssetUrl, previewWalkFrame, previewPaths, previewPondContour,
 } from "../src/worldPreview.js";
 import { advance } from "../src/time.js";
 
@@ -29,6 +29,16 @@ describe("scrolling world simulation", () => {
     expect(canStand(position.x, position.y)).toBe(true);
     expect(movePreview({ ...position, x: previewMap.radius }, { x: -1, y: 0 }, 100).x).toBe(previewMap.radius);
     expect(movePreview(previewSpawn(), { x: 0, y: 1 }, 60000).y - previewSpawn().y).toBeCloseTo(19.2);
+  });
+
+  it("matches pond collision to the visible shore instead of blocking empty corners", () => {
+    const camp = previewMap.maps.camp;
+    const pond = camp.obstacles.find((obstacle) => obstacle.kind === "pond");
+    const top = previewPondContour(pond)[72];
+    expect(canStand((pond.x + pond.width / 2) * 48, (pond.y + pond.height / 2) * 48, camp)).toBe(false);
+    expect(canStand(pond.x * 48 + 5, pond.y * 48 + 5, camp)).toBe(true);
+    expect(canStand(top.x, top.y - 5, camp)).toBe(false);
+    expect(canStand(top.x, top.y - 20, camp)).toBe(true);
   });
 
   it("reports invalid saved positions for explicit recovery without accepting embedded state", () => {

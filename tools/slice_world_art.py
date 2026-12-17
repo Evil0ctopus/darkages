@@ -42,6 +42,28 @@ def make_walk_sheet():
     output.save(OUTPUT / "knight-walk.png")
 
 
+def make_idle_sheet():
+    source = Image.open(SOURCES / "world-knight-idle-v3.png").convert("RGBA")
+    if source.size != (1437, 1094):
+        raise ValueError(f"Unexpected idle sheet dimensions: {source.size}")
+    output = Image.new("RGBA", (4 * 64, 4 * 64))
+    for row, (top, bottom) in enumerate([(0, 300), (300, 550), (550, 800), (800, 1094)]):
+        for column, (left, right) in enumerate([(0, 380), (380, 700), (700, 1020), (1020, 1437)]):
+            cell = crisp_alpha(source.crop((left, top, right, bottom)))
+            bounds = cell.getbbox()
+            if not bounds:
+                raise ValueError(f"Empty idle frame {row}:{column}")
+            character = cell.crop(bounds)
+            character = character.resize(
+                (round(character.width * 0.25), round(character.height * 0.25)),
+                Image.Resampling.NEAREST,
+            )
+            if character.width > 64 or character.height > 56:
+                raise ValueError(f"Idle frame {row}:{column} exceeds the 64x64 cell")
+            output.alpha_composite(character, (column * 64 + (64 - character.width) // 2, row * 64 + 56 - character.height))
+    output.save(OUTPUT / "knight-idle.png")
+
+
 def practice_figures(source):
     if source.size != (1536, 1024):
         raise ValueError(f"Unexpected practice sheet dimensions: {source.size}")
@@ -155,6 +177,19 @@ def make_tiles():
         out.save(OUTPUT / f"{name}.png")
 
 
+def make_shore():
+    source = Image.open(SOURCES / "world-pond-shore-v1.png").convert("RGB")
+    if source.size != (1774, 887):
+        raise ValueError(f"Unexpected shoreline source dimensions: {source.size}")
+    patch = source.crop((400, 0, 1287, 887)).resize((96, 96), Image.Resampling.NEAREST)
+    tile = Image.new("RGB", (192, 192))
+    tile.paste(patch, (0, 0))
+    tile.paste(ImageOps.mirror(patch), (96, 0))
+    tile.paste(ImageOps.flip(patch), (0, 96))
+    tile.paste(ImageOps.flip(ImageOps.mirror(patch)), (96, 96))
+    tile.save(OUTPUT / "shore.png")
+
+
 def make_camp_props():
     source = Image.open(SOURCES / "world-camp-props-v1.png").convert("RGBA")
     if source.size != (1254, 1254):
@@ -187,9 +222,11 @@ def make_camp_props():
 
 if __name__ == "__main__":
     make_walk_sheet()
+    make_idle_sheet()
     make_practice_sheet()
     make_ground()
     make_tiles()
+    make_shore()
     make_camp_props()
     versions = {path.stem: sha256(path.read_bytes()).hexdigest()[:16] for path in sorted(OUTPUT.glob("*.png"))}
     (ROOT / "data" / "world-art.json").write_text(json.dumps(versions, indent=2) + "\n")

@@ -54,6 +54,8 @@ These are feedback-only demonstrations, not resource collection or real battles.
 Selecting a tool, leaving or losing focus cancels an unfinished swing. Reduced
 motion keeps the pose still while preserving contact feedback. Versioned artwork
 URLs prevent older offline-cached sprite sheets from changing walk directions.
+The Knight now has a four-direction idle loop; ponds have textured shores and
+collision that follows their visible banks. These additions need playtest review.
 Resume development from [docs/HANDOFF.md](docs/HANDOFF.md); new art requirements
 are tracked in [art/MANIFEST.md](art/MANIFEST.md).
 

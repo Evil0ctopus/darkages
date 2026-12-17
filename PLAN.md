@@ -17,7 +17,7 @@ Preserve the existing game during the transition.
 |---|---|---|---|
 | M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
 | [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; hotbar/range actions, layering and cached-walk fix ready for playtest; idle and shoreline art pending |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; user liked hotbar revision; new idle and pond shorelines need playtest |
 | [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
@@ -48,9 +48,10 @@ used by eight-column frame code; content-versioned asset URLs and loaded-layout
 checks address it. Eight-frame distance-driven walking, quieter ground/path edges,
 camp scenery and connected maps remain. At the user's choice these demonstrations
 still grant no resources, XP or damage. There is no active
-gathering, fishing, placement or real-time battle. Both idle sheets remain rejected,
-so stationary sprites are static. User approval of animation feel, genuine idle
-and shoreline art remain before M2 can be complete. See `docs/HANDOFF.md` and
+gathering, fishing, placement or real-time battle. The user liked the hotbar
+revision. A new four-direction idle sheet and textured pond shorelines are integrated;
+their visual quality and feel still need user playtesting before M2 can be complete.
+The first two idle attempts remain rejected. See `docs/HANDOFF.md` and
 `art/MANIFEST.md`.
 
 ### Checkpoint and release rules

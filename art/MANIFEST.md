@@ -1,11 +1,9 @@
 # World overhaul art manifest
 
-Status at M2: revised eight-frame directional walking, finer grass/dirt and path
-edges, camp props and directional axe/sword feedback clips are integrated.
-The user liked the original chop/attack artwork, but requested hotbar/range
-controls, visible swings and a walking-direction fix. Those integration changes
-and new vertical clips need playtest approval. Both separately generated idle sheets were
-rejected; stationary characters use a static walk frame.
+Status at M2: eight-frame directional walking, four-direction idle, finer grass/dirt,
+path edges, pond banks, camp props and axe/sword feedback clips are integrated.
+The user liked the hotbar/control revision. The new idle and shoreline art need
+playtest approval. Both earlier idle sheets remain rejected.
 Existing derived eight-frame battle strips remain legacy assets, not proof that
 the other action animations below are complete.
 
@@ -39,7 +37,7 @@ Use this baseline for the first A1/A2 generation batch:
 - Camera zoom 1, nearest-neighbor pixel rendering; no smooth asset rescaling.
 - One sheet per character/clip, four rows ordered down, left, right, up; frames
   left to right with consistent transparent padding.
-- Idle target: four frames at 150ms each. Walk initially used six frames at 100ms;
+- Idle uses four frames at 300ms with a reverse return for a relaxed loop. Walk initially used six frames at 100ms;
   v2 below supersedes that with eight poses per 96px traveled. Do not manufacture
   those states by transforming a standing sprite.
 - Initial tool/action contract: eight frames at 100ms, contact at the start of
@@ -58,8 +56,8 @@ explicitly if the first production batch reveals readability problems.
 
 | ID | Assets and required states | Needed by | Status |
 |---|---|---|---|
-| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | v2 walk and four-direction chop/attack feedback integrated; original right-facing swings received positive user feedback; new views/integration pending approval; idle rejected; other actions planned |
-| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Revised grass/dirt/path edges, trees and camp props integrated; shorelines and approval pending |
+| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | v2 walk, v3 idle and four-direction chop/attack feedback integrated; user liked prior controls; v3 idle needs playtest; other actions planned |
+| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Grass/dirt/path edges, trees, camp props and textured pond shorelines integrated; new shorelines need playtest |
 | A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Planned |
 | A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Planned |
 | A5 | Tent, chest open/closed, campfire idle/working, workbench idle/working; fence, path, lamp and flower decoration set | M4 | Planned |
@@ -383,5 +381,22 @@ All current runtime outputs above are rebuilt with `python3 tools/slice_world_ar
   are checked before entry. This avoids an older cached layout being interpreted
   with newer frame indices, without deleting saves or disabling offline caching.
 - Status: generated/integrated; new atlas transparency, clipping, anchors and runtime
-  views inspected. Original right-facing art received positive feedback; new vertical
-  art, controls and overall world feel still await user playtest approval.
+  views inspected. The user liked the subsequent preview with these controls.
+
+### A1 idle v3 and A2 shoreline v1
+
+- Generated using the image-generation tool (underlying model undisclosed).
+  `art/sprites/world-knight-idle-v3.png` references
+  `art/sprites/world-knight-walk-v2.png`. Exact prompt: “Create an ORIGINAL Darkages pixel-art animation sprite sheet, using the supplied image as the precise design and style reference for the same blue-and-gold knight. Exactly 4 columns by 4 rows, sixteen separate full-body figures on a genuinely transparent background. Four frames of subtle natural breathing and relaxed weight shift in each row: row 1 all face DOWN/front, row 2 all face LEFT, row 3 all face RIGHT, row 4 all face UP/back. Each row remains the same view throughout; never change direction within a row. Boots stay planted at exactly the same height and position in every frame. The body and arms subtly articulate between frames, but character never walks or changes pose dramatically. Empty hands, no tools, no shadows, no scenery, no text, no borders or grid lines. Equal-size cells with generous transparent padding between figures; no overlaps. Crisp chunky pixel-art, same scale, colors, dark outlines and blue-and-gold armor as reference. Front view shows gold visor, rear shows back of helmet with no visor; side profiles consistent. Each frame must be clearly separated and entire knight visible.”
+- The 1437x1094 source is thresholded at alpha 180, cut at x=0/380/700/1020/1437
+  and y=0/300/550/800/1094, scaled 0.25 and aligned at (32,56) in 64px cells.
+  The resulting 256x256 atlas has four distinct frames per direction; playback
+  order 0/1/2/3/2/1 at 300ms, reduced motion uses frame 0. All frames were checked
+  for transparency, unclipped bounds and a common foot baseline.
+- `art/sprites/world-pond-shore-v1.png` references `art/sprites/world-ground-v2.png`.
+  Exact prompt: “Create an ORIGINAL top-down 2D pixel-art game terrain texture for the Darkages world, using the reference for pixel scale, restrained palette and crisp chunky pixel style. A single square seamless repeatable patch of natural pond SHORE: muted warm brown damp soil with subtle small beige sandy flecks and sparse tiny pebbles, flat viewed directly from above. No water, no grass, no outlines around the square, no objects, no characters, no text, no grid, no shadows or lighting gradient. Quiet fine detail at the same scale as the reference ground, not oversized. Make the pattern tileable on all four edges.”
+- The 1774x887 source is cropped to a square and mirrored into a 192x192 repeat.
+  Both water and the textured bank use the same irregular contour; collision follows
+  the outside bank rather than blocking invisible corners. Water animation is unchanged.
+- Status: generated and integrated, deterministic slicing and runtime views checked;
+  user approval of these two new assets remains pending.

@@ -5,13 +5,44 @@ export const previewMap = definition;
 export const previewSpawn = () => ({ map: definition.start, ...definition.maps[definition.start].spawn });
 const directions = ["down", "left", "right", "up"];
 const mapFor = (id) => Object.hasOwn(definition.maps, id) ? definition.maps[id] : null;
+const pondContours = new WeakMap();
+
+export function previewPondContour(pond, inset = 0) {
+  const tile = definition.tileSize;
+  const { x, y, width, height } = pond;
+  return Array.from({ length: 96 }, (_, index) => {
+    const angle = index * Math.PI * 2 / 96;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const contour = 0.95 + 0.025 * Math.sin(3 * angle + 0.7) + 0.02 * Math.sin(7 * angle);
+    return {
+      x: (x + width / 2) * tile + (width * tile / 2 - inset) * Math.sign(cos) * Math.abs(cos) ** 0.65 * contour,
+      y: (y + height / 2) * tile + (height * tile / 2 - inset) * Math.sign(sin) * Math.abs(sin) ** 0.65 * contour,
+    };
+  });
+}
+
+function touchesPond(x, y, radius, pond) {
+  if (!pondContours.has(pond)) pondContours.set(pond, previewPondContour(pond));
+  const points = pondContours.get(pond);
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[j], b = points[i];
+    if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy)));
+    if (Math.hypot(x - (a.x + t * dx), y - (a.y + t * dy)) < radius) return true;
+  }
+  return inside;
+}
 
 export function canStand(x, y, map = definition.maps[definition.start]) {
   const { tileSize: tile, radius } = definition;
   if (!Number.isFinite(x) || !Number.isFinite(y) || x < radius || y < radius ||
       x > map.columns * tile - radius || y > map.rows * tile - radius) return false;
   return !map.obstacles.some((o) => x + radius > o.x * tile && x - radius < (o.x + o.width) * tile &&
-    y + radius > o.y * tile && y - radius < (o.y + o.height) * tile);
+    y + radius > o.y * tile && y - radius < (o.y + o.height) * tile &&
+    (o.kind !== "pond" || touchesPond(x, y, radius, o)));
 }
 
 export function previewPosition(saved) {

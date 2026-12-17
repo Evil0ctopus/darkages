@@ -4,7 +4,7 @@ For the active scrolling-world overhaul, read [MANIFEST.md](MANIFEST.md) before
 generating assets. It extends this saved workflow with directional animation,
 placement footprints, event timing and exact prompt records. The legacy layouts
 below remain valid for existing assets, not as the specification for new sheets.
-`tools/slice_world_art.py` produces the M2 directional walking, practice action,
+`tools/slice_world_art.py` produces the M2 directional walking, idle, practice action,
 terrain and camp scenery assets from versioned source sheets; run it with Python
 and Pillow after changing those sources. The practice clips and revised ground
 are for playtest review, not approved final art; see the manifest for measured

@@ -1,6 +1,6 @@
 import {
   previewMap, previewPosition, movePreview, transitionPreview, advancePreviewAction,
-  previewAction, previewTarget, previewAssetUrl, previewWalkFrame, previewPaths,
+  previewAction, previewTarget, previewAssetUrl, previewWalkFrame, previewPaths, previewPondContour,
 } from "../worldPreview.js";
 
 const movementKeys = {
@@ -134,21 +134,25 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
           this.load.image("ground", previewAssetUrl("grass", base));
           this.load.image("path", previewAssetUrl("path-edges", base));
           this.load.image("water", previewAssetUrl("water", base));
+          this.load.image("shore", previewAssetUrl("shore", base));
           this.load.image("oak", previewAssetUrl("oak", base));
           this.load.image("pine", previewAssetUrl("pine", base));
           for (const prop of ["tent", "campfire", "signpost", "flowers", "dummy"]) {
             this.load.image(prop, previewAssetUrl(prop, base));
           }
           this.load.spritesheet("walk", previewAssetUrl("knight-walk", base), { frameWidth: 64, frameHeight: 64 });
+          this.load.spritesheet("idle", previewAssetUrl("knight-idle", base), { frameWidth: 64, frameHeight: 64 });
           this.load.spritesheet("practice", previewAssetUrl("knight-practice", base), { frameWidth: 96, frameHeight: 96 });
         }
 
         create() {
           if (assetError) { status.textContent = "Artwork failed to load. Close and try again."; return; }
           const walkImage = this.textures.get("walk").getSourceImage();
+          const idleImage = this.textures.get("idle").getSourceImage();
           const actionImage = this.textures.get("practice").getSourceImage();
           stage.dataset.walkColumns = String(walkImage.width / 64);
           if (walkImage.width !== previewMap.walk.frames * 64 || walkImage.height !== 4 * 64 ||
+              idleImage.width !== 4 * 64 || idleImage.height !== 4 * 64 ||
               actionImage.width !== 6 * 96 || actionImage.height !== 8 * 96) {
             status.textContent = "Artwork layout is outdated. Close the preview and reload.";
             onError("World animation artwork does not match this build. Reload before continuing.");
@@ -157,6 +161,7 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
           this.scenery = [];
           this.player = this.add.sprite(position.x, position.y, "walk", 0).setOrigin(0.5, 0.875);
           this.walkDistance = 0;
+          this.idleElapsed = 0;
           this.showMap();
           this.cameras.main.startFollow(this.player, true, 1, 1);
           this.cameras.main.roundPixels = true;
@@ -191,11 +196,26 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
           stage.dataset.frame = String(frame);
           stage.dataset.spriteFrame = String(this.player.frame.name);
           stage.dataset.facing = position.facing;
+          stage.dataset.motion = "walk";
+        }
+
+        showIdle() {
+          const row = { down: 0, left: 1, right: 2, up: 3 }[position.facing];
+          const sequence = [0, 1, 2, 3, 2, 1];
+          const frame = reducedMotion.matches ? 0 : sequence[Math.floor(this.idleElapsed / 300) % sequence.length];
+          this.player.setTexture("idle", row * 4 + frame)
+            .setOrigin(0.5, 0.875).setDisplaySize(64, 64);
+          stage.dataset.frame = String(frame);
+          stage.dataset.spriteFrame = String(this.player.frame.name);
+          stage.dataset.facing = position.facing;
+          stage.dataset.motion = "idle";
         }
 
         showMap() {
           for (const object of this.scenery) object.destroy();
+          for (const { mask, graphics } of this.pondMasks ?? []) { mask.destroy(); graphics.destroy(); }
           this.scenery = [];
+          this.pondMasks = [];
           this.waterTiles = [];
           this.targets = new Map();
           this.ground?.destroy();
@@ -220,10 +240,19 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
           for (const obstacle of map.obstacles) {
             const { x, y, width: w, height: h, kind } = obstacle;
             if (kind === "pond") {
+              const makePondMask = (inset) => {
+                const graphics = this.make.graphics({ x: 0, y: 0, add: false });
+                graphics.fillStyle(0xffffff).fillPoints(previewPondContour(obstacle, inset), true);
+                const mask = graphics.createGeometryMask();
+                this.pondMasks.push({ mask, graphics });
+                return mask;
+              };
+              const shore = this.add.tileSprite(x * tile, y * tile, w * tile, h * tile, "shore")
+                .setOrigin(0).setDepth(-8).setMask(makePondMask(0));
               const water = this.add.tileSprite(x * tile, y * tile, w * tile, h * tile, "water")
-                .setOrigin(0).setDepth(-8);
+                .setOrigin(0).setDepth(-7.9).setMask(makePondMask(12));
               this.waterTiles.push(water);
-              this.scenery.push(water);
+              this.scenery.push(shore, water);
             } else {
               const sprite = this.add.image((x + w / 2) * tile, (y + h) * tile, kind)
                 .setOrigin(0.5, 1).setDepth((y + h) * tile);
@@ -293,7 +322,13 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
               onCheckpoint();
             }
             this.walkDistance = distance ? this.walkDistance + distance : 0;
-            this.showWalker(this.walkDistance);
+            if (distance) {
+              this.idleElapsed = 0;
+              this.showWalker(this.walkDistance);
+            } else {
+              this.idleElapsed += Math.min(delta, 100);
+              this.showIdle();
+            }
             stage.dataset.action = "idle";
           } else {
             const { kind, label, target, clip, elapsed } = this.action;

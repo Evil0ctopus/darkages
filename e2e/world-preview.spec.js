@@ -153,6 +153,29 @@ test("reduced motion keeps the character still while movement remains functional
   await expect(stage).toHaveAttribute("data-attack-contacts", "1");
 });
 
+test("idle animates without moving, walking resumes, and reduced motion freezes idle", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" });
+  const stage = page.locator(".preview-stage");
+  const start = await position(page);
+  await expect(stage).toHaveAttribute("data-motion", "idle");
+  const frames = new Set();
+  for (let i = 0; i < 5; i++) {
+    frames.add(await stage.getAttribute("data-sprite-frame"));
+    await page.waitForTimeout(300);
+  }
+  expect(frames.size).toBeGreaterThan(1);
+  for (const frame of frames) expect(Number(frame)).toBeGreaterThanOrEqual(12);
+  for (const frame of frames) expect(Number(frame)).toBeLessThan(16);
+  expect(await position(page)).toMatchObject({ x: start.x, y: start.y });
+  await page.keyboard.down("d");
+  await expect(stage).toHaveAttribute("data-motion", "walk");
+  await page.keyboard.up("d");
+  await expect(stage).toHaveAttribute("data-motion", "idle");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(400);
+  await expect(stage).toHaveAttribute("data-frame", "0");
+});
+
 test("hotbar tools act in range without teleporting, stay in front, and never award loot", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

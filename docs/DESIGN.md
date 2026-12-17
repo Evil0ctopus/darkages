@@ -49,6 +49,10 @@ place, not a source of assets, characters, maps or an exact interface to copy.
   contact. Out of range means no swing/hit, with an explanatory hint. Selecting
   tools never moves the player and cancels pending action events. The user
   explicitly chose feedback only: no inventory, XP or health effects yet.
+- The user liked the revised controls and requested idle animation, shorelines
+  and then active chopping, fishing and placeable camp stations. Four-direction
+  idle and textured pond banks are integrated for playtest; pond collision follows
+  the bank contour. Chopping, fishing and placement are not yet implemented.
 - Keep art versions tied to generated file content. The offline worker can
   otherwise return an older six-column walking atlas to eight-column frame code,
   displaying sideways poses while the movement direction is unchanged. Check
