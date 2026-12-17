@@ -2,34 +2,38 @@
 
 ## Latest checkpoint
 
-- PR #70 CI follow-up (`copilot/save-safe-updates`): job 154522106085 failed
-  because the `/darkages/` battle test could not find the grid after reload.
-  The fixture was written into a running game's storage, where its 250ms
-  autosave could overwrite it before reload. `e2e/battle.spec.js` now applies
-  each fixture before game startup, once per preparation, preserving later
-  reload tests. Twelve repeated targeted browser cases passed on the prior PR
-  head; on the updated PR head, lint, 239 unit tests and all 38 browser cases
-  passed (including the production build). The log lacks the failed page
-  snapshot, so the overwrite is a likely cause, not confirmed.
-  Next: verify current PR CI, review PR #70, and obtain approval before merge
-  or deployment; then verify the existing Chrome game.
+- PR #70 was merged to `main` on 2026-12-17, but its merge workflow
+  (`50118414146`) failed one browser test and skipped deployment. The failing
+  assertion compared `cameraY` along with player position immediately after a
+  no-op Action; Phaser camera-follow was still settling (local reproduction
+  changed cameraY from 113.09 to 113 while x/y remained 360). Branch
+  `copilot/fix-world-preview-camera-test` updates the assertion to check player
+  x/y only and waits for numeric x/y attributes after preview readiness. The
+  camera and idle-preview tests passed five repeated runs each; lint, all 239
+  unit tests, production build and all 38 browser scenarios passed locally.
+  Changes are not yet pushed.
+  Exact next task: secret-scan the changed paths if an available scanner exists,
+  commit and push the bounded fix, open a PR, and confirm its CI passes. Do not
+  deploy until the main workflow is green; then ask the user to verify their
+  existing Chrome save and battle sprites through Settings → App → Check for
+  updates & reload. Never clear site data.
 
-- PR #70 review follow-up (`copilot/save-safe-updates`): preliminary update
+- PR #70 implementation (merged; deployment pending): preliminary update
   fetches leave the offline shell untouched, and the final save precedes cache
   cleanup so failure keeps offline files and the current page. Changed paths:
   `public/sw.js`, `src/update.js`, `test/update.test.js`, `PLAN.md`,
   `docs/DESIGN.md`, `docs/HANDOFF.md`.
   Checks: all 15 targeted update tests, all 239 unit tests, lint, production build
-  and all 38 browser scenarios passed. Chromium installation resolved the initial
-  browser-launch blocker. CodeQL found no alerts; secret scanning found no secrets.
-  Exact next task: review PR #70 before merge/deployment, then verify the user's
-  existing Chrome game. No merge or deployment performed here.
+  and all 38 browser scenarios passed before merge. Chromium installation
+  resolved the initial browser-launch blocker. CodeQL found no alerts; secret
+  scanning found no secrets on that PR. The merge-triggered workflow later
+  failed the world-preview camera browser assertion; see the latest checkpoint.
 
 - Save-preserving update recovery: branch `copilot/save-safe-updates`, based on
-  current `main` (`66504c4`, merged/deployed PR #69). The user reports that a fresh
+  current `main` (`f755ace`, merged PR #70; deployment pending). The user reports that a fresh
   Edge game renders battle sprites but the existing Chrome game does not.
   Publication: [PR #70](https://github.com/Evil0ctopus/darkages/pull/70) targets
-  `main`; the implementation checkpoint is pushed. Not merged or deployed.
+  `main`; the implementation is merged, but its deployment was skipped after CI failure.
   Settings -> App now has **Check for updates & reload**. It saves first, checks
   fresh HTML, updates/activates the existing worker with bounded waits, saves
   the latest state, clears only `darkages-v<number>` file caches and performs a
@@ -50,10 +54,9 @@
   complete; a limited common-secret-pattern scan found no matches. This is not a dedicated
   scanner. GitGuardian's PR check also passed on the implementation commit.
   Dedicated review, CodeQL and secret-scanning tools are unavailable in this session.
-  **Exact next task:** review/merge this bounded update fix, then have the user reopen
-  the same Chrome game once to receive the button and verify existing progress
-  and battle sprites. An already-loaded old copy cannot acquire a new button
-  without loading new code; use a fresh query on the same origin, never clear site
+  The existing Chrome game still needs verification after the merged update
+  fix deploys. An already-loaded old copy cannot acquire a new button without
+  loading new code; use a fresh navigation on the same origin, never clear site
   data. Close other old game tabs. Do not mark the world milestones complete.
 
 - Battle sprites follow-up (2026-12-17): user reports live living units are blank
