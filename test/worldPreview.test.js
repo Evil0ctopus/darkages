@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { previewMap, previewSpawn, previewPosition, movePreview, transitionPreview, advancePreviewAction, canStand } from "../src/worldPreview.js";
+import {
+  previewMap, previewSpawn, previewPosition, movePreview, transitionPreview, advancePreviewAction, canStand,
+  previewPractice, previewWalkFrame, previewPaths,
+} from "../src/worldPreview.js";
 import { advance } from "../src/time.js";
 
 describe("scrolling world simulation", () => {
@@ -102,6 +105,52 @@ describe("scrolling world simulation", () => {
     expect(contact.events).toEqual(["contact"]);
     expect(advancePreviewAction(contact.elapsed, 500)).toMatchObject({ done: true, events: [] });
     expect(advancePreviewAction(0, 100).events).toEqual([]);
+  });
+
+  it("stages safe, reachable practice targets with exactly one contact per test", () => {
+    for (const kind of ["walk", "chop", "attack"]) {
+      const { position, target, clip } = previewPractice(kind);
+      expect(previewPosition(position).recovered).toBe(false);
+      expect(position.map).toBe("camp");
+      if (!clip) continue;
+      const tile = previewMap.tileSize;
+      expect(position.facing).toBe("right");
+      expect(target.x * tile - position.x).toBeGreaterThanOrEqual(previewMap.radius);
+      expect(target.x * tile - position.x).toBeLessThanOrEqual(48);
+      expect(position.y).toBeGreaterThan(target.y * tile);
+      expect(position.y).toBeLessThan((target.y + target.height) * tile);
+      const events = [];
+      let step = { elapsed: 0 };
+      for (let i = 0; i < 10; i++) {
+        step = advancePreviewAction(step.elapsed, 100, clip);
+        events.push(...step.events);
+        expect(clip.sequence[step.frame]).toBeGreaterThanOrEqual(0);
+        expect(clip.sequence[step.frame]).toBeLessThan(6);
+      }
+      expect(step.done).toBe(true);
+      expect(events).toEqual(["contact"]);
+    }
+    expect(() => previewPractice("__proto__")).toThrow("Unknown practice test");
+  });
+
+  it("ties eight walking poses to distance rather than continuing to step at a wall", () => {
+    const stride = previewMap.walk.stride;
+    expect(Array.from({ length: 8 }, (_, frame) => previewWalkFrame(frame * stride / 8))).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(previewWalkFrame(stride)).toBe(0);
+    const atWall = { map: "camp", x: 470, y: 360, facing: "right" };
+    const blocked = movePreview(atWall, { x: 1, y: 0 }, 100);
+    expect(previewWalkFrame(Math.hypot(blocked.x - atWall.x, blocked.y - atWall.y))).toBe(0);
+  });
+
+  it("uses ragged path edges only on exposed boundaries, not across path junctions", () => {
+    const map = { columns: 5, rows: 5, paths: [
+      { x: 0, y: 2, width: 5, height: 1 }, { x: 2, y: 0, width: 1, height: 5 },
+    ] };
+    const paths = previewPaths(map);
+    expect(paths[0][0]).toBe(-1);
+    expect(paths[2][2]).toBe(0);
+    expect(paths[2][1]).toBe(1 | 4);
+    expect(paths[0][2]).toBe(1 | 2 | 8);
   });
 
   it("does not participate in legacy reward or travel advancement", () => {

@@ -57,6 +57,32 @@ export function transitionPreview(position) {
   return { map: exit.to, ...exit.arrival };
 }
 
+export function previewPractice(kind) {
+  if (!Object.hasOwn(definition.practice, kind)) throw new Error(`Unknown practice test: ${kind}`);
+  const test = definition.practice[kind];
+  const map = mapFor(test.position.map);
+  const target = test.target ? map.obstacles.find((obstacle) => obstacle.id === test.target) : null;
+  if (previewPosition(test.position).recovered || (test.target && !target)) {
+    throw new Error(`Invalid practice station: ${kind}`);
+  }
+  return { ...test, position: { ...test.position }, target };
+}
+
+export function previewWalkFrame(distance) {
+  return Math.floor(distance / (definition.walk.stride / definition.walk.frames)) % definition.walk.frames;
+}
+
+export function previewPaths(map) {
+  const occupied = (x, y) => map.paths.some((path) =>
+    x >= path.x && x < path.x + path.width && y >= path.y && y < path.y + path.height);
+  return Array.from({ length: map.rows }, (_, y) =>
+    Array.from({ length: map.columns }, (_, x) => {
+      if (!occupied(x, y)) return -1;
+      return [[0, -1], [1, 0], [0, 1], [-1, 0]].reduce(
+        (mask, [dx, dy], index) => mask | (occupied(x + dx, y + dy) ? 0 : 1 << index), 0);
+    }));
+}
+
 // Each action owns its elapsed time. Discarding it cancels all remaining events.
 export function advancePreviewAction(elapsed, deltaMs, clip = definition.actionProbe) {
   const next = Math.min(clip.frames * clip.frameMs, elapsed + Math.max(0, deltaMs));

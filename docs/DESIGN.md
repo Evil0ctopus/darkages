@@ -41,6 +41,13 @@ place, not a source of assets, characters, maps or an exact interface to copy.
   target/prompt and explain failures such as a missing tool, recipe or ingredient.
 - Menus, tactical pause, scene changes and lost focus must not leave movement or
   tool input stuck. Simulation and animation timing must be frame-rate independent.
+- After the first preview playtest, the user chose an animation yard before
+  functional gathering/combat: visible Walk/Chop/Attack test buttons, a practice
+  tree and dummy, finer-scale ground and a revised walking cycle. Test buttons
+  explicitly stage the Knight at camp stations; this is a temporary review tool,
+  not the future reachable-object interaction or combat system. Right-facing
+  chop/strike demonstrations grant no items, XP or damage and do not save action
+  state. Their contact events and interruption behavior must still be correct.
 
 ### Gathering and fishing
 

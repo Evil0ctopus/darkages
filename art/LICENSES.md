@@ -30,6 +30,10 @@
 | `sprites/world-knight-idle-rejected-v1.png` | AI-generated original, using `sprites/world-knight-walk-v1.png` as reference | Rejected: generated six-column walking poses rather than requested idle sheet; not shipped |
 | `sprites/world-knight-idle-rejected-v2.png` | AI-generated original, using `sprites/world-knight-walk-v1.png` as reference | Rejected: uneven layout, inconsistent directions and background contamination; not shipped |
 | `sprites/world-camp-props-v1.png` → `public/world/{tent,campfire,signpost,flowers}.png` | AI-generated original, using `sprites/world-forest-tiles-v1.png` as reference | Camp scenery sliced by `tools/slice_world_art.py`; review pending |
+| `sprites/world-knight-walk-v2.png` → `public/world/knight-walk.png` | AI-generated original, using `public/sprites/knight_front.png` as reference | Replaces v1 runtime walk; eight poses per direction; user review pending |
+| `sprites/world-knight-practice-v1.png` → `public/world/knight-practice.png` | AI-generated original, using `public/sprites/knight_front.png` as reference | Right-facing axe and sword demonstrations; connected-component slicing; user review pending |
+| `sprites/world-ground-v2.png` → `public/world/{grass,path,path-edges}.png` | AI-generated original, using `public/tiles/forest_a.png` as reference | Replaces v1 grass/dirt; procedural seamless mirroring and ragged alpha edges; user review pending |
+| `sprites/world-training-dummy-v1.png` → `public/world/dummy.png` | AI-generated original, using `sprites/world-camp-props-v1.png` as reference | Fixed practice prop, sliced by `tools/slice_world_art.py`; user review pending |
 
 No third-party, ripped, traced or recolored sprites are used. Inspiration (StepCraft look, tactics-style jobs) is mechanical/stylistic only; all names and characters are original.
 

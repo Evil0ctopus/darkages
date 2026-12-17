@@ -9,14 +9,16 @@ function pngSize(path) {
 }
 
 describe("connected-world art", () => {
-  it("ships a 6-by-4 directional atlas and terrain used by the maps", () => {
-    expect(pngSize("public/world/knight-walk.png")).toEqual([6 * 64, 4 * 64]);
+  it("ships directional walking, practice actions and terrain used by the maps", () => {
+    expect(pngSize("public/world/knight-walk.png")).toEqual([8 * 64, 4 * 64]);
+    expect(pngSize("public/world/knight-practice.png")).toEqual([6 * 96, 2 * 96]);
+    expect(pngSize("public/world/path-edges.png")).toEqual([4 * 48, 4 * 48]);
     for (const tile of ["grass", "path", "water"]) {
       expect(pngSize(`public/world/${tile}.png`)).toEqual([192, 192]);
     }
     const sizes = {
       oak: [112, 144], pine: [112, 144], tent: [112, 112],
-      campfire: [48, 48], signpost: [48, 80], flowers: [48, 48],
+      campfire: [48, 48], signpost: [48, 80], flowers: [48, 48], dummy: [48, 72],
     };
     for (const map of Object.values(previewMap.maps)) {
       for (const { kind } of map.obstacles) {

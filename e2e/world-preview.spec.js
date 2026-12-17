@@ -33,7 +33,7 @@ test("world camera scrolls, collision blocks, exit/reload preserve position and 
   await page.keyboard.down("s");
   await expect.poll(async () => (await position(page)).cameraY, { timeout: 10000 }).toBeGreaterThan(100);
   await page.keyboard.up("s");
-  await page.getByRole("button", { name: "Test animation (E)" }).click();
+  await page.getByRole("button", { name: "Chop test (E)" }).click();
   await expect(page.locator(".preview-status")).toContainText("contact (1)");
   await page.waitForTimeout(700);
   await expect(page.locator(".preview-status")).toContainText("contact (1)");
@@ -144,4 +144,74 @@ test("reduced motion keeps the character still while movement remains functional
   await expect.poll(async () => (await position(page)).y).toBeGreaterThan(start.y + 40);
   await expect(stage).toHaveAttribute("data-frame", "0");
   await page.keyboard.up("s");
+  await page.getByRole("button", { name: "Attack test (F)" }).click();
+  await expect(stage).toHaveAttribute("data-action", "attack");
+  await page.waitForTimeout(200);
+  await expect(stage).toHaveAttribute("data-frame", "0");
+  await expect(stage).toHaveAttribute("data-attack-contacts", "1");
+});
+
+test("visible practice buttons stage distinct animated actions, react once, and never award loot", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("response", (response) => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepare(page, { map: "forest", x: 120, y: 360, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  for (const [kind, button] of [["chop", "Chop test (E)"], ["attack", "Attack test (F)"]]) {
+    const control = page.getByRole("button", { name: button });
+    await expect(control).toBeInViewport();
+    await control.click();
+    await expect(stage).toHaveAttribute("data-map", "camp");
+    await expect(stage).toHaveAttribute("data-action", kind);
+    await expect(stage).toHaveAttribute("data-facing", "right");
+    const frames = new Set();
+    for (let i = 0; i < 6; i++) {
+      frames.add(await stage.getAttribute("data-frame"));
+      await page.waitForTimeout(100);
+    }
+    expect(frames.size).toBeGreaterThan(3);
+    await expect(stage).toHaveAttribute(`data-${kind}-contacts`, "1");
+    await expect(stage).toHaveAttribute("data-action", "idle");
+    await page.waitForTimeout(250);
+    await expect(stage).toHaveAttribute(`data-${kind}-contacts`, "1");
+  }
+  await page.getByRole("button", { name: "Walk test", exact: true }).click();
+  await expect.poll(async () => (await position(page)).x).toBe(360);
+  await page.getByRole("button", { name: "Return to game" }).click();
+  const state = await saved(page);
+  expect(state.inventory).toEqual({ herb: 5 });
+  expect(state.party).toEqual([{ id: "knight", xp: 120 }]);
+  expect(state.location).toBe("harbor");
+  expect(state).not.toHaveProperty("practice");
+  expect(errors).toEqual([]);
+});
+
+test("switching tests, blur and closing cancel pending contacts rather than resuming them", async ({ page }) => {
+  await prepare(page);
+  const stage = page.locator(".preview-stage");
+  await page.keyboard.press("e");
+  await expect(stage).toHaveAttribute("data-action", "chop");
+  await page.keyboard.press("f");
+  await expect(stage).toHaveAttribute("data-action", "attack");
+  await expect(stage).toHaveAttribute("data-attack-contacts", "1");
+  await expect(stage).toHaveAttribute("data-chop-contacts", "0");
+  await expect(stage).toHaveAttribute("data-action", "idle");
+  await page.keyboard.press("e");
+  await expect(stage).toHaveAttribute("data-action", "chop");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect(stage).toHaveAttribute("data-action", "idle");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.waitForTimeout(500);
+  await expect(stage).toHaveAttribute("data-chop-contacts", "0");
+  await page.keyboard.press("f");
+  await expect(stage).toHaveAttribute("data-action", "attack");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(stage).toHaveAttribute("data-ready", "true");
+  await page.waitForTimeout(500);
+  await expect(stage).toHaveAttribute("data-attack-contacts", "0");
+  await expect(stage).toHaveAttribute("data-action", "idle");
 });

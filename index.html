@@ -20,14 +20,20 @@
     <div id="world-preview" role="dialog" aria-modal="true" aria-labelledby="preview-title" hidden>
       <div class="preview-header">
         <div><h2 id="preview-title">Camp and Whisperwood <small class="preview-map"></small></h2>
-          <p>Experimental world. Gathering, building and combat are not available here yet.</p></div>
+          <p>Animation tests only. No rewards or real battles.</p></div>
         <button class="preview-close">Return to game</button>
       </div>
       <div class="preview-stage"></div>
       <div class="preview-footer">
-        <div><p>Move: WASD / arrows or hold the direction buttons. Escape returns to the game.</p>
+        <div class="preview-tests"><p>Walk: WASD / arrows or hold the direction buttons. Escape returns to the game.</p>
+          <div class="preview-test-buttons" role="group" aria-label="Animation tests">
+            <button data-preview-test="walk">Walk test</button>
+            <button data-preview-test="chop">Chop test (E)</button>
+            <button data-preview-test="attack">Attack test (F)</button>
+          </div>
+          <p class="note">Test buttons move you to camp stations. Actions face right; no rewards or damage.</p>
           <p class="preview-status" role="status" aria-live="polite"></p>
-          <button class="preview-action">Test animation (E)</button></div>
+        </div>
         <div class="preview-controls" role="group" aria-label="World movement">
           <button data-preview-dir="up" aria-label="Walk up">↑</button>
           <button data-preview-dir="left" aria-label="Walk left">←</button>

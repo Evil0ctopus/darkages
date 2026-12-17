@@ -1,8 +1,10 @@
 # World overhaul art manifest
 
-Status at M2: a generated directional walk sheet, basic environment and camp props
-are integrated in the experimental preview. None is user-approved. Both separately
-generated idle sheets were rejected; stationary characters use a static walk frame.
+Status at M2: revised eight-frame directional walking, finer grass/dirt and path
+edges, camp props and right-facing axe/sword practice clips are integrated.
+The user requested smoother action and finer ground after the first playtest;
+the revision still needs approval. Both separately generated idle sheets were
+rejected; stationary characters use a static walk frame.
 Existing derived eight-frame battle strips remain legacy assets, not proof that
 the other action animations below are complete.
 
@@ -36,7 +38,8 @@ Use this baseline for the first A1/A2 generation batch:
 - Camera zoom 1, nearest-neighbor pixel rendering; no smooth asset rescaling.
 - One sheet per character/clip, four rows ordered down, left, right, up; frames
   left to right with consistent transparent padding.
-- Idle: four frames at 150ms each. Walk: six frames at 100ms each. Do not manufacture
+- Idle target: four frames at 150ms each. Walk initially used six frames at 100ms;
+  v2 below supersedes that with eight poses per 96px traveled. Do not manufacture
   those states by transforming a standing sprite.
 - Initial tool/action contract: eight frames at 100ms, contact at the start of
   zero-based frame 4 (400ms), completion at 800ms. Actions can be cancelled by
@@ -54,8 +57,8 @@ explicitly if the first production batch reveals readability problems.
 
 | ID | Assets and required states | Needed by | Status |
 |---|---|---|---|
-| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | Walk generated/integrated; idle rejected; other actions planned; user approval pending |
-| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Basic terrain, trees and camp props generated/integrated; shoreline, path edges and user approval pending |
+| A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | v2 walk and right-facing chop/attack demos integrated; idle rejected; full directional actions still planned; approval pending |
+| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Revised grass/dirt/path edges, trees and camp props integrated; shorelines and approval pending |
 | A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Planned |
 | A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Planned |
 | A5 | Tent, chest open/closed, campfire idle/working, workbench idle/working; fence, path, lamp and flower decoration set | M4 | Planned |
@@ -88,7 +91,7 @@ from the repository, so record every new prompt at generation time.
 
 ## M2 generated sheet records
 
-### A1 walking v1
+### A1 walking v1 (superseded runtime)
 
 - Source: `art/sprites/world-knight-walk-v1.png`; reference:
   `public/sprites/knight_front.png`. Generated with the image-generation tool;
@@ -106,13 +109,13 @@ from the repository, so record every new prompt at generation time.
   scene, no shadows outside each cell. Crisp deliberately pixelated edges. This is
   a raw source sheet for slicing; not a mockup.”
 - Source grid 1536x1024, cells 256x256. `python3 tools/slice_world_art.py`
-  thresholds alpha, anchors each frame to foot y=56 and produces
+  originally thresholded alpha, anchored each frame to foot y=56 and produced
   `public/world/knight-walk.png` (384x256, 64x64 cells, six frames per row,
   down/left/right/up). Walking frame duration 100ms; reduced motion uses frame 0.
   Collision footprint is 20x20 around the foot anchor. The legacy action probe
   remains a placeholder; no tool/combat animation is claimed.
-- Status: generated and integrated; frame layout/transparency and desktop/mobile
-  rendering checked; user approval pending. Static first frame is used for idle.
+- Status: generated and previously integrated; superseded by v2 after user feedback
+  about walking quality. Raw source retained; not user-approved.
 
 ### A2 environment v1
 
@@ -136,9 +139,9 @@ from the repository, so record every new prompt at generation time.
   48px cells) and transparent 112x144 oak/pine assets. Tree anchors are bottom
   center and render depth follows the trunk; solid footprint is one 48px tile.
   Water scrolls subtly in code and stops under reduced motion.
-- Status: generated and integrated; tile-edge and desktop/mobile checks performed;
-  user approval pending. Path edges and shoreline transitions have not been built;
-  the pond uses rectangular water, and most scenery is still sparse.
+- Status: water/trees remain integrated; grass/path superseded by v2 after user
+  feedback that details looked plain and oversized. The pond still uses rectangular
+  water. None of these assets is user-approved.
 
 ### A1 idle attempt v1 — rejected
 
@@ -198,5 +201,126 @@ from the repository, so record every new prompt at generation time.
   `signpost.png` (48x80), and `flowers.png` (48x48), bottom-center anchored.
   Tent collision is 2x1 tiles; fire and sign are 1x1; flowers are decorative.
   These are fixed scenery, not placeable or functioning stations.
-- Status: generated and integrated; user approval pending. Shoreline and path
-  transitions remain unfinished.
+- Status: generated and integrated; user approval pending. Shoreline transitions
+  remain unfinished.
+
+### A1 walking v2
+
+- Source: `art/sprites/world-knight-walk-v2.png`; reference:
+  `public/sprites/knight_front.png`; generated with the image-generation tool
+  (underlying model undisclosed). Related to M2 / PR #66.
+- Exact prompt: “Original Darkages pixel-art ANIMATION production sprite sheet,
+  using the supplied knight only as the character design reference. Exactly 8
+  columns and 4 rows, 32 distinct poses total, on a perfectly flat pure bright green
+  #00FF00 chroma-key background. Each row has EIGHT sequential walking frames of one
+  same blue-and-gold knight: row 1 facing down toward viewer, row 2 facing left,
+  row 3 facing right, row 4 facing away/up. Within each row maintain identical
+  viewing angle, helmet, proportions, size, and ground baseline; animate a complete
+  smooth natural walking gait: left contact, left down, left passing, left up,
+  right contact, right down, right passing, right up. Clearly alternate legs and
+  opposite arms, no weapons or shield. Small readable top-down RPG sprite with
+  bold clean pixel edges, not glossy 3D. Exactly eight evenly spaced equal-width
+  cells per row, four equally high rows. Full bodies and ample green padding around
+  every sprite, no overlap, no shadows, no glow, no text, no lines, no background
+  scene. All 32 cells must be occupied by exactly one sprite.”
+- Actual source: 1437x1095 RGBA with transparency rather than the requested green.
+  Slicer thresholds alpha at 180, uses eight equal-width regions and measured row
+  boundaries 0/300/550/800/1095, uniformly scales cropped figures by 0.25, and anchors
+  feet at (32,56). Output `public/world/knight-walk.png` is 512x256 (64px cells),
+  directions down/left/right/up. Collision and zoom are unchanged.
+- Eight frames per 96px of actual travel, not elapsed input time; blocked movement
+  does not walk in place. At speed 192px/s a full cycle takes 500ms. Reduced motion
+  and stationary poses use frame 0. This is generated frame animation, not a bob.
+- Status: generated, integrated and atlas inspected for transparency, framing and
+  direction. Gait quality is still subject to the user's next playtest; no claim
+  of final realism or user approval.
+
+### A1 practice axe/sword v1
+
+- Source: `art/sprites/world-knight-practice-v1.png`; reference:
+  `public/sprites/knight_front.png`; generated with the image-generation tool
+  (underlying model undisclosed). M2 animation yard only, not completed M3/M5.
+- Exact prompt: “Create an ORIGINAL Darkages pixel-art TOOL AND SWORD ACTION source
+  sheet using the reference blue-and-gold knight design. EXACTLY SIX equally spaced
+  columns by TWO rows, twelve full-body sprites total, flat pure bright green
+  #00FF00 chroma-key background. EVERY sprite faces RIGHT in the same three-quarter
+  top-down RPG perspective, same knight size, same planted feet baseline. Row 1:
+  SIX consecutive distinct frames of an AXE chopping swing, in order: ready holding
+  axe low, torso twists with axe pulled back, axe held high overhead, descending
+  swing, axe reaches rightward contact near waist height, follow-through and
+  recovery. Row 2: SIX consecutive distinct frames of a SWORD strike, in order:
+  ready holding sword, sword drawn back, wind-up raised sword, forward swing, full
+  rightward extension at waist-height contact, follow-through recovery. Genuine
+  arm/body/weapon articulation, do NOT just translate or rotate the whole knight.
+  Entire knight AND entire weapon visible inside each individual generous
+  equal-sized cell. No trees, targets, scenery, text, gridlines, glows, shadows or
+  effects. Chunky clean pixel art with dark outlines and consistent blue/gold colors.
+  This is a precisely laid out raw sprite sheet for slicing, not an illustration.”
+- Actual source: 1536x1024 RGBA, two rows of six figures. A translucent background
+  and weapon overlap across nominal cells require alpha threshold 180 and connected
+  silhouette extraction. Slicer requires exactly 12 large components; source foot
+  anchors are x=[112,390,630,857,1110,1375], y=439/879, at uniform scale 0.18.
+  Output `public/world/knight-practice.png` is 576x192, 96px cells, foot anchor
+  (48,80). Character height remains similar to the walk despite larger weapon cells.
+- Each row has six generated poses. Playback uses eight 100ms slots with source
+  order [0,1,2,5,4,3,0,0]: anticipation, upper forward swing, horizontal contact,
+  low recovery, then ready hold. Contact fires once at slot 4 / 400ms; completion
+  at 800ms. These are six unique poses, not eight distinct generated frames.
+- Right-facing only. Test buttons explicitly stage at a safe camp tree/dummy;
+  no inventory, XP, health, regeneration or persistent action state is changed.
+  Contact tints the target and emits short procedural chips/sparks. Reduced motion
+  freezes pose 0 and omits flying particles, but retains text/tint contact feedback.
+  Blur, modal, hidden tab and close discard unfinished action/effects.
+- Status: generated/integrated; atlas articulation, unclipped weapons and scale
+  inspected. Browser tests exercise each action, one contact, interruption,
+  no rewards and reduced motion. User animation approval pending.
+
+### A2 ground v2 and path edges
+
+- Source: `art/sprites/world-ground-v2.png`; reference:
+  `public/tiles/forest_a.png`; generated with the image-generation tool (underlying
+  model undisclosed).
+- Exact prompt: “Create an ORIGINAL seamless top-down pixel-art terrain texture
+  source sheet for Darkages. Exactly TWO equal square panels side by side: LEFT a
+  quiet meadow grass ground, RIGHT a warm compacted-earth walking path. Use the
+  supplied Darkages forest tile as palette inspiration only, but MUCH LESS BUSY:
+  grass mostly soft medium greens with sparse extremely tiny blade specks, dirt
+  mostly muted brown with sparse extremely tiny pebbles. Texture details should be
+  very small relative to a 48-pixel-tall game character: no giant leaves, plants,
+  flowers, cobbles, rocks, or repeated motifs. Flat overhead ground surfaces only,
+  opaque full coverage, subtle varied low-contrast pixel clusters, no perspective,
+  no borders, text, objects, shadows or lighting gradients. Source texture sheet
+  to resize and make seamless programmatically.”
+- Actual source: 1774x887 opaque, two 887px panels. Each is reduced to a 96px
+  quadrant and mirrored into a seamless 192px texture. Outputs `grass.png`,
+  `path.png`; `path-edges.png` is a 4x4 atlas of 48px cells with 16 exposed-edge
+  masks, bit order north/east/south/west. Ragged 1-4px transparent fringes are
+  derived deterministically in the slicer, not hand-edited.
+- Scene fills the union of path rectangles using the neighbor mask, so
+  intersections have no internal transparent borders. Logical tile remains 48px;
+  small ground details replace the old large leaves/stones without shrinking
+  character readability or changing map/collision dimensions.
+- Status: generated/integrated; seam and path-join checks, desktop/mobile scale
+  inspection. User approval pending; shorelines remain unfinished.
+
+### Practice dummy v1
+
+- Source: `art/sprites/world-training-dummy-v1.png`; reference:
+  `art/sprites/world-camp-props-v1.png`; generated with the image-generation tool
+  (underlying model undisclosed).
+- Exact prompt: “An ORIGINAL pixel-art wooden training dummy for the Darkages
+  top-down RPG. Single isolated full-body object on transparent background: small
+  straw-stuffed practice torso with a round burlap head, cloth belt, two short
+  horizontal stick arms and a wooden support post with a simple foot. Front view
+  in top-down adventure perspective matching the supplied Darkages camp props.
+  Warm tan straw, muted red cloth, dark brown wood and bold pixel outlines. Plain
+  practice target, no face, no weapons, no blood, no characters, no text, no scenery,
+  no glow, no shadow outside object. Generous empty padding. Designed to be
+  readable as a 48 by 72 pixel runtime prop.”
+- Actual source: 1024x1536 RGBA. Alpha threshold/crop and nearest-neighbor thumbnail
+  produce `public/world/dummy.png` (48x72), bottom-center origin, 1x1 collision
+  tile at the camp station. No health, loot or enemy AI; impact feedback is temporary.
+- Status: generated/integrated; transparency, footprint and runtime scale checked;
+  user approval pending.
+
+All current runtime outputs above are rebuilt with `python3 tools/slice_world_art.py`.
