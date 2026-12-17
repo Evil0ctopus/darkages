@@ -13,8 +13,8 @@ place, not a source of assets, characters, maps or an exact interface to copy.
 
 Settings -> App provides an explicit online check-and-reload action, not an
 automatic gameplay interruption. Successfully save before checking the network;
-verify fresh HTML and worker activation before evicting downloaded Darkages
-files, then save the latest state before reloading. Never clear localStorage or
+verify fresh HTML and worker activation, then save the latest state before
+evicting downloaded Darkages files and reloading. Never clear localStorage or
 unregister the worker: save data, preferences and push subscriptions must survive.
 Scope cache cleanup to Darkages, retain the refreshed shell for offline reopening,
 and report failures without reloading. Unhashed files revalidate the HTTP cache;

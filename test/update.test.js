@@ -38,7 +38,7 @@ describe("save-safe game updates", () => {
     expect(new URL(url).searchParams.get("speed")).toBe("1");
     expect(new URL(url).hash).toBe("#party");
     expect(ctx.save.mock.invocationCallOrder[0]).toBeLessThan(ctx.request.mock.invocationCallOrder[0]);
-    expect(ctx.remove.mock.invocationCallOrder.at(-1)).toBeLessThan(ctx.save.mock.invocationCallOrder[1]);
+    expect(ctx.save.mock.invocationCallOrder[1]).toBeLessThan(ctx.remove.mock.invocationCallOrder[0]);
   });
 
   it("does not fetch, clear caches or reload if progress cannot be saved", async () => {
@@ -116,6 +116,7 @@ describe("save-safe game updates", () => {
     const ctx = setup();
     ctx.save.mockReturnValueOnce(true).mockReturnValueOnce(false);
     await expect(refreshGame(ctx.save, ctx.status)).rejects.toThrow("latest progress");
+    expect(ctx.remove).not.toHaveBeenCalled();
     expect(ctx.replace).not.toHaveBeenCalled();
     ctx.remove.mockRejectedValue(new Error("Cache storage blocked"));
     ctx.save.mockReturnValue(true);

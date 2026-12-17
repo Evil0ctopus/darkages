@@ -33,8 +33,8 @@ only after user approval of that slice.
 
 Current task: save-preserving update recovery on `copilot/save-safe-updates`.
 Settings -> App now offers an online update/reload action that saves first,
-checks fresh HTML and the worker, clears only Darkages file caches and saves
-again before reloading. It does not reset progress or unregister push alerts.
+checks fresh HTML and the worker, saves again, then clears only Darkages file
+caches before reloading. It does not reset progress or unregister push alerts.
 Offline or storage failures are shown without reloading. PR #70 is open; merge,
 deployment and the user's existing Chrome-game verification are next. Older
 tabs need one fresh

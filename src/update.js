@@ -50,12 +50,12 @@ export async function refreshGame(save, onStatus) {
   const app = new URL(import.meta.env.BASE_URL, document.baseURI);
   const registration = await navigator.serviceWorker?.getRegistration(app.href);
   if (registration?.scope === app.href) await updateWorker(registration);
+  // Idle progress may have advanced during the network check.
+  if (!save()) throw new Error("Could not save your latest progress. Export your save before reloading.");
   if (typeof caches !== "undefined") {
     const names = await caches.keys();
     await Promise.all(names.filter((name) => /^darkages-v\d+$/.test(name)).map((name) => caches.delete(name)));
   }
-  // Idle progress may have advanced during the network check.
-  if (!save()) throw new Error("Could not save your latest progress. Export your save before reloading.");
   onStatus("Reloading the latest game. Your save is kept.");
   location.replace(url.href);
 }

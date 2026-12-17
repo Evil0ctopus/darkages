@@ -2,14 +2,25 @@
 
 ## Latest checkpoint
 
+- PR #70 review follow-up (`copilot/save-safe-updates`, comment 4966380642):
+  moved the final save check ahead of cache cleanup so a failed final save keeps
+  offline files and the current page. Updated the cache-retention and successful
+  ordering assertions. Changed paths: `src/update.js`, `test/update.test.js`,
+  `PLAN.md`, `docs/DESIGN.md`, `docs/HANDOFF.md`.
+  Checks: all 13 targeted update tests, all 237 unit tests, lint, production build
+  and all three update browser scenarios passed. Chromium installation resolved
+  the initial browser-launch blocker; no remaining test blockers.
+  Exact next task: review the remaining PR #70 feedback before merge/deployment;
+  no merge or deployment performed here.
+
 - Save-preserving update recovery: branch `copilot/save-safe-updates`, based on
   current `main` (`66504c4`, merged/deployed PR #69). The user reports that a fresh
   Edge game renders battle sprites but the existing Chrome game does not.
   Publication: [PR #70](https://github.com/Evil0ctopus/darkages/pull/70) targets
   `main`; the implementation checkpoint is pushed. Not merged or deployed.
   Settings -> App now has **Check for updates & reload**. It saves first, checks
-  fresh HTML, updates/activates the existing worker with bounded waits, clears
-  only `darkages-v<number>` file caches, saves the latest state and performs a
+  fresh HTML, updates/activates the existing worker with bounded waits, saves
+  the latest state, clears only `darkages-v<number>` file caches and performs a
   cache-busted reload. It leaves localStorage and notification subscriptions
   alone. Accessible status reports offline, storage and worker failures without
   reloading, and double-clicks are prevented. No save migration is needed.
