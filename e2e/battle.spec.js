@@ -35,8 +35,8 @@ function fixture(job = "knight", options = {}) {
   };
 }
 
-async function prepare(page, job, options) {
-  await page.goto("/");
+async function prepare(page, job, options, path = "/") {
+  await page.goto(path);
   await page.evaluate((save) => localStorage.setItem("darkages-save-v1", JSON.stringify(save)), fixture(job, options));
   await page.reload();
   await expect(page.locator("#battle .grid")).toBeVisible();
@@ -44,6 +44,47 @@ async function prepare(page, job, options) {
 
 const savedBattle = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")).battle);
 const target = (page, x = 3) => page.locator(`#battle .cell[data-x="${x}"][data-y="1"]`);
+
+for (const path of ["/", "/darkages/"]) {
+  test(`living battle sprites load throughout turns at ${path}`, async ({ page }) => {
+    // Serve the unchanged production build beneath the same prefix as the live game.
+    if (path !== "/") {
+      await page.route("**/darkages/**", async (route) => {
+        const url = new URL(route.request().url());
+        url.pathname = url.pathname.replace(/^\/darkages\//, "/");
+        await route.fulfill({ response: await route.fetch({ url: url.href }) });
+      });
+    }
+    await prepare(page, "knight", {}, path);
+    const verifyArt = async () => {
+      const artwork = await page.locator("#battle .sprite").evaluateAll(async (sprites) =>
+        Promise.all(sprites.map(async (sprite) => {
+          const background = getComputedStyle(sprite).backgroundImage;
+          const url = background.match(/^url\("(.*)"\)$/)?.[1];
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          return { path: new URL(url).pathname, width: image.naturalWidth, height: image.naturalHeight };
+        })));
+      expect(artwork).toEqual(["knight_front", "slime_enemy"].map((stem) => ({
+        path: `${path}sprites/${stem}_anim.png`, width: 1024, height: 128,
+      })));
+    };
+    await verifyArt();
+    await page.getByRole("button", { name: "Move", exact: true }).click();
+    await target(page, 2).click();
+    await expect(page.locator("#battle")).toHaveAttribute("aria-busy", "false");
+    await verifyArt();
+    await page.getByRole("button", { name: /^Slash/ }).click();
+    await target(page).click();
+    await expect(page.locator("#battle")).toHaveAttribute("data-phase", "impact");
+    await verifyArt();
+    await expect(page.locator("#battle")).toHaveAttribute("aria-busy", "false");
+    await page.getByRole("button", { name: "End turn", exact: true }).click();
+    await expect(page.getByRole("button", { name: "End turn", exact: true })).toBeVisible();
+    await verifyArt();
+  });
+}
 
 test("battle artwork loads for every class and enemy, and selection preserves idle playback", async ({ page }) => {
   await prepare(page, "knight");

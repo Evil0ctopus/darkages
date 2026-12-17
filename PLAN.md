@@ -31,6 +31,12 @@ only after user approval of that slice.
 
 ### Current checkpoint and next task
 
+Legacy battle release follow-up: fix production CSS sprite URL resolution
+(living units requested `assets/sprites/` while defeat images used `sprites/`)
+and final-impact music timing. Reproduced and regression-covered at both root and
+GitHub Pages `/darkages/` paths. See `docs/BATTLE-PROGRESS.md`; distinct skill
+animations remain deferred and M5 is not complete.
+
 The foundation branch adds a lazy-loaded Phaser 3.90.0 sandbox, data-defined
 96x72-tile proving ground, continuous camera-follow movement, keyboard/held touch
 controls, collision, an animation-event probe and version-5 saved preview position.

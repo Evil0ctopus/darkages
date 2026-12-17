@@ -30,7 +30,8 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   let playbackId = 0;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const artFailures = new Set();
-  const base = `${import.meta.env.BASE_URL}sprites/`;
+  // CSS custom-property URLs resolve against the built stylesheet, not the page.
+  const base = new URL(`${import.meta.env.BASE_URL}sprites/`, document.baseURI).href;
   const stemOf = (u) => `${u.id}_${u.side === "party" ? "front" : "enemy"}`;
 
   function checkArtwork() {
@@ -102,7 +103,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   }
 
   function ghostHtml(u) {
-    const src = u.side === "party" ? `${import.meta.env.BASE_URL}sprites/${u.id}_front.png` : `${import.meta.env.BASE_URL}sprites/${u.id}_enemy.png`;
+    const src = `${base}${stemOf(u)}.png`;
     const e = fx.units.get(u.uid);
     return `<img class="token dying" alt="" src="${src}" /><span class="float hit">${e.text}</span>`;
   }
@@ -454,7 +455,7 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
   return {
     isActive: () => !!b,
     // What the audio engine needs to pick music: whether a fight is on, if it is a boss, and if a result is showing.
-    sound: () => ({ battle: !!b, boss: !!(b && encOf(b)?.boss), result: !!b?.result }),
+    sound: () => ({ battle: !!b, boss: !!(b && encOf(b)?.boss), result: !busy && !!b?.result }),
     // Restores a saved battle; ignores one whose encounter no longer exists.
     resume(saved) {
       if (!saved || !(saved.enc ?? encounters[saved.encounterId])) return false;
