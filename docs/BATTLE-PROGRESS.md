@@ -7,7 +7,8 @@ fix. Keep this independent of the unfinished scrolling-world M2/M3 branch.
 Worktree: `/tmp/darkages-swfix`. The user approved the shared-effect first pass
 and requested release on 2026-12-17. Unique skill animations are explicitly
 deferred. Current `main`, including the world preview and cache fix, is integrated;
-release validation and publication are the next task.
+the first pass is deployed. The open follow-up adds the result-music correction
+and fixes production animated-sprite URL resolution.
 
 Goal: original, readable tactical battles in which allies and enemies stay alive
 in idle poses, move between tiles, visibly perform their chosen attack, and react
@@ -19,6 +20,8 @@ motion.
 
 - [x] Reproduce a local battle: Knight and Slime sprites render locally.
 - [x] Prepare separate cache fix with a stale-sprite regression test.
+- [x] Reproduce the live missing-living-sprite symptom in a production build.
+- [x] Resolve animated sprite URLs absolutely before placing them in CSS.
 - [ ] Verify missing sprites on the live game after that fix is deployed.
 - [x] Detect failed battle artwork loads and report them visibly.
 - [x] Keep idle loops running without restarting on selection changes.
@@ -41,13 +44,29 @@ that should happen after a projectile arrives. Existing animation strips derive
 idle, attack, and hit frames from approved static art; those are not bespoke
 walk or attack drawings.
 
-The live missing-art cause is not confirmed. All 24 class and 23 enemy atlases
-exist locally. The separate cache fix changes unhashed assets to network-first;
-do not describe that hypothesis as a confirmed live diagnosis.
+Production missing-art cause reproduced on 2026-12-17: living sprites put a
+relative URL in a CSS custom property. The production stylesheet in `assets/`
+resolves it as `assets/sprites/...`, including beneath `/darkages/`; image
+preloading and defeated-unit `<img>` tags resolve it relative to the document
+instead and succeed. This explains why the preflight checks did not warn and
+defeated enemies remained visible. The cache change alone could not fix this.
+
+The fix resolves the sprite directory against `document.baseURI` once and uses
+that absolute URL for preflight, CSS animation, static fallback and defeat.
+New production browser tests check the actual computed background-image URLs,
+decode those exact images, and repeat after movement, impact and turn changes.
+Both `/` and `/darkages/` are covered. The unfixed production build requested
+`/darkages/assets/sprites/knight_front_anim.png`; the regression failed before
+the fix and passed afterward.
+
+The complete integrated validation after the URL fix passes: 224 unit tests,
+lint, production build and all 35 browser scenarios. The root and project-path
+regressions decode the rendered backgrounds before any kill, after movement,
+during hit feedback and after a full enemy turn.
 
 ## Next task
 
-Release the approved first animation pass. Shared
+Release the production sprite-path and result-music corrections. Shared
 procedural effects and existing derived unit strips are integrated; bespoke
 multi-frame walking, weapon swings and casting art are still future polish, not
 completed work. No new character art has been generated.

@@ -19,6 +19,7 @@ it("saves a lethal result immediately but exposes it to music only after playbac
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 64, height: 64 }),
   });
   vi.stubGlobal("document", {
+    baseURI: "https://example.test/darkages/",
     activeElement: null,
     addEventListener: vi.fn(),
     createElement: element,

@@ -2,13 +2,24 @@
 
 ## Latest checkpoint
 
+- Battle sprites follow-up (2026-12-17): user reports live living units are blank
+  while defeated enemies show. Reproduced in a production build: relative CSS
+  sprite URLs resolve against the hashed stylesheet's `assets/` directory, unlike
+  static `<img>` URLs and the preflight loader. `src/battleUi.js` now resolves the
+  shared sprite directory against `document.baseURI`. New browser regressions
+  verify the actual rendered image URL and decoding at `/` and `/darkages/`
+  through movement, impacts and turns. Follow-up PR #69 also contains the
+  result-music correction. All 224 unit tests, lint, production build and all 35
+  browser scenarios pass. Publication and live user verification remain pending.
+  Checklist: `docs/BATTLE-PROGRESS.md`.
+
 - Battle presentation release (2026-12-17): user playtested and approved shared
   attack effects, asked to defer unique skill animations, and authorized getting
   this pass into the live game. Checklist: `docs/BATTLE-PROGRESS.md`; branch
   `copilot/animated-battles`. Current `main` already contains the world work and
   cache fix; preserve them while integrating battle changes. The world milestone
-  approvals below remain unchanged. Release PR #68 passed full CI; an automated
-  review audio-timing finding was fixed before landing. Unique skill animations
+  approvals below remain unchanged. Release PR #68 passed full CI and deployed;
+  its audio-timing review finding is corrected in follow-up PR #69. Unique skill animations
   remain deferred; the complete battle checklist is preserved for later work.
 
 - Playtest approval date: 2026-12-17.
