@@ -112,14 +112,17 @@ describe("save-safe game updates", () => {
     expect(ctx.replace).not.toHaveBeenCalled();
   });
 
-  it("does not reload when the final save or cache cleanup fails", async () => {
+  it("retains offline files and does not reload when the final save fails", async () => {
     const ctx = setup();
     ctx.save.mockReturnValueOnce(true).mockReturnValueOnce(false);
     await expect(refreshGame(ctx.save, ctx.status)).rejects.toThrow("latest progress");
     expect(ctx.remove).not.toHaveBeenCalled();
     expect(ctx.replace).not.toHaveBeenCalled();
+  });
+
+  it("does not reload when cache cleanup fails", async () => {
+    const ctx = setup();
     ctx.remove.mockRejectedValue(new Error("Cache storage blocked"));
-    ctx.save.mockReturnValue(true);
     await expect(refreshGame(ctx.save, ctx.status)).rejects.toThrow("Cache storage blocked");
     expect(ctx.replace).not.toHaveBeenCalled();
   });
@@ -151,9 +154,19 @@ describe("update-aware service worker", () => {
     expect(worker.remove.mock.calls).toEqual([["darkages-v1"], ["darkages-v2"]]);
   });
 
-  it("fetches a user-requested refresh without cache fallback and retains a canonical offline shell", async () => {
+  it("fetches a preliminary refresh without changing the offline shell", async () => {
     const worker = loadWorker();
     const request = new Request("https://game.test/darkages/?v=bootstrap&_update=123");
+    let done;
+    worker.events.fetch({ request, respondWith: (promise) => { done = promise; } });
+    await done;
+    expect(worker.network).toHaveBeenCalledWith(request, { cache: "no-store" });
+    expect(worker.put).not.toHaveBeenCalled();
+  });
+
+  it("retains a canonical offline shell on the final refresh navigation", async () => {
+    const worker = loadWorker();
+    const request = { url: "https://game.test/darkages/?v=bootstrap&_update=123", method: "GET", mode: "navigate" };
     let done;
     worker.events.fetch({ request, respondWith: (promise) => { done = promise; } });
     await done;

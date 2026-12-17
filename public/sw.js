@@ -21,7 +21,7 @@ self.addEventListener("fetch", (e) => {
   // Never fall back to an old shell on refresh; retain the new shell for offline reopening.
   if (url.searchParams.has("_update")) {
     e.respondWith(fetch(req, { cache: "no-store" }).then(async (res) => {
-      if (res.ok && res.headers.get("content-type")?.includes("text/html")) {
+      if (req.mode === "navigate" && res.ok && res.headers.get("content-type")?.includes("text/html")) {
         url.searchParams.delete("_update");
         const cache = await caches.open(CACHE);
         for (const shell of new Set([url.href, new URL("./", url).href])) {

@@ -27,6 +27,11 @@
   The new worker is `darkages-v3`; unhashed fetches also revalidate the HTTP cache,
   activation no longer deletes unrelated apps' caches, and refreshed HTML is
   retained under its canonical URL so the next offline reopen still works.
+  PR #70 review follow-up: preliminary update fetches no longer replace the
+  offline shell, and a failed final save no longer triggers cache cleanup.
+  Follow-up paths: `public/sw.js`, `src/update.js`, `test/update.test.js`,
+  `PLAN.md`, `docs/DESIGN.md`, and this handoff. Focused update tests passed
+  (15 tests); broader verification is pending.
   Changed paths: `index.html`, `src/main.js`, `src/update.js`, `public/sw.js`,
   `test/update.test.js`, `e2e/update.spec.js`, README and these progress/design docs.
   All 237 unit tests, lint, production build and all 38 browser scenarios pass.
