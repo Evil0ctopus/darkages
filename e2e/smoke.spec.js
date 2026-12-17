@@ -21,3 +21,50 @@ test("loads, picks a hero, shows the guide, switches tabs and survives a reload"
   await expect(page.locator("#guide")).toContainText("A Hungry Harbor");
   expect(errors).toEqual([]);
 });
+
+test("explores Whisperwood and gathers with keyboard and touch controls", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("darkages-save-v1", JSON.stringify({
+      version: 4, location: "forest", travel: null, speed: 10, lastTick: Date.now(),
+      party: [{ id: "knight", xp: 0 }], nextEventAt: Date.now() + 3600000,
+    }));
+  });
+  await page.reload();
+  await page.getByRole("tab", { name: /Whisperwood/ }).click();
+  await page.getByRole("button", { name: /Explore/ }).click();
+  const clearing = page.getByRole("img", { name: /Whisperwood clearing/ });
+  await expect(clearing).toHaveAttribute("aria-label", /column 2, row 3/);
+  await page.keyboard.press("ArrowUp");
+  await expect(page.getByText("Oak tree: Chop oak")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(clearing).toHaveAttribute("aria-label", /column 2, row 2/);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.locator(".explore-hero")).toHaveClass(/working/);
+  await expect.poll(async () => page.evaluate(() =>
+    JSON.parse(localStorage.getItem("darkages-save-v1")).inventory?.oak_log ?? 0)).toBeGreaterThan(0);
+
+  await Promise.all([
+    page.waitForNavigation(),
+    page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem("darkages-save-v1"));
+      save.lastTick = Date.now() - 9000;
+      localStorage.setItem("darkages-save-v1", JSON.stringify(save));
+      location.reload();
+    }),
+  ]);
+  await expect.poll(async () => page.evaluate(() =>
+    JSON.parse(localStorage.getItem("darkages-save-v1")).inventory?.oak_log ?? 0)).toBeGreaterThan(1);
+  await page.getByRole("tab", { name: /Whisperwood/ }).click();
+  await page.getByRole("button", { name: /Explore/ }).click();
+  await page.getByRole("button", { name: "Move down" }).click();
+  await expect(page.getByText("Forest pond: Fish minnows")).toBeVisible();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.locator("#status")).toContainText("Fish minnows");
+  await page.getByRole("button", { name: "Return to world map" }).click();
+  await expect(page.locator("#map .node").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

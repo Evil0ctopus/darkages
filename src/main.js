@@ -33,6 +33,7 @@ import { renderBag } from "./ui/bag.js";
 import { renderQuests } from "./ui/quests.js";
 import { showHeroSelect } from "./ui/heroSelect.js";
 import { nextStep } from "./guide.js";
+import { forestEntrance, moveInForest, nearbyForestSpots } from "./explore.js";
 
 const loaded = loadState(world.start);
 const startedAt = Date.now();
@@ -53,7 +54,7 @@ const battleUi = createBattleUi($("battle"), (finished) => {
 const busy = () => !!state.travel || battleUi.isActive();
 
 // ---- UI state ---------------------------------------------------------------------------
-const ui = { tab: "world", sub: null, sel: state.location, member: null, recruiting: false };
+const ui = { tab: "world", sub: null, sel: state.location, member: null, recruiting: false, explore: forestEntrance() };
 ctx.ui = ui;
 ctx.busy = busy;
 
@@ -63,6 +64,7 @@ function travel(to) {
   const duration = world.locations[state.location].routes[to];
   if (!duration) return;
   state = startTrip(advance(state), to, duration);
+  ui.explore = forestEntrance();
   ui.sel = to;
   armArrival(state.travel, world.locations[to].name);
 }
@@ -140,7 +142,12 @@ function render() {
       updateMarker();
       setHtml($("locinfo"), renderLocInfo());
       break;
-    case "here": setHtml(panels.here, renderHere()); break;
+    case "here": {
+      const focusedDirection = document.activeElement?.dataset.act === "explore-move" ? document.activeElement.dataset.dir : null;
+      setHtml(panels.here, renderHere());
+      if (focusedDirection) panels.here.querySelector(`[data-act="explore-move"][data-dir="${focusedDirection}"]`)?.focus();
+      break;
+    }
     case "party": setHtml(panels.party, renderParty()); break;
     case "bag": setHtml(panels.bag, renderBag()); break;
     case "quests": setHtml(panels.quests, renderQuests()); break;
@@ -159,6 +166,18 @@ const actions = {
   select: (d) => { ui.sel = d.id; },
   travel: (d) => travel(d.id),
   gather: sub((s, d) => (s.activity?.id === d.id ? stopActivity(s) : startActivity(s, d.id))),
+  "explore-move": (d) => {
+    if (ui.tab === "here" && ui.sub === "explore" && state.location === "forest" && !busy()) {
+      const next = moveInForest(ui.explore, d.dir);
+      if (next !== ui.explore) ui.exploreMovingUntil = Date.now() + 200;
+      ui.explore = next;
+    }
+  },
+  "explore-gather": (d) => {
+    if (ui.tab !== "here" || ui.sub !== "explore" || state.location !== "forest" || busy() ||
+        !nearbyForestSpots(ui.explore).some((spot) => spot.activity === d.id)) return;
+    mutate((s) => s.activity?.id === d.id ? stopActivity(s) : startActivity(s, d.id));
+  },
   craft: sub((s, d) => (s.craft?.id === d.id ? stopCraft(s) : startCraft(s, d.id))),
   sell: sub((s, d) => sell(s, d.id, d.qty === "all" ? Infinity : Number(d.qty))),
   "sell-gear": sub((s, d) => sellGear(s, d.id)),
@@ -226,8 +245,16 @@ document.addEventListener("change", (e) => {
 // Keys 1-6 switch tabs unless a field is focused, a modal is open or a battle is running.
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+  if (battleUi.isActive() || !$("hero-select").hidden || !$("event-modal").hidden) return;
+  const direction = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" }[e.key];
+  if (direction && ui.tab === "here" && ui.sub === "explore" && state.location === "forest" && !state.travel) {
+    e.preventDefault();
+    actions["explore-move"]({ dir: direction });
+    render();
+    return;
+  }
   const tab = TABS[Number(e.key) - 1];
-  if (!tab || battleUi.isActive() || !$("hero-select").hidden || !$("event-modal").hidden) return;
+  if (!tab) return;
   ui.tab = tab[0];
   render();
 });

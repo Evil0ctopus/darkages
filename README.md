@@ -14,13 +14,14 @@ Time-based pixel-art tactical RPG for the browser. Travel, gather, craft and fig
 - **Tactical battles:** grid combat with speed-based turns, terrain height, facing, status effects and enemy AI types.
 - **24 jobs:** recruit, level and unlock jobs, learn skills with job points, borrow a secondary job's skills, unlock passives.
 - **Economy and crafting:** gathering skills, tool upgrades, forged gear, shops, rare drops.
+- **Whisperwood exploration:** move your lead character around a small clearing, gather beside trees and herbs, or fish at the pond. Existing idle gathering and world-map travel still work.
 - **Quests, events, achievements and ascension** for long-term goals.
 - **Rift:** endless floors with rotating bosses; cook and brew supplies (feast, wards, draught) to prepare. Beyond the Caldera lies **Frostveil Reach** and the Glacial Wyrm.
 - **Animated battles:** idle, attack and hit frames for every unit (`tools/make_frames.py`).
 - **Alerts:** local arrival notifications, plus optional closed-tab push alerts through a small Cloudflare Worker, see [worker/README.md](worker/README.md).
 - **Installable (PWA)** and playable offline after the first load. Saves live in `localStorage`; use Export / Import to back them up.
 
-Keyboard: keys `1`-`6` switch tabs; battles are fully playable from the keyboard (arrows + Enter, `M`, `1`-`9`, `E`).
+Keyboard: keys `1`-`6` switch tabs; in Whisperwood's Explore view use arrows or WASD to move (touch movement buttons are also available). Battles are fully playable from the keyboard (arrows + Enter, `M`, `1`-`9`, `E`). Exploration position resets when you leave or reload; gathering continues as usual.
 
 ## Develop
 ```

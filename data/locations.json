@@ -46,7 +46,8 @@
     "chop_oak",
     "chop_ironbark",
     "forage_herbs",
-    "forage_mushroom"
+    "forage_mushroom",
+    "fish_minnow"
    ],
    "crafting": [
     "brew_potion",

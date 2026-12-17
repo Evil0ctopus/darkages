@@ -48,6 +48,15 @@ describe("view modules", () => {
     }
   });
 
+  it("offers exploration only in Whisperwood and shows adjacent gathering", () => {
+    ctx.state = { ...full(), location: "forest" };
+    ctx.ui = { tab: "here", sub: "explore", explore: { x: 1, y: 1 } };
+    expect(renderHere()).toContain("Oak tree: Chop oak");
+    expect(renderHere()).toContain('data-act="explore-gather"');
+    ctx.state = { ...full(), location: "harbor" };
+    expect(renderHere()).not.toContain('data-act="explore-move"');
+  });
+
   it("renders the Mystic with worn and bagged pieces, a set bonus and the rift panel", () => {
     const piece = (uid, base) => ({ uid, base, rarity: "legendary", power: "execute", affixes: { atk: 3, crit: 9 } });
     ctx.state = { ...full(), location: "keep", rift: { floor: 4 }, gear: [piece("g1", "iron_sword")],

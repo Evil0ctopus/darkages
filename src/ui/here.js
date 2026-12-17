@@ -15,11 +15,13 @@ import { itemName, statText, gearKind } from "../items.js";
 import { ctx } from "./ctx.js";
 import { locIcon, esc, owned, nameOf, gold, costChips, plain, reqChip, bar, itemIcon, gearLabel, gearText } from "./util.js";
 import { bossBadge, enemyCounts } from "./world.js";
+import { renderExplore } from "./explore.js";
 
 export function locationSubs() {
   const { state } = ctx;
   const loc = world.locations[state.location];
   return [
+    state.location === "forest" && ["explore", "🌲 Explore"],
     (loc.activities ?? []).length && ["gather", "⛏ Gather"],
     (loc.crafting ?? []).length && ["craft", "🔨 Craft"],
     isShopHere(state) && ["market", "🛒 Market"],
@@ -156,6 +158,6 @@ export function renderHere() {
   const subs = locationSubs();
   if (!subs.some(([id]) => id === ui.sub)) ui.sub = subs[0]?.[0] ?? null;
   const nav = subs.map(([id, label]) => `<button class="subtab ${id === ui.sub ? "on" : ""}" data-act="sub" data-sub="${id}">${label}</button>`).join("");
-  const body = { gather: renderGather, craft: renderCraft, market: renderMarket, mystic: renderMystic, battle: renderBattleList }[ui.sub]?.() ?? "";
+  const body = { explore: renderExplore, gather: renderGather, craft: renderCraft, market: renderMarket, mystic: renderMystic, battle: renderBattleList }[ui.sub]?.() ?? "";
   return `<div class="loc-title"><h2>${locIcon(state.location)}${esc(world.locations[state.location].name)}</h2><span class="note">${esc(world.locations[state.location].desc ?? "")}</span></div><div class="subnav">${nav}</div>${body}`;
 }
