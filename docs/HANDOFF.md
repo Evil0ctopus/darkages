@@ -3,7 +3,7 @@
 ## Latest checkpoint
 
 - Tactical world encounter on `copilot/forest-tactical-encounter`: one visible
-  slime patrols the Whisperwood path, never camp, and contact enters the existing
+  slime wanders around Whisperwood, never camp, and contact enters the existing
   tactical battle. Victory grants the encounter's rewards and suppresses respawn
   for ten minutes; fleeing returns to the forest with ten seconds of safety;
   defeat returns to camp. The user chose the flee/defeat destinations. Save v11
@@ -31,6 +31,17 @@
   World-preview fixtures now apply on reload before game startup; the hotbar
   case passed eight repetitions and the full 52-test suite passed locally with
   two workers. Rerun branch CI.
+
+- Roaming feedback: the user liked the encounter but found the fixed back-and-forth
+  slime predictable. Its movement now chooses new random directions, moves in two
+  dimensions around the forest, avoids obstacles and stays away from the camp
+  exit. Gameplay movement continues with reduced motion enabled; roaming position
+  resets on reopening the preview and while the slime is waiting to respawn.
+  The existing encounter and save rules remain unchanged. Lint, 251 unit tests,
+  production build and all 53 browser scenarios passed. An initial full browser
+  run timed out in the existing service-worker test; three focused repetitions
+  and a full rerun passed. The updated behavior needs user playtesting; it is not
+  separately approved or deployed.
 
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.

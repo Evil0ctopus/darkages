@@ -30,6 +30,48 @@ const position = (page) => page.locator(".preview-stage").evaluate((el) => ({
 }));
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")));
 
+async function approachSlime(page, { touch = false, expectFailure = false } = {}) {
+  const stage = page.locator(".preview-stage");
+  const session = touch ? await page.context().newCDPSession(page) : null;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (expectFailure ? await page.locator("#toasts").getByText("Could not save the encounter", { exact: false }).isVisible()
+      : await page.locator("#battle").isVisible()) return;
+    const point = await stage.evaluate((el) => ({
+      x: Number(el.dataset.x), y: Number(el.dataset.y),
+      slimeX: Number(el.dataset.slimeX), slimeY: Number(el.dataset.slimeY),
+    }));
+    const dx = point.slimeX - point.x, dy = point.slimeY - point.y;
+    const direction = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+    if (touch) {
+      const box = await page.getByRole("button", { name: `Walk ${direction}` }).boundingBox();
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }],
+      });
+      await page.waitForTimeout(100);
+      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    } else {
+      const key = { left: "a", right: "d", up: "w", down: "s" }[direction];
+      await page.keyboard.down(key);
+      await page.waitForTimeout(100);
+      await page.keyboard.up(key);
+    }
+  }
+  throw new Error("Could not reach the roaming slime.");
+}
+
+test.describe("roaming slime", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("moves through the forest in two dimensions even with reduced motion", async ({ page }) => {
+    await prepare(page, { map: "forest", x: 700, y: 360, facing: "right" });
+    const stage = page.locator(".preview-stage");
+    await expect(stage).toHaveAttribute("data-slime-visible", "true");
+    const start = await stage.evaluate((el) => ({ x: Number(el.dataset.slimeX), y: Number(el.dataset.slimeY) }));
+    await expect.poll(async () => Math.abs(Number(await stage.getAttribute("data-slime-x")) - start.x)).toBeGreaterThan(0.03);
+    await expect.poll(async () => Math.abs(Number(await stage.getAttribute("data-slime-y")) - start.y)).toBeGreaterThan(0.03);
+  });
+});
+
 test("a wandering forest slime starts a resumable tactical battle and fleeing returns safely", async ({ page }) => {
   await prepare(page, { map: "camp", x: 1200, y: 360, facing: "right" });
   const stage = page.locator(".preview-stage");
@@ -41,9 +83,7 @@ test("a wandering forest slime starts a resumable tactical battle and fleeing re
   await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
   await expect(stage).toHaveAttribute("data-ready", "true");
   await expect(stage).toHaveAttribute("data-slime-visible", "true");
-  await page.keyboard.down("d");
-  await expect(page.locator("#battle")).toBeVisible();
-  await page.keyboard.up("d");
+  await approachSlime(page);
   await expect(page.locator("#world-preview")).toBeHidden();
   await expect(page.locator("#battle")).toContainText("Wandering Slime");
   expect((await saved(page)).battle.worldEncounter.returnPosition.map).toBe("forest");
@@ -60,9 +100,7 @@ test("a wandering forest slime starts a resumable tactical battle and fleeing re
 for (const outcome of ["win", "lose"]) {
   test(`forest encounter ${outcome} is applied once and returns to the right map`, async ({ page }) => {
     await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
-    await page.keyboard.down("d");
-    await expect(page.locator("#battle")).toBeVisible();
-    await page.keyboard.up("d");
+    await approachSlime(page);
     const fixture = await saved(page);
     fixture.battle.result = outcome;
     await reloadWithSave(page, fixture);
@@ -82,9 +120,7 @@ for (const outcome of ["win", "lose"]) {
 
 test("the forest battle can be won with an actual attack", async ({ page }) => {
   await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
-  await page.keyboard.down("d");
-  await expect(page.locator("#battle")).toBeVisible();
-  await page.keyboard.up("d");
+  await approachSlime(page);
   const fixture = await saved(page);
   const hero = fixture.battle.units.find((unit) => unit.side === "party");
   const slime = fixture.battle.units.find((unit) => unit.side === "enemy");
@@ -105,9 +141,7 @@ test("storage failure prevents encounter entry and preserves the save", async ({
   await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
   const before = await saved(page);
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("storage unavailable"); }; });
-  await page.keyboard.down("d");
-  await expect(page.locator("#toasts")).toContainText("Could not save the encounter");
-  await page.keyboard.up("d");
+  await approachSlime(page, { expectFailure: true });
   await expect(page.locator("#battle")).toBeHidden();
   expect((await saved(page)).battle).toEqual(before.battle);
 });
@@ -116,9 +150,7 @@ test("encounter entry returns the inputs reserved for an interrupted craft", asy
   await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" }, 3600000, {
     craft: { id: "smelt_copper", elapsed: 0 }, inventory: { copper_ore: 3 },
   });
-  await page.keyboard.down("d");
-  await expect(page.locator("#battle")).toBeVisible();
-  await page.keyboard.up("d");
+  await approachSlime(page);
   const state = await saved(page);
   expect(state.craft).toBeNull();
   expect(state.inventory.copper_ore).toBe(5);
@@ -127,9 +159,7 @@ test("encounter entry returns the inputs reserved for an interrupted craft", asy
 
 test("a failed result save leaves victory claimable without granting rewards twice", async ({ page }) => {
   await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
-  await page.keyboard.down("d");
-  await expect(page.locator("#battle")).toBeVisible();
-  await page.keyboard.up("d");
+  await approachSlime(page);
   const fixture = await saved(page);
   fixture.battle.result = "win";
   await reloadWithSave(page, fixture);
@@ -153,14 +183,7 @@ test.describe("touch forest encounter", () => {
 
   test("touch movement can start and flee the forest battle", async ({ page }) => {
     await prepare(page, { map: "forest", x: 1120, y: 360, facing: "right" });
-    const right = page.getByRole("button", { name: "Walk right" });
-    const box = await right.boundingBox();
-    const touch = await page.context().newCDPSession(page);
-    await touch.send("Input.dispatchTouchEvent", {
-      type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }],
-    });
-    await expect(page.locator("#battle")).toBeVisible();
-    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await approachSlime(page, { touch: true });
     await page.getByRole("button", { name: "Flee" }).tap();
     await page.getByRole("button", { name: "Continue" }).tap();
     await expect(page.locator(".preview-stage")).toHaveAttribute("data-map", "forest");
@@ -186,9 +209,8 @@ test.describe("forest encounter on the deployed base path", () => {
     await page.goto("/darkages/");
     await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
     await expect(page.locator(".preview-stage")).toHaveAttribute("data-slime-visible", "true");
-    await page.keyboard.down("d");
+    await approachSlime(page);
     await expect(page.locator("#battle")).toContainText("Wandering Slime");
-    await page.keyboard.up("d");
     await expect(page.locator("#battle .sprite")).toHaveCount(2);
     const paths = await page.locator("#battle .sprite").evaluateAll((sprites) =>
       Promise.all(sprites.map(async (sprite) => {

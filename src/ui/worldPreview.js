@@ -6,7 +6,7 @@ import {
 import { advanceFishing, createFishingSession, selectFish } from "../fishing.js";
 import { itemName } from "../items.js";
 import { campObjects, campCandidate, campTarget, campPlacementError, placeCampObject, removeCampObject } from "../camp.js";
-import { roamingSlime, slimeContact } from "../worldEncounter.js";
+import { advanceRoamingSlime, createRoamingSlime, slimeContact } from "../worldEncounter.js";
 
 const movementKeys = {
   arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
@@ -421,7 +421,7 @@ export function createWorldPreview({
           this.buildCheckKey = "";
           this.player = this.add.sprite(position.x, position.y, "walk", 0).setOrigin(0.5, 0.875);
           this.slime = this.add.image(0, 0, "forest-slime").setDisplaySize(48, 48).setOrigin(0.5, 0.85);
-          this.slimeElapsed = 0;
+          this.slimeState = createRoamingSlime();
           this.encounterRetryAt = 0;
           this.walkDistance = 0;
           this.idleElapsed = 0;
@@ -618,10 +618,10 @@ export function createWorldPreview({
         update(_time, delta) {
           if (!this.player) return;
           if (blocked()) { clearInput(); this.wasBlocked = true; return; }
-          this.slimeElapsed += Math.min(delta, 100);
-          const slime = roamingSlime(this.slimeElapsed, reducedMotion.matches);
           const now = Date.now();
           const slimeVisible = position.map === "forest" && now >= getEnemyReadyAt();
+          if (slimeVisible) this.slimeState = advanceRoamingSlime(this.slimeState, delta, resources);
+          const slime = this.slimeState;
           this.slime.setVisible(slimeVisible).setPosition(slime.x, slime.y).setDepth(slime.y);
           stage.dataset.slimeVisible = String(slimeVisible);
           stage.dataset.slimeX = String(slime.x);

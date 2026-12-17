@@ -1,18 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { FOREST_SLIME, finishWorldEncounter, roamingSlime, slimeContact } from "../src/worldEncounter.js";
+import { FOREST_SLIME, advanceRoamingSlime, createRoamingSlime, finishWorldEncounter, slimeContact } from "../src/worldEncounter.js";
 import { canStand, previewMap } from "../src/worldPreview.js";
 
 describe("forest encounter", () => {
-  it("roams within its patrol and can only be encountered in the forest when ready", () => {
-    expect(roamingSlime(1000).x).toBe(FOREST_SLIME.x + FOREST_SLIME.patrol);
-    const slime = roamingSlime(0);
+  it("chooses varying directions and moves freely in two dimensions", () => {
+    const values = [0, 0, 0.25, 0];
+    let index = 0;
+    const random = () => values[index++ % values.length];
+    const start = createRoamingSlime(random);
+    let slime = start;
+    for (let i = 0; i < 32; i++) slime = advanceRoamingSlime(slime, 100, {}, random);
+    expect(slime.x).toBeGreaterThan(start.x);
+    expect(slime.y).toBeGreaterThan(start.y);
+    expect(canStand(slime.x, slime.y, previewMap.maps.forest, {}, "forest")).toBe(true);
+    expect(advanceRoamingSlime(slime, 0, {}, random)).toBe(slime);
+  });
+
+  it("stays away from the camp exit and cannot pass through forest obstacles", () => {
+    const base = { x: FOREST_SLIME.minX, y: 360, dx: -1, dy: 0, remainingMs: 1000 };
+    expect(advanceRoamingSlime(base, 100, {})).toMatchObject({ x: base.x, y: base.y, remainingMs: 0 });
+    const nearTree = { x: 1140, y: 552, dx: 1, dy: 0, remainingMs: 1000 };
+    expect(advanceRoamingSlime(nearTree, 100, {})).toMatchObject({ x: nearTree.x, y: nearTree.y, remainingMs: 0 });
+  });
+
+  it("can only be encountered in the forest when ready", () => {
+    const slime = createRoamingSlime(() => 0);
     expect(slimeContact({ map: "camp", ...slime }, slime, 0, 100)).toBe(false);
     expect(slimeContact({ map: "forest", ...slime }, slime, 101, 100)).toBe(false);
     expect(slimeContact({ map: "forest", ...slime }, slime, 100, 100)).toBe(true);
     expect(slimeContact({ map: "forest", x: slime.x + 26, y: slime.y }, slime, 0, 100)).toBe(false);
-    for (let x = slime.x - FOREST_SLIME.patrol; x <= slime.x + FOREST_SLIME.patrol; x += 8) {
-      expect(canStand(x, slime.y, previewMap.maps.forest, {}, "forest")).toBe(true);
-    }
   });
 
   it("returns wins and escapes to the forest, defeats to camp, and sets a respawn delay", () => {

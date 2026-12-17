@@ -148,7 +148,9 @@ No save-format migration is involved.
 The user has proposed visible roaming enemies that start the existing tactical
 battle instead of real-time world combat. The first experimental integration
 uses one forest slime: contact saves and starts a one-slime battle; camp has no
-enemies. Victory returns to the forest and respawns the slime after ten minutes;
+enemies. The slime chooses changing random directions and avoids forest obstacles
+while remaining away from the camp exit. Victory returns to the forest and
+respawns the slime after ten minutes;
 flee returns to the forest with ten seconds of safety; defeat returns to camp.
 Battle and result saves must not duplicate rewards. This slice awaits playtest;
 the real-time design below is historical pending a broader direction review.
