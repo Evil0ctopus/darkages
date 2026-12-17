@@ -399,3 +399,26 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 @media (max-width: 600px) { #battle { --cell: calc((100vw - 54px) / 8); } }
 /* Honour reduced motion everywhere, not just in battle */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* Walkable Whisperwood prototype */
+.explore-layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.explore-grid { display: grid; grid-template-columns: repeat(7, 1fr); width: min(100%, 560px); aspect-ratio: 7 / 6;
+  border: 3px solid var(--cream); border-radius: 6px; overflow: hidden; background: #315d34; }
+.explore-cell { position: relative; display: grid; place-items: center; min-width: 0;
+  background: url(../public/tiles/forest_a.png) center / cover; font-size: clamp(22px, 5vw, 46px); }
+.explore-cell:nth-child(even) { background-image: url(../public/tiles/forest_b.png); }
+.explore-cell.pond { background: #397c92; }
+.explore-cell.resource > span { filter: drop-shadow(0 3px 1px #0008); }
+.explore-hero { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; }
+.explore-hero img { width: 90%; height: 90%; object-fit: contain; image-rendering: pixelated; }
+.explore-hero.working img { animation: explore-work 0.6s ease-in-out infinite alternate; transform-origin: bottom center; }
+.explore-hero.stepping img { animation: explore-step 0.2s ease-out; }
+@keyframes explore-work { from { transform: rotate(-12deg); } to { transform: rotate(12deg) translateY(-4px); } }
+@keyframes explore-step { from { transform: translateY(-10px) scale(0.9); } to { transform: translateY(0) scale(1); } }
+.explore-side { flex: 1 1 240px; min-width: 0; }
+.explore-controls { display: grid; grid-template-columns: repeat(3, 48px); gap: 5px; justify-content: center; }
+.explore-controls button { min-width: 48px; min-height: 44px; font-size: 22px; touch-action: manipulation; }
+.explore-controls button:first-child { grid-column: 2; }
+.explore-controls button:nth-child(2) { grid-column: 1; }
+.explore-nearby h3 { margin-bottom: 4px; }
+.explore-nearby .row { flex-wrap: wrap; }
