@@ -152,6 +152,7 @@ function render() {
   renderStatus();
   renderGuide();
   renderEvent();
+  worldPreview.syncEvent($("event-modal"));
   if (inBattle) return;
   switch (ui.tab) {
     case "world":

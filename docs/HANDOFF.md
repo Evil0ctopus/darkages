@@ -34,6 +34,10 @@ The conversation is not required to recover the agreed direction.
   inventory/party/travel. Exit, focus loss and page hiding checkpoint position.
 - Animation-event probe demonstrates contact timing without granting items or XP.
 - Added simulation/save/browser coverage and recorded measured sprite/tile sizing.
+- PR #64 review fixes: ignore held-key repeats after interruptions, transfer focus
+  and modality to random events, and freeze probe frames for reduced motion.
+  Changed paths: `src/main.js`, `src/ui/worldPreview.js`,
+  `e2e/world-preview.spec.js` and `docs/HANDOFF.md`.
 
 This is a technical foundation, not the finished world. No new artwork, resource
 gameplay, camp placement, fishing or real-time battle has been built yet.
@@ -63,6 +67,9 @@ no-duplicate-reward contract; active gathering comes in M3.
 
 ## Checks and blockers
 
+- Review checkpoint: `npm test` (192 tests), `npm run lint`, `npm run build`,
+  and `npm run e2e` (6 tests) passed. The first targeted browser run could not
+  launch before Playwright Chromium was installed; the subsequent run passed.
 - Full suite: 192 tests across 25 files; lint; production build; all five browser
   scenarios passed. Browser checks cover scrolling/collision, close/reopen/reload,
   touch cancellation, blur/modal interruption and resumption, and position recovery.

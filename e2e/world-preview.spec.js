@@ -80,18 +80,68 @@ test("held touch controls stop on cancellation, blur and event modal", async ({ 
   expect((await position(page)).y).toBeCloseTo(blurred.y, 1);
   await page.keyboard.up("s");
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.getByRole("button", { name: "Test animation (E)" }).focus();
   await page.keyboard.down("s");
   await expect(page.locator("#event-modal")).toBeVisible({ timeout: 10000 });
+  const event = page.locator("#event-modal");
+  await expect(event).toHaveAttribute("role", "dialog");
+  await expect(event).toHaveAttribute("aria-modal", "true");
+  await expect(page.locator("#world-preview")).not.toHaveAttribute("aria-modal", "true");
+  await expect(page.locator("#world-preview")).toHaveJSProperty("inert", true);
+  await expect(event.locator("button:not(:disabled)").first()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(event.locator("button:not(:disabled)").last()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(event.locator("button:not(:disabled)").first()).toBeFocused();
   const modalPosition = await position(page);
   await page.waitForTimeout(200);
   expect((await position(page)).y).toBeCloseTo(modalPosition.y, 1);
-  await page.keyboard.up("s");
-  await page.locator('#event-modal [data-act="event-choose"]:not(:disabled)').first().click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.locator("#event-modal")).toBeHidden();
+  await expect(page.locator("#world-preview")).toHaveAttribute("aria-modal", "true");
+  await expect(page.locator("#world-preview")).toHaveJSProperty("inert", false);
+  await expect(page.getByRole("button", { name: "Test animation (E)" })).toBeFocused();
+  await page.keyboard.down("s");
+  await page.waitForTimeout(200);
+  expect((await position(page)).y).toBeCloseTo(modalPosition.y, 1);
+  await page.keyboard.up("s");
   await page.keyboard.down("s");
   await expect.poll(async () => (await position(page)).y).toBeGreaterThan(modalPosition.y + 20);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-ready", "true");
+  const reopened = await position(page);
+  await page.keyboard.down("s");
+  await page.waitForTimeout(200);
+  expect((await position(page)).y).toBeCloseTo(reopened.y, 1);
   await page.keyboard.up("s");
+  await page.keyboard.down("s");
+  await expect.poll(async () => (await position(page)).y).toBeGreaterThan(reopened.y + 20);
+  await page.keyboard.up("s");
+});
+
+test("reduced motion freezes the probe frame without suppressing its contact event", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await prepare(page);
+  const canvas = page.locator(".preview-stage canvas");
+  const frames = async () => {
+    const images = [];
+    for (let i = 0; i < 5; i++) {
+      await page.waitForTimeout(100);
+      images.push(await canvas.evaluate((el) => el.toDataURL()));
+    }
+    return new Set(images).size;
+  };
+  await page.getByRole("button", { name: "Test animation (E)" }).click();
+  expect(await frames()).toBe(1);
+  await expect(page.locator(".preview-status")).toContainText("contact (1)");
+  await page.waitForTimeout(300);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByRole("button", { name: "Test animation (E)" }).click();
+  expect(await frames()).toBeGreaterThan(1);
+  await expect(page.locator(".preview-status")).toContainText("contact (2)");
 });
 
 test("invalid preview data recovers only the sandbox position", async ({ page }) => {

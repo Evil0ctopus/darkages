@@ -16,9 +16,37 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
   let opener = null;
   let focused = true;
   let actionRequested = false;
+  let eventFocus = null;
+  let eventDialog = null;
   let cancelAction = () => {};
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const clearInput = () => { keys.clear(); pointers.clear(); actionRequested = false; cancelAction(); };
   const blocked = () => root.hidden || document.hidden || !focused || isBlocked();
+
+  function syncEvent(dialog) {
+    if (!root.hidden && !dialog.hidden) {
+      if (!eventDialog) {
+        eventFocus = root.contains(document.activeElement) ? document.activeElement : root.querySelector(".preview-close");
+        eventDialog = dialog;
+        clearInput();
+        root.inert = true;
+        root.removeAttribute("aria-modal");
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+      }
+      dialog.setAttribute("aria-label", dialog.querySelector("h2")?.textContent || "Event");
+      if (!dialog.contains(document.activeElement)) dialog.querySelector("button:not(:disabled)")?.focus();
+    } else if (eventDialog) {
+      eventDialog.removeAttribute("role");
+      eventDialog.removeAttribute("aria-modal");
+      eventDialog.removeAttribute("aria-label");
+      eventDialog = null;
+      root.inert = false;
+      root.setAttribute("aria-modal", "true");
+      if (!root.hidden) eventFocus?.focus();
+      eventFocus = null;
+    }
+  }
 
   function close() {
     session++;
@@ -26,6 +54,7 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
     game?.destroy(true);
     game = null;
     root.hidden = true;
+    if (eventDialog) syncEvent(eventDialog);
     document.querySelector("main").inert = false;
     document.body.classList.remove("preview-open");
     onCheckpoint();
@@ -56,6 +85,15 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
   window.addEventListener("pagehide", () => { clearInput(); if (!root.hidden) onCheckpoint(); });
   window.addEventListener("keydown", (event) => {
     if (root.hidden) return;
+    if (eventDialog && event.key === "Tab") {
+      const buttons = [...eventDialog.querySelectorAll("button:not(:disabled)")];
+      const current = buttons.indexOf(document.activeElement);
+      if (buttons.length && event.shiftKey && current <= 0) { event.preventDefault(); buttons.at(-1).focus(); }
+      if (buttons.length && !event.shiftKey && (current === -1 || current === buttons.length - 1)) {
+        event.preventDefault(); buttons[0].focus();
+      }
+      return;
+    }
     if (blocked()) return;
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     if (event.key === "Tab") {
@@ -68,7 +106,7 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
     if (document.activeElement === document.body) root.querySelector(".preview-close").focus();
     if (event.ctrlKey || event.metaKey || event.altKey || !root.contains(document.activeElement)) return;
     const key = event.key.toLowerCase();
-    if (movementKeys[key]) { event.preventDefault(); keys.set(key, movementKeys[key]); }
+    if (movementKeys[key]) { event.preventDefault(); if (!event.repeat) keys.set(key, movementKeys[key]); }
     if (key === "e" && !event.repeat) { event.preventDefault(); actionRequested = true; }
   });
   window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
@@ -164,7 +202,7 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
               .setFlipX(position.facing === "left");
           } else {
             const step = advancePreviewAction(this.action, Math.min(delta, 100));
-            this.player.setTexture("probe", step.frame).setFlipX(false);
+            this.player.setTexture("probe", reducedMotion.matches ? 0 : step.frame).setFlipX(false);
             this.action = step.done ? null : step.elapsed;
             for (const event of step.events) {
               this.contacts++;
@@ -196,5 +234,5 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
     }
   }
 
-  return { open, close };
+  return { open, close, syncEvent };
 }
