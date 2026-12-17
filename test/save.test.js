@@ -51,13 +51,79 @@ describe("save migration and import", () => {
       inventory: { herb: 5 }, party: [{ id: "knight", xp: 120 }], battle: { turn: 4 },
     };
     const migrated = migrate(old);
-    expect(migrated).toEqual({ ...old, version: SAVE_VERSION, worldPreview: null });
-    const saved = { ...migrated, worldPreview: { map: "proving-ground", x: 400, y: 700, facing: "left" } };
+    expect(migrated).toEqual({
+      ...old, version: SAVE_VERSION, worldPreview: null, worldResources: {}, worldFishingAssist: false,
+    });
+    const saved = {
+      ...migrated, worldPreview: { map: "forest", x: 400, y: 700, facing: "left" },
+      worldResources: {
+        camp: {
+          "pine:12:4": { hitsRemaining: 2, regrowsAt: 0 },
+          "herb-camp-1": { hitsRemaining: 0, regrowsAt: 601000 },
+        },
+      },
+    };
     saveState(saved);
     expect(loadState("harbor")).toEqual(saved);
     expect(importSave(exportSave(saved))).toEqual(saved);
     const { importCode, shareCode } = await import("../src/save.js");
     expect(await importCode(await shareCode(saved))).toEqual(saved);
+  });
+
+  it("moves a v5 proving-ground position to camp without changing legacy progress", () => {
+    const old = {
+      version: 5, location: "forest", lastTick: 100, inventory: { herb: 5 },
+      worldPreview: { map: "proving-ground", x: 400, y: 700, facing: "left" },
+    };
+    const migrated = migrate(old);
+    expect(migrated).toEqual({
+      ...old, version: SAVE_VERSION, worldPreview: { map: "camp", x: 360, y: 360, facing: "down" },
+      worldResources: {}, worldFishingAssist: false,
+    });
+
+    expect(migrate(migrated)).toEqual(migrated);
+    expect(importSave(exportSave(migrated))).toEqual(migrated);
+  });
+
+  it("defaults fishing assist off and preserves the user's saved choice through exports", async () => {
+    const old = { version: 7, location: "forest", lastTick: 100, worldResources: {} };
+    expect(migrate(old).worldFishingAssist).toBe(false);
+    expect(migrate({ ...old, worldFishingAssist: true }).worldFishingAssist).toBe(true);
+    expect(newState("harbor").worldFishingAssist).toBe(false);
+    const enabled = migrate({ ...old, worldFishingAssist: true });
+    expect(importSave(exportSave(enabled))).toEqual(enabled);
+    const { importCode, shareCode } = await import("../src/save.js");
+    expect(await importCode(await shareCode(enabled))).toEqual(enabled);
+  });
+
+  it("migrates existing tree timers and preserves removed stumps through storage and exports", async () => {
+    const old = {
+      ...newState("harbor", 100), version: 8,
+      worldResources: { camp: { "practice-tree": { hitsRemaining: 0, regrowsAt: 601000 } } },
+    };
+    expect(migrate(old).worldResources).toEqual(old.worldResources);
+    const removed = {
+      ...migrate(old), worldResources: { camp: { "practice-tree": { hitsRemaining: 0, regrowsAt: 0, removed: true } } },
+    };
+    saveState(removed);
+    expect(loadState("harbor")).toEqual(removed);
+    expect(importSave(exportSave(removed))).toEqual(removed);
+    const { importCode, shareCode } = await import("../src/save.js");
+    expect(await importCode(await shareCode(removed))).toEqual(removed);
+  });
+
+  it("rejects malformed world-resource state on import", () => {
+    const malformed = exportSave({
+      ...newState("village", 5),
+      worldResources: { camp: { "pine:12:4": { hitsRemaining: -1, regrowsAt: 0 } } },
+    });
+    expect(importSave(malformed)).toBeNull();
+    const unknownNode = exportSave({
+      ...newState("village", 5),
+      worldResources: { camp: { "herb-camp-unknown": { hitsRemaining: 0, regrowsAt: 1000 } } },
+    });
+    expect(importSave(unknownNode)).toBeNull();
+    expect(importSave(exportSave({ ...newState("village", 5), worldFishingAssist: "yes" }))).toBeNull();
   });
 
   it("upgrades a v1 save step by step without touching existing progress", () => {

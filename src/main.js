@@ -1,7 +1,7 @@
 import world from "../data/locations.json";
 import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
-import { startActivity, stopActivity } from "./gather.js";
+import { startActivity, stopActivity, skillLevel } from "./gather.js";
 import { chooseHero, toggleSquad, battleParty, renameMember, recruit, learnSkill, learnPassive, spendParagon } from "./party.js";
 import { equip, unequip, setSecondary } from "./equip.js";
 import { enchant, reroll } from "./mystic.js";
@@ -56,7 +56,36 @@ const busy = () => !!state.travel || battleUi.isActive();
 const worldPreview = createWorldPreview({
   root: $("world-preview"),
   getPosition: () => state.worldPreview,
+  getResources: () => state.worldResources,
+  getFishingAssist: () => state.worldFishingAssist ?? false,
+  getFishingRods: () => ["oak_rod", "ironbark_rod"].filter((id) => (state.tools ?? []).includes(id)),
+  getBaitCount: () => state.inventory?.basic_bait ?? 0,
+  onConsumeBait: () => {
+    if ((state.inventory?.basic_bait ?? 0) < 1) return false;
+    const next = { ...state, inventory: { ...state.inventory, basic_bait: state.inventory.basic_bait - 1 } };
+    if (!saveState(next)) {
+      toast("Could not save bait use. Export your save before fishing.");
+      return false;
+    }
+    state = next;
+    return true;
+  },
+  getFishingSkillLevel: () => skillLevel(state.skills?.fishing ?? 0),
   onPosition: (position) => { state = { ...state, worldPreview: position }; },
+  onResourceEvent: (worldResources, reward) => {
+    const inventory = { ...(state.inventory ?? {}) };
+    const skills = { ...(state.skills ?? {}) };
+    for (const [item, qty] of Object.entries(reward?.items ?? {})) {
+      inventory[item] = (inventory[item] ?? 0) + qty;
+    }
+    if (reward) skills[reward.skill] = (skills[reward.skill] ?? 0) + reward.xp;
+    state = { ...state, worldResources, ...(reward ? { inventory, skills } : {}) };
+    if (!saveState(state)) toast("Could not save the world harvest. Export your save before leaving this preview.");
+  },
+  onFishingAssist: (enabled) => {
+    state = { ...state, worldFishingAssist: enabled };
+    if (!saveState(state)) toast("Could not save the fishing assist setting. Export your save before leaving this preview.");
+  },
   onCheckpoint: () => {
     if (!saveState(state)) toast("Could not save world position. Use Export to keep your progress.");
   },

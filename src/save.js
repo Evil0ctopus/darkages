@@ -1,10 +1,15 @@
+import { previewSpawn, validPreviewResources } from "./worldPreview.js";
+
 const KEY = "darkages-save-v1";
 export const BACKUP_KEY = "darkages-save-corrupt-backup";
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 9;
 
 export function newState(startLocation, now = Date.now()) {
-  return { version: SAVE_VERSION, location: startLocation, travel: null, speed: 1, lastTick: now, worldPreview: null };
+  return {
+    version: SAVE_VERSION, location: startLocation, travel: null, speed: 1,
+    lastTick: now, worldPreview: null, worldResources: {}, worldFishingAssist: false,
+  };
 }
 
 // Upgrades older saves step by step so new fields always exist.
@@ -14,10 +19,18 @@ export function migrate(save) {
   if ((s.version ?? 1) < 3) s = { ...s, gear: s.gear ?? [], gearSeq: s.gearSeq ?? 0 };
   if ((s.version ?? 1) < 4) s = { ...s, rift: s.rift ?? null, riftBest: s.riftBest ?? 0 };
   if ((s.version ?? 1) < 5) s = { ...s, worldPreview: s.worldPreview ?? null };
+  if ((s.version ?? 1) < 6 && s.worldPreview?.map === "proving-ground") {
+    s = { ...s, worldPreview: previewSpawn() };
+  }
+  if ((s.version ?? 1) < 7) s = { ...s, worldResources: s.worldResources ?? {} };
+  if ((s.version ?? 1) < 8) s = { ...s, worldFishingAssist: s.worldFishingAssist ?? false };
+  // Version 9 adds optional removed-stump states; older resource timers remain unchanged.
   return { ...s, version: SAVE_VERSION };
 }
 
-const isSave = (s) => !!s && typeof s === "object" && typeof s.location === "string" && Number.isFinite(s.lastTick);
+const isSave = (s) => !!s && typeof s === "object" && typeof s.location === "string" &&
+  Number.isFinite(s.lastTick) && (s.worldResources == null || validPreviewResources(s.worldResources)) &&
+  (s.worldFishingAssist == null || typeof s.worldFishingAssist === "boolean");
 
 // A save that cannot be parsed is kept under a backup key instead of being silently overwritten.
 export function loadState(startLocation) {

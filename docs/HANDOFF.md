@@ -2,58 +2,170 @@
 
 ## Latest checkpoint
 
-- Date: 2026-12-17.
-- Milestone: M1, opt-in scrolling-world foundation, implemented pending review.
-- Branch: `copilot/scrolling-world-foundation`.
-- Publication: foundation PR targets `copilot/world-overhaul-plan` (planning PR
-  #63), not `main`. Resolve current status with
-  `gh pr view copilot/scrolling-world-foundation --repo Evil0ctopus/darkages`.
-  Neither planning nor foundation is authorized for automatic merge/deployment.
+- Playtest approval date: 2026-12-17.
+- Milestone: M2 remains in progress; the user playtested and approved the
+  four-direction idle animation and pond shoreline on Dec 17. Camp prop approval
+  is still pending beyond scale. M3 tree harvesting, herb-patch foraging and
+  playable fishing are implemented locally with generated tree damage/fall art.
+  The user gave positive feedback after the stump/fishing playtest request;
+  foraging and remaining art review are still pending. Tree resources persist across reloads,
+  award one log and one woodcutting XP per contact, and regrow ten minutes after
+  depletion unless the player removes the stump.
+  Herb pickups award one herb and 9 foraging XP per contact and use the same
+  ten-minute persisted regrowth.
+- Branch: `copilot/connected-world-art`.
+- Publication: [PR #66](https://github.com/Evil0ctopus/darkages/pull/66)
+  targets `main`, after foundation PR #64 and planning PR #63 were merged.
+  The experimental milestone is not authorized for automatic merge or deployment.
+- The M3 gathering/fishing checkpoint is part of PR #66.
 - Live baseline: the original idle/tactical game plus the merged small Whisperwood
   prototype. The user rejected that prototype as too small; do not expand it into
   another fixed-screen board.
+- A new generated tent, unlit fire ring, signpost and flowers now add fixed camp
+  scenery; these are not placeable or usable. Tent/fire/sign have collision, and
+  an old preview position inside them triggers the existing explicit position
+  recovery without changing legacy progress.
+- Revised eight-frame walking is tied to actual travel distance. Quiet generated
+  grass/dirt replaces the old large leaves/stones; paths have neighbor-aware
+  ragged edges with no seams across intersections.
+- The new four-frame idle atlas has down/left/right/up rows and a 300ms
+  0/1/2/3/2/1 loop, with static frame 0 under reduced motion. Pond banks use
+  a generated soil texture and irregular contour; collision follows the outside
+  contour so the former rectangular corners do not become invisible walls.
+- Axe (1) / Sword (2) hotbar selection and one Action (E) button replace the
+  teleporting test buttons. Walk into range of an oak/pine or the camp dummy;
+  a ring/hint identifies a compatible target. Out of range means no swing/hit.
+  Selection/actions never change position; an accepted action auto-faces the
+  nearest matching target and temporarily draws above it. Generated down/up clips
+  extend the accepted right clip; left mirrors the full right sequence.
+- Axe contacts now chip trees and persist remaining hits; three contacts yield
+  three logs and three woodcutting XP, then leave a stump for ten minutes. One
+  further axe contact removes the stump permanently without an extra reward and
+  clears its collision. The
+  stump is sliced from the original terrain source; generated oak/pine damage and
+  fall frames replace the former tint/rotation, pending user approval. Axe actions
+  against the training tree award exactly once at contact. Sword/dummy actions remain
+  feedback-only. Tool changes/blur/modal/hidden tab/close cancel unfinished events.
+- Reachable herb pickups are defined in camp and Whisperwood. Forage (3) auto-faces
+  a patch, awards one herb and 9 foraging XP exactly at the contact event, then
+  hides it until its persisted ten-minute regrowth. Each patch has a 25% chance of
+  an additional basic bait. Generated pickup art and a
+  four-direction forage animation are integrated, pending user playtest approval.
+- Rod (4) targets pond water. Hold Action through full charge to cast, or release
+  early for a shorter cast, then wait for a bite, hook,
+  then reel while managing tension; minnows and level-3 trout are in both ponds.
+  The player selects an owned rod and may enable basic bait, purchased at markets
+  or found while foraging. A baited cast consumes and saves one bait on release,
+  even if the fish escapes. Fish selection respects skill and pond, with higher
+  skill, Ironbark rod and bait improving higher-level fish odds.
+  Fishing assist is saved, opt-in and off by default; when enabled it auto-hooks
+  and keeps tension safe while still requiring the player to reel. Interrupted
+  sessions are transient and award nothing; catches save immediately.
+- Save format v9 adds permanent stump removal to persisted resource states while
+  preserving older tree timers and the fishing-assist preference (off by default).
+  Catch rewards use the existing inventory/skill save path.
+- Generated four-direction fishing poses now show ready/cast/wait/reel stages with
+  the rod. A generated four-phase bobber/splash atlas replaces the simple
+  procedural bobber effects; the connecting line remains procedural.
+- The user reports that the stump looked larger than its tree, and says to prioritize
+  object scale relative to the character; the current character-to-tree scale is good.
+  Stump art was reduced to a 44x40 maximum visible size while retaining its bottom
+  anchor; upright oak damage frames now match the intact tree's size. Browser tests
+  compare visible bounds for stump and both tree species. Other camp object bounds
+  were inspected. The user subsequently said the corrected stump and camp prop
+  proportions look good; this is not blanket approval of the remaining art.
+- The user reported that holding the Action button did not cast and that the
+  bobber appeared on shore. Full charge now casts without requiring release,
+  touch Action disables browser panning, and focused Space/Enter supports holding.
+  Cast targets are inside the rendered water contour, with distance based on charge.
+- The user reported that the character looked different while holding a rod.
+  Fishing v2 was generated using the approved idle and walk sprites as references,
+  replacing the off-model v1 runtime sheet. It keeps the helmet and character size,
+  and uses 96px cells to fit the rod without moving the feet. The user likes it
+  for now and says it can be perfected later.
+- After being asked to try stump removal, casting and catching a fish, the user
+  responded, "Its good I like it." They did not specify individual test outcomes.
+- Gathering contacts and fish catches now show transient item and XP gains above
+  the player; reduced motion uses static feedback. Bait and rod choices are
+  session-local controls, not new save preferences. The user requested the reward
+  feedback and skill/rod/bait-dependent catches; their playtest remains outstanding.
+- Desktop (1365x900) and phone (390x844) visual inspection caught and fixed two
+  rendering defects: available herbs referenced a missing texture after restoration,
+  and every tree contact played the felling/stump effect instead of only depletion.
+  Browser checks now verify actual target/impact texture keys, not just reward state.
+  Reduced motion freezes fishing splash frames while catching still works.
+- Reproduced the walking-direction glitch: an old offline-cached six-column
+  `knight-walk.png` was decoded by new eight-column frame code. The source v2 rows
+  are correctly directional. `tools/slice_world_art.py` now emits content hashes in
+  `data/world-art.json`; all world PNG URLs carry those versions. Actual atlas
+  dimensions are validated before entry, rather than silently showing bad rows.
+- A private, temporary forwarded preview was started for user playtesting. Its
+  separate origin uses separate browser storage; it is not the live game or a
+  durable deployment. The forwarded address may expire with the session.
 
 ## Read to resume
 
 Read `AGENTS.md`, the active sections of `PLAN.md` and `docs/DESIGN.md`,
 then `art/MANIFEST.md`. Read [foundation issue #57](https://github.com/Evil0ctopus/darkages/issues/57)
-for the integration contract and [world/art issue #58](https://github.com/Evil0ctopus/darkages/issues/58)
-for the next task. All six milestone issues are linked in `PLAN.md`.
+for the integration contract and [gathering/fishing issue #59](https://github.com/Evil0ctopus/darkages/issues/59)
+for the current task. All six milestone issues are linked in `PLAN.md`.
 The conversation is not required to recover the agreed direction.
 
 ## Completed in this checkpoint
 
-- Pinned Phaser 3.90.0, lazy-loaded only when the World-tab experimental button is
-  opened. The ordinary game does not load the renderer bundle.
-- Added `data/world-preview.json`, pure collision/movement/action-event logic in
-  `src/worldPreview.js` and renderer/input lifecycle in `src/ui/worldPreview.js`.
-- Added a 96x72-tile sandbox with camera following, solid obstacles, held touch and
-  normalized WASD/arrow movement. Modals, blur, hidden tabs and exit clear input.
-- Save v5 adds only `worldPreview` map/position/facing; legacy progression remains
-  authoritative. Invalid preview positions recover explicitly without resetting
-  inventory/party/travel. Exit, focus loss and page hiding checkpoint position.
-- Animation-event probe demonstrates contact timing without granting items or XP.
-- Added simulation/save/browser coverage and recorded measured sprite/tile sizing.
+- Built connected camp (60x44 tiles) and Whisperwood (100x75 tiles) with walkable
+  transitions, camera bounds, collidable trees/ponds and tree depth sorting.
+- Generated original source sheets and integrated four-direction eight-frame Knight
+  walking, directional axe/sword feedback, ground/path edges, camp props, dummy,
+  water, oak and pine via `tools/slice_world_art.py`.
+  See `art/MANIFEST.md` for exact prompts, source and approval status.
+- Added subtle water animation, reduced-motion handling, map labels and saved
+  map-specific positions. Save v6 migrates the former proving-ground position to
+  camp without changing legacy progress; unknown map positions recover explicitly.
+- Added route/exit/reload, touch, animation and old-save coverage. New tests cover
+  exact range boundaries, compatible targets, all approach directions, no teleport,
+  active/idle rendering depth, tool-change cancellation and a warm old-sheet cache
+  while sampling every walking direction. Asset tests verify content hashes.
+  Existing path joins, reduced motion and unchanged progress remain covered. The
+  preview remains opt-in and shows the Knight regardless of chosen party member.
+- The current local gathering/fishing checkpoint also changes `src/worldPreview.js`,
+  `src/ui/worldPreview.js`, `src/main.js`, `src/save.js`, `data/world-preview.json`,
+  `data/world-art.json`, `tools/slice_world_art.py`, `public/world/stump.png`,
+  save/world unit tests, the browser spec, and the roadmap/handoff/art records.
 
-This is a technical foundation, not the finished world. No new artwork, resource
-gameplay, camp placement, fishing or real-time battle has been built yet.
+The first two generated idle attempts were rejected; both remain preserved in
+`art/sprites/` for provenance, not integrated. The user approved idle v3 and the
+pond shore art; camp prop approval remains pending.
+The experimental world has active tree chopping, foraging and fishing, but no
+construction or real-time battle. Legacy idle gathering remains separate and
+unchanged.
 
 ## Exact next task
 
-M2: generate the directional Knight idle/walk subset of A1 and A2 environment
-art using the saved reference/slicing pipeline. Follow the measured 48px terrain,
-64px character and foot-anchor contract in `art/MANIFEST.md`; record exact prompts,
-source files and provenance. Do not call the standing placeholders finished art.
+The local changes pass 219 unit tests, lint, production build and all 19 browser
+scenarios, including reward messages and bait persistence/cancellation. Fishing v2 was generated from the
+approved knight references and the user likes its current appearance; further
+polish can wait. Next, ask the user to playtest the new reward feedback, optional
+bait and selectable rods, then review foraging and remaining unapproved visuals.
+Chopping the stump prevents regrowth and gives no extra reward; an untouched stump
+still regrows after ten minutes. Existing depleted trees may need another tree or
+ten minutes' regrowth. The preview has separate browser save data.
+Save v9 preserves existing tree timers and fishing assist; in-progress fishing does
+not persist, and catch rewards persist immediately. Do not mark M3 complete until
+the remaining foraging and visual review is resolved.
 
-Build connected camp and Whisperwood maps on the foundation, with safe exits,
-depth sorting and persisted map-specific spawn positions. Extend the single-map
-position validation/migration when adding maps. Preserve the opt-in boundary and
-no-duplicate-reward contract; active gathering comes in M3.
+M2 is not formally complete: the user approved idle v3 and the pond shoreline,
+but the fixed camp prop art has not been explicitly approved. Do not mark the
+milestone issue closed based only on this playtest.
 
 ## Decisions not yet finalized
 
-- Production map layouts and object footprints: M2. Initial tile/frame/zoom and
-  idle/walk frame counts are now recorded in the art manifest.
+- M2 initial maps, tree/dummy footprints and tool range/clip metadata are in
+  `data/world-preview.json`; idle and shore art are approved, camp prop art is not.
+- Chopping reuses the source-sheet stump with generated oak/pine damage and fall
+  images. These and the generated forage, pickup and water-effect art await user
+  playtest approval; the fishing character is liked for now and the connecting line
+  remains procedural.
 - Camp naming, resource regeneration times, construction costs and station unlocks:
   tune within the documented progression, do not invent broad systems in M1.
 - Combat encounter boundaries, defeat penalties and in-fight persistence: M5.
@@ -63,20 +175,49 @@ no-duplicate-reward contract; active gathering comes in M3.
 
 ## Checks and blockers
 
-- Full suite: 192 tests across 25 files; lint; production build; all five browser
-  scenarios passed. Browser checks cover scrolling/collision, close/reopen/reload,
-  touch cancellation, blur/modal interruption and resumption, and position recovery.
-- Production build was also served under `/darkages/`: desktop/mobile assets loaded
-  without HTTP or page errors. Character scale was visually inspected.
-- `npm audit --omit=dev` reported zero runtime vulnerabilities for the pinned
-  renderer and its installed dependency.
+- Base integration for PR #66 reconciles `PLAN.md`, `docs/DESIGN.md`,
+  `art/MANIFEST.md` and this handoff. The documentation-only resolution was
+  checked with `git diff --cached --check`; runtime checks were not rerun.
+- Idle/shore checkpoint: 204 unit tests, lint, production build (via browser
+  runner) and 11 browser scenarios passed. New coverage checks the idle loop,
+  reduced motion and bank-contour collision versus formerly empty corners.
+  Slicing reproduced the runtime PNGs and hash manifest exactly; all 16 idle
+  cells are distinct per direction, transparent, unclipped and foot-aligned.
+  Desktop and mobile pond views were inspected; the user approved idle and shore art.
+- Hotbar checkpoint: 203 unit tests across 26 files, lint, production build and
+  ten browser scenarios passed, including out-of-range no-op, compatible tool
+  selection, no teleport, front-of-target action depth and a cached six-column
+  atlas versus eight-column code. Original source rows and new action atlas inspected.
+- A separate `/darkages/` production build loaded the hotbar icons and versioned
+  directional action artwork without HTTP/page errors after the loading changes.
+- Slicing reproduced every runtime PNG and the generated hash manifest exactly.
+  All 48 directional action cells are transparent, distinct within each clip and
+  unclipped. Foot anchors and mobile side/front contact views were inspected;
+  the player stays visible above the target and the controls fit at 390x844.
+  Walking frames and tile edges were checked earlier.
+- Preview hosting previously failed because Vite rejected the forwarded hostname.
+  Supply the exact private host via `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` when
+  starting Vite preview; do not disable host checks or broadly allow all hosts.
+  Check requests with the forwarded Host header, not just localhost. The production
+  build and action asset respond HTTP 200 for that exact host.
 - Automated secret scanning, coordinated review and CodeQL tools were not available.
   Do not describe unavailable checks as passed.
+- The first full browser run timed out waiting for the service worker while a
+  separate production build was running concurrently. A full rerun without the
+  concurrent build passed all 18 scenarios; the precise cause was not established.
+- Local preview inspection rendered the replacement fishing pose, but its external
+  Google Fonts request failed DNS in this environment.
+- Reward/bait checkpoint: 219 unit tests, lint, production build (via the browser
+  runner), and 19 browser scenarios pass. Rod and bait controls were also inspected
+  at 390x844. Catch weights and the 25% forage bait chance are initial tuning.
 - Vite reports a large lazy Phaser chunk (~1.19MB raw / 318KB gzip). It loads only
   on preview entry; no warning suppression or global bundle-limit increase.
-- No gameplay/art work is blocked by user input at this point. If generation tools
-  or required permissions are unavailable, record that explicitly rather than
-  substituting emoji or labeling placeholder art as finished.
+- The user approved idle v3 and the pond shoreline. Camp prop approval remains
+  pending. Tree harvesting, foraging and fishing checks are recorded locally;
+  219 unit tests, lint, production build and 19 browser scenarios pass. The
+  service-worker/cache scenario passes against the production preview.
+- If generation tools or required permissions are unavailable, record that
+  explicitly rather than substituting emoji or labeling placeholder art as finished.
 - M0 approval is required before starting M1. Experimental M1 PR #64 and M2
   PR #66 were started on stacked branches; they do not establish M0 approval.
 

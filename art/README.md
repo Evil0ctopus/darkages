@@ -4,6 +4,14 @@ For the active scrolling-world overhaul, read [MANIFEST.md](MANIFEST.md) before
 generating assets. It extends this saved workflow with directional animation,
 placement footprints, event timing and exact prompt records. The legacy layouts
 below remain valid for existing assets, not as the specification for new sheets.
+`tools/slice_world_art.py` produces the M2 directional walking, idle, practice action,
+terrain and camp scenery assets, plus M3 forage/fishing poses, pickup and water
+effects, from versioned source sheets; run it with Python and Pillow after changing
+those sources. The practice clips and revised ground are for playtest review, not
+approved final art; see the manifest for measured layouts, anchors and timing.
+The slicer also writes `data/world-art.json` content hashes. Commit that manifest
+with changed runtime images; the preview uses it to avoid stale offline-cached
+sprite layouts. The art test verifies the hashes against the files.
 
 - `concepts/classes-v1.png` - first class concept sheet (AI-generated, original designs)
 - `sprites/classes-sheet-v1.png` - 4x4 sheet, front/back for 8 classes on flat green (#00FF00) for chroma-key cutout

@@ -42,17 +42,60 @@ place, not a source of assets, characters, maps or an exact interface to copy.
   target/prompt and explain failures such as a missing tool, recipe or ingredient.
 - Menus, tactical pause, scene changes and lost focus must not leave movement or
   tool input stuck. Simulation and animation timing must be frame-rate independent.
+- After the first preview playtest, the user chose an animation yard before
+  functional gathering/combat. The next playtest approved the original chop/strike
+  artwork but rejected teleporting test controls and swing occlusion. Current
+  controls use an axe/sword hotbar and one Action button: walk into range of a
+  matching tree/dummy, auto-face it, animate in front of the target and emit one
+  contact. Out of range means no swing/hit, with an explanatory hint. Selecting
+  tools never moves the player and cancels pending action events. The initial
+  preview was feedback-only. The M3 tree slice now persists harvests; practice
+  dummy strikes remain feedback-only and do not change health or inventory.
+- The user liked the revised controls and requested idle animation, shorelines
+  and then active chopping, fishing and placeable camp stations. Four-direction
+  idle and textured pond banks were approved in the Dec 17 playtest; pond collision
+  follows the bank contour. Persistent three-hit tree chopping is implemented in
+  the preview, with one log and one woodcutting XP per contact and ten-minute
+  regrowth. One additional axe contact removes a stump permanently without an
+  extra reward; its collision and regrowth are removed and its state persists.
+  Reachable herb pickups award one herb and 9 foraging XP at the
+  animation contact, have a 25% chance of one basic bait, persist their depletion
+  and return after ten minutes. Their
+  generated pickup icon and four-direction pose are integrated, pending playtest.
+  The preview also has a playable fishing loop with generated action poses and
+  water effects, pending playtest; placement is not implemented.
+- Keep art versions tied to generated file content. The offline worker can
+  otherwise return an older six-column walking atlas to eight-column frame code,
+  displaying sideways poses while the movement direction is unchanged. Check
+  actual loaded atlas dimensions and cover the warm-cache upgrade in the browser.
 
 ### Gathering and fishing
 
 - Trees have hit/remaining-resource states, tool swings and wood-chip effects;
   foraging removes a visible pickup. Collected items must be awarded exactly once.
   Resource regeneration uses persisted state rather than reloading for free yields.
-- Fishing: aim/hold/release cast -> wait for bite -> hook -> reel while managing
-  tension -> land or lose the fish. Species vary struggle patterns; gear improves
-  control. Provide an easier assist mode and equivalent keyboard/touch controls.
+- Current foraging uses reachable herb pickups, one herb and 9 foraging XP per
+  contact, and ten-minute regrowth. The generated pickup sprite and four-direction
+  forage pose sheet are integrated, pending user playtest approval.
+- Show transient item and skill-XP gains above the character on successful gathering
+  contacts and catches; reduced motion uses static feedback.
+- Fishing: aim and hold to cast (or release early) -> wait for bite -> hook -> reel while managing
+  tension -> land or lose the fish. Species vary struggle patterns; the player
+  chooses an owned rod. Basic bait is optional, found while foraging or purchased
+  at a market, and one is consumed and saved when a cast is released. Eligible
+  species depend on the pond and skill; skill, Ironbark rod and bait increase the
+  odds of higher-level fish. Keyboard and
+  held touch controls support the same cast/reel flow. Optional assist is off by
+  default; when enabled it auto-hooks and keeps tension safe, but the player still
+  reels to land the fish.
 - Animate casting, bobber/water response, reeling and catch feedback. Leaving,
   cancelling, pausing and reloading must not duplicate bait, resources or rewards.
+  The current fishing session is transient and interrupted sessions award nothing;
+  catches and the assist preference persist immediately. Save v9 also preserves
+  optional permanent stump removal and migrates older tree timers unchanged. Casts
+  target the visible water inside the shore and use charge to determine distance. Generated
+  character poses and four-phase bobber/splash effects are integrated, pending
+  playtest approval.
 - Active gathering is direct play, not a timer with a decorative sprite. Legacy
   idle gathering remains available during the transition; its long-term role must
   be decided before retiring the old UI. Do not silently run both reward paths.

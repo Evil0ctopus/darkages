@@ -17,8 +17,8 @@ Preserve the existing game during the transition.
 |---|---|---|---|
 | M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
 | [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Not started |
-| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; idle and pond shorelines user-approved; camp prop approval pending |
+| [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented locally; user feedback on stump/fishing is positive; foraging review pending |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
 | [M6: Integration and expansion gate](https://github.com/Evil0ctopus/darkages/issues/60) | M3, M4, M5 | Explore -> gather/fish -> build/craft -> fight -> save/reload works on desktop and touch; user playtest accepted | Not started |
@@ -29,7 +29,7 @@ reprioritizes. Do not generate the full 24-job roster before the slice is accept
 M6 integrates and playtests the combined loop; broad content expansion begins
 only after user approval of that slice.
 
-### M1 checkpoint and next task
+### Current checkpoint and next task
 
 The foundation branch adds a lazy-loaded Phaser 3.90.0 sandbox, data-defined
 96x72-tile proving ground, continuous camera-follow movement, keyboard/held touch
@@ -37,9 +37,43 @@ controls, collision, an animation-event probe and version-5 saved preview positi
 Legacy travel, combat and rewards remain separate. Existing art is explicitly
 temporary; no gathering/building/combat gameplay is implemented in this sandbox.
 
-Next: M2, generate A1 directional idle/walk art and A2 terrain using the measured
-contract in `art/MANIFEST.md`, then replace the proving ground with connected camp
-and forest maps. Do not confuse the technical sandbox with the accepted world.
+M2 has connected camp/forest maps, fixed camp scenery, safe transitions and v6
+map-position migration. In response to the first user playtest, the user selected
+an animation yard before functional gathering/combat. A second playtest liked the
+chop/strike artwork but requested physical hotbar controls and fixed layering.
+The preview now has Axe/Sword selection and one Action button, matching target
+range checks, auto-facing directional swings and front-of-target action rendering.
+Tool selection and Action never teleport the player; too far means no swing/hit.
+The walking-direction glitch was reproduced as a stale cached six-column sheet
+used by eight-column frame code; content-versioned asset URLs and loaded-layout
+checks address it. Eight-frame distance-driven walking, quieter ground/path edges,
+camp scenery and connected maps remain. At the user's choice the prototype originally granted no resources or XP. M3 now
+adds persistent tree harvesting, optional permanent stump removal, reachable herb
+foraging and playable fishing. Item and XP rewards briefly appear above the player.
+Fishing includes selectable owned rods, optional basic bait from markets or
+foraging (spent at cast release), and skill/rod/bait-weighted fish selection.
+Fishing includes visible-water pond targeting,
+held/full-charge or early-release casting and reeling, bite/hook/
+tension/catch-or-loss states, fish rewards, and saved assist preference (off by
+default; when enabled, it auto-hooks and keeps tension safe while still requiring
+reeling). In-progress casts/fights are transient and never grant rewards when
+interrupted; catches are saved immediately. Save format v9 carries the assist
+setting and permanently removed stumps in the shared persisted resource
+state. Dummy strikes remain feedback-only. Placement and real-time battle are not
+implemented. The user approved the four-direction idle sheet and textured pond
+shorelines in the Dec 17 playtest; camp prop approval remains pending. Generated
+forage/fishing action sheets are integrated. After the
+user reported an off-model fishing character, a replacement was generated using
+the approved knight artwork as reference; the user likes it for now, with further
+refinement possible later. After being asked to playtest stump removal and fishing,
+the user said they liked it; foraging art still needs review. Desktop
+and phone visual inspection corrected missing herb textures and premature
+tree-stump rendering; reduced-motion fishing effects now stay still. The user
+accepted the character-to-tree scale but found the stump too large; its visible
+size and the damage-frame proportions have been corrected, and the user said the
+proportions look good. Use the character/tree
+relationship as the reference when reviewing other world objects. See
+`docs/HANDOFF.md` and `art/MANIFEST.md`.
 
 ### Checkpoint and release rules
 
