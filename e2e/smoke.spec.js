@@ -68,3 +68,19 @@ test("explores Whisperwood and gathers with keyboard and touch controls", async 
   await expect(page.locator("#map .node").first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("service worker serves fresh sprites instead of a stale cached copy", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  const result = await page.evaluate(async () => {
+    const url = new URL("sprites/knight_front_anim.png", location.href).href;
+    const real = await (await fetch(url)).blob();
+    for (const name of await caches.keys()) {
+      await (await caches.open(name)).put(url, new Response(new Blob(["stale"]), { headers: { "content-type": "image/png" } }));
+    }
+    return { size: real.size, served: (await (await fetch(url)).blob()).size };
+  });
+  expect(result.served).toBe(result.size);
+});
