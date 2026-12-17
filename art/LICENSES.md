@@ -28,6 +28,8 @@
 | `sprites/world-knight-walk-v1.png` → `public/world/knight-walk.png` | AI-generated original, using `public/sprites/knight_front.png` as reference | Four-direction walking; sliced by `tools/slice_world_art.py`; review pending |
 | `sprites/world-forest-tiles-v1.png` → `public/world/{grass,path,water,oak,pine}.png` | AI-generated original, using `public/tiles/forest_a.png` as reference | Forest source sheet, sliced by `tools/slice_world_art.py`; review pending |
 | `sprites/world-knight-idle-rejected-v1.png` | AI-generated original, using `sprites/world-knight-walk-v1.png` as reference | Rejected: generated six-column walking poses rather than requested idle sheet; not shipped |
+| `sprites/world-knight-idle-rejected-v2.png` | AI-generated original, using `sprites/world-knight-walk-v1.png` as reference | Rejected: uneven layout, inconsistent directions and background contamination; not shipped |
+| `sprites/world-camp-props-v1.png` → `public/world/{tent,campfire,signpost,flowers}.png` | AI-generated original, using `sprites/world-forest-tiles-v1.png` as reference | Camp scenery sliced by `tools/slice_world_art.py`; review pending |
 
 No third-party, ripped, traced or recolored sprites are used. Inspiration (StepCraft look, tactics-style jobs) is mechanical/stylistic only; all names and characters are original.
 

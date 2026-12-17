@@ -17,7 +17,7 @@ Preserve the existing game during the transition.
 |---|---|---|---|
 | M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
 | [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
-| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; connected maps and walking art on branch, idle and shoreline art pending |
+| [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | In progress; connected maps, walking art and fixed camp props on branch, idle and shoreline art pending |
 | [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
 | [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
@@ -39,8 +39,8 @@ temporary; no gathering/building/combat gameplay is implemented in this sandbox.
 M2 now has connected camp/forest maps, original generated directional walking and
 forest art, safe transitions and v6 map-position migration on the M2 branch. It
 remains an experimental preview with no active gathering, fishing, construction
-or combat. The idle art generation attempt did not produce idle frames and is
-preserved as rejected; stationary characters use a static walk frame. Shoreline
+or combat. Two idle art generation attempts did not produce usable idle frames and
+are preserved as rejected; stationary characters use a static walk frame. Shoreline
 transitions, richer camp art, and user playtesting/approval remain before M2 can
 be called complete. See `docs/HANDOFF.md` and `art/MANIFEST.md`.
 

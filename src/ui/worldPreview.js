@@ -107,6 +107,9 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
           this.load.image("water", `${base}world/water.png`);
           this.load.image("oak", `${base}world/oak.png`);
           this.load.image("pine", `${base}world/pine.png`);
+          for (const prop of ["tent", "campfire", "signpost", "flowers"]) {
+            this.load.image(prop, `${base}world/${prop}.png`);
+          }
           this.load.spritesheet("walk", `${base}world/knight-walk.png`, { frameWidth: 64, frameHeight: 64 });
           this.load.spritesheet("probe", `${base}sprites/knight_front_anim.png`, { frameWidth: 128, frameHeight: 128 });
         }
@@ -158,6 +161,10 @@ export function createWorldPreview({ root, getPosition, onPosition, onCheckpoint
               this.scenery.push(this.add.image((x + w / 2) * tile, (y + h) * tile, kind)
                 .setOrigin(0.5, 1).setDepth((y + h) * tile));
             }
+          }
+          for (const decoration of map.decorations ?? []) {
+            this.scenery.push(this.add.image((decoration.x + 0.5) * tile, (decoration.y + 1) * tile, decoration.kind)
+              .setOrigin(0.5, 1).setDepth(-7));
           }
           for (const mark of map.landmarks) {
             this.scenery.push(this.add.text(mark.x * tile, mark.y * tile, mark.label, {

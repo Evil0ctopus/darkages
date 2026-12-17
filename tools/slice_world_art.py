@@ -71,6 +71,28 @@ def make_tiles():
         out.save(OUTPUT / f"{name}.png")
 
 
+def make_camp_props():
+    source = Image.open(SOURCES / "world-camp-props-v1.png").convert("RGBA")
+    if source.size != (1254, 1254):
+        raise ValueError(f"Unexpected camp sheet dimensions: {source.size}")
+    for name, column, row, size in [
+        ("tent", 0, 0, (112, 112)),
+        ("campfire", 1, 0, (48, 48)),
+        ("signpost", 0, 1, (48, 80)),
+        ("flowers", 1, 1, (48, 48)),
+    ]:
+        cell = crisp_alpha(source.crop((column * 627, row * 627, (column + 1) * 627, (row + 1) * 627)))
+        bounds = cell.getbbox()
+        if not bounds:
+            raise ValueError(f"Empty camp prop source: {name}")
+        prop = cell.crop(bounds)
+        prop.thumbnail(size, Image.Resampling.NEAREST)
+        output = Image.new("RGBA", size)
+        output.alpha_composite(prop, ((size[0] - prop.width) // 2, size[1] - prop.height))
+        output.save(OUTPUT / f"{name}.png")
+
+
 if __name__ == "__main__":
     make_walk_sheet()
     make_tiles()
+    make_camp_props()

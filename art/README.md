@@ -5,7 +5,7 @@ generating assets. It extends this saved workflow with directional animation,
 placement footprints, event timing and exact prompt records. The legacy layouts
 below remain valid for existing assets, not as the specification for new sheets.
 `tools/slice_world_art.py` produces the M2 directional walking and environment
-assets from the versioned source sheets; run it with Python and Pillow after
+and camp scenery assets from the versioned source sheets; run it with Python and Pillow after
 changing those sources.
 
 - `concepts/classes-v1.png` - first class concept sheet (AI-generated, original designs)

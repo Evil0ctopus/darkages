@@ -13,6 +13,13 @@
 - Live baseline: the original idle/tactical game plus the merged small Whisperwood
   prototype. The user rejected that prototype as too small; do not expand it into
   another fixed-screen board.
+- A new generated tent, unlit fire ring, signpost and flowers now add fixed camp
+  scenery; these are not placeable or usable. Tent/fire/sign have collision, and
+  an old preview position inside them triggers the existing explicit position
+  recovery without changing legacy progress.
+- A private, temporary forwarded preview was started for user playtesting. Its
+  separate origin uses separate browser storage; it is not the live game or a
+  durable deployment. The forwarded address may expire with the session.
 
 ## Read to resume
 
@@ -36,14 +43,15 @@ The conversation is not required to recover the agreed direction.
   remains opt-in, shows the Knight regardless of chosen party member and does not
   grant resources or affect legacy travel/combat/rewards.
 
-The generated idle attempt was rejected: the model returned walking poses, not
-idle frames. It is preserved in `art/sprites/` for provenance, not integrated.
+Both generated idle attempts were rejected; the second has five uneven columns,
+inconsistent directions and background contamination. They are preserved in
+`art/sprites/` for provenance, not integrated.
 The experimental world has no active gathering, fishing, construction or battle.
 
 ## Exact next task
 
 Finish M2 before claiming the milestone complete: produce and verify genuine
-four-direction idle frames (the recorded first attempt is unsuitable), add
+four-direction idle frames (both recorded attempts are unsuitable), add
 shoreline/path-edge transitions and richer original camp scenery, then playtest
 with the user. Record each source, prompt and output in `art/MANIFEST.md`.
 
@@ -64,6 +72,11 @@ gathering and active gathering pay for the same action.
 
 ## Checks and blockers
 
+- Camp-props checkpoint: 197 unit tests, lint, production build and all seven
+  browser scenarios passed. The source slicing is deterministic; alpha bounds
+  and desktop camp layout were inspected. The preview server and tent asset
+  returned HTTP 200 locally. Automated secret scanning, coordinated review and
+  CodeQL tools were unavailable.
 - Full suite: 196 tests across 26 files, lint and production build passed; all
   seven browser scenarios passed. After refining the path texture, the focused
   art and connected-world browser tests passed again.

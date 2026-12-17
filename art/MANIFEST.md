@@ -1,8 +1,8 @@
 # World overhaul art manifest
 
-Status at M2: a generated directional walk sheet and basic environment sheet are
-integrated in the experimental preview. Neither is user-approved. A separately
-generated idle sheet was rejected; stationary characters use a static walk frame.
+Status at M2: a generated directional walk sheet, basic environment and camp props
+are integrated in the experimental preview. None is user-approved. Both separately
+generated idle sheets were rejected; stationary characters use a static walk frame.
 Existing derived eight-frame battle strips remain legacy assets, not proof that
 the other action animations below are complete.
 
@@ -55,7 +55,7 @@ explicitly if the first production batch reveals readability problems.
 | ID | Assets and required states | Needed by | Status |
 |---|---|---|---|
 | A1 | Knight: four-direction idle/walk, chop, forage, cast/wait/reel/catch, basic attack, block, dodge, ability, hurt and defeat | M2/M3/M5 | Walk generated/integrated; idle rejected; other actions planned; user approval pending |
-| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Basic grass/path/water/oak/pine generated/integrated; shoreline, path edges, other props and user approval pending |
+| A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Basic terrain, trees and camp props generated/integrated; shoreline, path edges and user approval pending |
 | A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Planned |
 | A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Planned |
 | A5 | Tent, chest open/closed, campfire idle/working, workbench idle/working; fence, path, lamp and flower decoration set | M4 | Planned |
@@ -159,3 +159,44 @@ from the repository, so record every new prompt at generation time.
   or dramatic pose changes. Source sheet for programmatic slicing, not a mockup.”
 - Result was a 6x4 walking-like sheet rather than 4x4 idle poses. Preserved for
   provenance but rejected, not sliced, not integrated and not approved.
+
+### A1 idle attempt v2 — rejected
+
+- Source: `art/sprites/world-knight-idle-rejected-v2.png`; reference:
+  `art/sprites/world-knight-walk-v1.png`; generated with the image-generation
+  tool (underlying model undisclosed).
+- Exact prompt: “Create an ORIGINAL pixel-art animation source sheet for Darkages.
+  Use the supplied Darkages knight sheet as character design and palette reference,
+  not as a layout template. Exactly FOUR columns by FOUR rows, 16 separated full-body
+  sprites on transparent background. Row order front, left, right, back. Each row
+  depicts the SAME standing knight with feet together, firmly planted, at the same
+  fixed position and size in every frame. Show only subtle breathing and a blink;
+  absolutely NO walking, stepping, stride, swinging legs, weapon, shield, or changing
+  direction within a row. Precise evenly spaced grid, substantial padding, consistent
+  blue-and-gold armor, crisp chunky pixel-art. No text, gridlines, scenery, or extra
+  characters. Source sheet for programmatic slicing, not a mockup.”
+- Result: five uneven columns, inconsistent directions and visible background/glow
+  contamination. Preserved, but not sliced, integrated or approved.
+
+### Camp props v1
+
+- Source: `art/sprites/world-camp-props-v1.png`; reference:
+  `art/sprites/world-forest-tiles-v1.png`; generated with the image-generation tool
+  (underlying model undisclosed).
+- Exact prompt: “Generate an ORIGINAL pixel-art source sheet for Darkages camp scenery,
+  using the supplied forest tile sheet only as a color and visual-style reference.
+  Transparent background, exactly four large separated objects in a 2 by 2 grid,
+  centered in their cells: top left a simple canvas wilderness tent with wooden
+  supports; top right an unlit stone campfire ring with stacked firewood; bottom left
+  a small wooden trail signpost; bottom right a cluster of woodland wildflowers.
+  Top-down adventure game perspective, chunky pixels, dark outlines, warm earth and
+  woodland colors, no people, no text, no ground or scenery background, no gridlines
+  or shadows outside each object. These are isolated objects for programmatic slicing,
+  not a scene.”
+- Source grid 1254x1254, cells 627x627. `python3 tools/slice_world_art.py`
+  produces `public/world/tent.png` (112x112), `campfire.png` (48x48),
+  `signpost.png` (48x80), and `flowers.png` (48x48), bottom-center anchored.
+  Tent collision is 2x1 tiles; fire and sign are 1x1; flowers are decorative.
+  These are fixed scenery, not placeable or functioning stations.
+- Status: generated and integrated; user approval pending. Shoreline and path
+  transitions remain unfinished.

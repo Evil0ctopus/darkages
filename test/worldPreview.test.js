@@ -40,6 +40,19 @@ describe("scrolling world simulation", () => {
     expect(previewPosition({ ...previewSpawn(), gold: 999 }).position).not.toHaveProperty("gold");
   });
 
+  it("blocks the new camp props and explicitly recovers a position they now occupy", () => {
+    const camp = previewMap.maps.camp;
+    for (const kind of ["tent", "campfire", "signpost"]) {
+      const prop = camp.obstacles.find((obstacle) => obstacle.kind === kind);
+      const x = (prop.x + prop.width / 2) * previewMap.tileSize;
+      const y = (prop.y + prop.height / 2) * previewMap.tileSize;
+      expect(canStand(x, y, camp)).toBe(false);
+      expect(previewPosition({ map: "camp", x, y, facing: "down" })).toEqual({
+        position: previewSpawn(), recovered: true,
+      });
+    }
+  });
+
   it("transitions in both directions into safe, non-triggering positions", () => {
     const campExit = { map: "camp", x: 2800, y: 360, facing: "right" };
     const forest = transitionPreview(campExit);

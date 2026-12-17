@@ -14,10 +14,20 @@ describe("connected-world art", () => {
     for (const tile of ["grass", "path", "water"]) {
       expect(pngSize(`public/world/${tile}.png`)).toEqual([192, 192]);
     }
+    const sizes = {
+      oak: [112, 144], pine: [112, 144], tent: [112, 112],
+      campfire: [48, 48], signpost: [48, 80], flowers: [48, 48],
+    };
     for (const map of Object.values(previewMap.maps)) {
       for (const { kind } of map.obstacles) {
-        expect(["pond", "oak", "pine"]).toContain(kind);
-        if (kind !== "pond") expect(pngSize(`public/world/${kind}.png`)).toEqual([112, 144]);
+        if (kind !== "pond") {
+          expect(sizes[kind]).toBeDefined();
+          expect(pngSize(`public/world/${kind}.png`)).toEqual(sizes[kind]);
+        }
+      }
+      for (const { kind } of map.decorations ?? []) {
+        expect(sizes[kind]).toBeDefined();
+        expect(pngSize(`public/world/${kind}.png`)).toEqual(sizes[kind]);
       }
     }
   });
