@@ -91,17 +91,20 @@ for (const [job, skill, family, options] of [
     const initialLabel = await cell.getAttribute("aria-label");
     if (family === "arrow" || family === "fire") {
       await page.evaluate(() => {
-        window.projectileXs = [];
+        window.projectileDistance = null;
         const observer = new MutationObserver((changes) => {
           for (const change of changes) {
             for (const el of change.addedNodes) {
               if (!el.matches?.(".battle-effect:not(.impact)")) continue;
-              const sample = () => {
-                if (!el.isConnected) return;
-                window.projectileXs.push(el.getBoundingClientRect().left);
-                requestAnimationFrame(sample);
-              };
-              requestAnimationFrame(sample);
+              // Sample both endpoints directly: busy CI may skip intermediate frames.
+              const animation = el.getAnimations()[0];
+              animation.pause();
+              animation.currentTime = 0;
+              const start = el.getBoundingClientRect().left;
+              animation.currentTime = animation.effect.getTiming().duration;
+              window.projectileDistance = el.getBoundingClientRect().left - start;
+              animation.currentTime = 0;
+              animation.play();
             }
           }
         });
@@ -127,7 +130,7 @@ for (const [job, skill, family, options] of [
     await expect(page.locator(`.battle-effect.effect-${family}.impact`)).toBeVisible();
     await expect(cell).not.toHaveAttribute("aria-label", initialLabel);
     if (family === "arrow" || family === "fire") {
-      expect(await page.evaluate(() => window.projectileXs.at(-1) - window.projectileXs[0])).toBeGreaterThan(100);
+      expect(await page.evaluate(() => window.projectileDistance)).toBeCloseTo(192, 0);
     }
     await expect(page.locator("#battle")).toHaveAttribute("aria-busy", "false");
     expect(errors).toEqual([]);

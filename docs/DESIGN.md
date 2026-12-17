@@ -2,6 +2,165 @@
 
 Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipeline in [art/README.md](../art/README.md).
 
+## Active design: world overhaul (agreed 2026-12-17)
+
+This section supersedes the original vision below for new development. Existing
+systems remain available until replacements are integrated, verified and approved.
+Stardew Valley is a reference for direct movement, interaction and a sense of
+place, not a source of assets, characters, maps or an exact interface to copy.
+
+### Experience and first playable scope
+
+- The world is the primary play surface: top-down movement, camera following the
+  player, connected regions, readable paths and physical resource interactions.
+  The earlier fixed 7x6 clearing was rejected as too small.
+- Use Phaser alongside the existing Vite/JS application. Keep simulation, content
+  definitions, saves and DOM menus separate from scene rendering.
+- First deliver a spacious personal camp connected to Whisperwood, one playable
+  hero and one companion, chopping/foraging, fishing, basic crafting/building,
+  and animated encounters with a slime and wolf. Port Haven is the next region,
+  not a prerequisite for proving that complete loop.
+- Working title: "camp". Players decorate and develop it into a settlement; no
+  final settlement name, automatic visual tier upgrade or mandatory survival
+  upkeep is implied.
+- Preserve inventory, jobs, party progression, quests and equipment where
+  compatible. Real-time combat needs an explicit balance pass; do not blindly
+  translate turn counts, speed stats or existing encounter difficulty.
+
+### World, controls and interaction
+
+- Smooth movement with keyboard and touch at first. Keep an input-action boundary
+  so controller support can follow; do not claim controller support before tested.
+- Camera follows within map bounds. World size and zoom must provide meaningful
+  exploration rather than show the entire area as a board. In M2, Whisperwood
+  itself must span at least three viewport widths and heights at normal desktop
+  zoom, with connected paths, off-screen destinations and readable characters on
+  a phone.
+- Terrain, placed objects and characters use explicit collision footprints. Tall
+  trees/buildings draw above a passing character where appropriate.
+- Interact with a reachable object in the character's facing direction. Show
+  target/prompt and explain failures such as a missing tool, recipe or ingredient.
+- Menus, tactical pause, scene changes and lost focus must not leave movement or
+  tool input stuck. Simulation and animation timing must be frame-rate independent.
+- After the first preview playtest, the user chose an animation yard before
+  functional gathering/combat. The next playtest approved the original chop/strike
+  artwork but rejected teleporting test controls and swing occlusion. Current
+  controls use an axe/sword hotbar and one Action button: walk into range of a
+  matching tree/dummy, auto-face it, animate in front of the target and emit one
+  contact. Out of range means no swing/hit, with an explanatory hint. Selecting
+  tools never moves the player and cancels pending action events. The initial
+  preview was feedback-only. The M3 tree slice now persists harvests; practice
+  dummy strikes remain feedback-only and do not change health or inventory.
+- The user liked the revised controls and requested idle animation, shorelines
+  and then active chopping, fishing and placeable camp stations. Four-direction
+  idle and textured pond banks were approved in the Dec 17 playtest; pond collision
+  follows the bank contour. Persistent three-hit tree chopping is implemented in
+  the preview, with one log and one woodcutting XP per contact and ten-minute
+  regrowth. One additional axe contact removes a stump permanently without an
+  extra reward; its collision and regrowth are removed and its state persists.
+  Reachable herb pickups award one herb and 9 foraging XP at the
+  animation contact, have a 25% chance of one basic bait, persist their depletion
+  and return after ten minutes. Their
+  generated pickup icon and four-direction pose are integrated, pending playtest.
+  The preview also has a playable fishing loop with generated action poses and
+  water effects, pending playtest; placement is not implemented.
+- Keep art versions tied to generated file content. The offline worker can
+  otherwise return an older six-column walking atlas to eight-column frame code,
+  displaying sideways poses while the movement direction is unchanged. Check
+  actual loaded atlas dimensions and cover the warm-cache upgrade in the browser.
+
+### Gathering and fishing
+
+- Trees have hit/remaining-resource states, tool swings and wood-chip effects;
+  foraging removes a visible pickup. Collected items must be awarded exactly once.
+  Resource regeneration uses persisted state rather than reloading for free yields.
+- Current foraging uses reachable herb pickups, one herb and 9 foraging XP per
+  contact, and ten-minute regrowth. The generated pickup sprite and four-direction
+  forage pose sheet are integrated, pending user playtest approval.
+- Show transient item and skill-XP gains above the character on successful gathering
+  contacts and catches; reduced motion uses static feedback.
+- Fishing: aim and hold to cast (or release early) -> wait for bite -> hook -> reel while managing
+  tension -> land or lose the fish. Species vary struggle patterns; the player
+  chooses an owned rod. Basic bait is optional, found while foraging or purchased
+  at a market, and one is consumed and saved when a cast is released. Eligible
+  species depend on the pond and skill; skill, Ironbark rod and bait increase the
+  odds of higher-level fish. Keyboard and
+  held touch controls support the same cast/reel flow. Optional assist is off by
+  default; when enabled it auto-hooks and keeps tension safe, but the player still
+  reels to land the fish.
+- Animate casting, bobber/water response, reeling and catch feedback. Leaving,
+  cancelling, pausing and reloading must not duplicate bait, resources or rewards.
+  The current fishing session is transient and interrupted sessions award nothing;
+  catches and the assist preference persist immediately. Save v9 also preserves
+  optional permanent stump removal and migrates older tree timers unchanged. Casts
+  target the visible water inside the shore and use charge to determine distance. Generated
+  character poses and four-phase bobber/splash effects are integrated, pending
+  playtest approval.
+- Active gathering is direct play, not a timer with a decorative sprite. Legacy
+  idle gathering remains available during the transition; its long-term role must
+  be decided before retiring the old UI. Do not silently run both reward paths.
+
+### Player-built camp, storage and crafting
+
+- Grid-snapped placement with a footprint preview, valid/invalid feedback and
+  rotation only for orientations with matching art and collision definitions.
+- Begin with a tent, chest, campfire, workbench, paths and a small decoration set.
+  Subsequent station unlocks include furnace, anvil, kitchen and alchemy bench.
+- Moving owned objects costs nothing. Dismantling returns construction materials,
+  but must not duplicate contents, in-progress ingredients or completed products.
+- Prevent overlaps and blocked entrances/access routes. Chests are named, hold
+  persisted contents and cannot be removed while holding items without an explicit
+  safe transfer. Capacity failures are visible and never destroy items.
+- Craft at reachable stations. Show recipe requirements, batches, queues and
+  production state. Nearby-storage crafting is a later upgrade with a documented
+  range and deterministic ingredient consumption, not a first-slice requirement.
+- Camp production is the primary new offline loop. Use persisted timestamps,
+  explicit input reservations and exactly-once claims. Retain the current 12-hour
+  offline cap and 1x offline policy unless a change is intentionally approved by
+  the user and documented.
+- Crafting finishing challenges are optional and deferred; do not force a minigame
+  on every batch. Station animations should visibly distinguish idle and working.
+- Companion downtime presence is planned after the core placement/production slice.
+
+### Combat direction
+
+- Real-time party combat with tactical pause: directly control a hero, switch to
+  the companion, and pause to issue commands. Companion behavior must be predictable
+  and visible rather than silently spending scarce consumables.
+- First slice: Knight with basic attack, block/dodge and one ability; White Healer
+  companion with follow, attack and heal; slime and wolf with distinct readable
+  attacks. Exact costs, cooldowns and controls are tuned during M5.
+- Attacks have wind-up, impact/release and recovery phases. Apply damage once at
+  the impact event; projectiles resolve on collision. Interruptions cancel pending
+  events. Pause must freeze gameplay and resume without repeated damage.
+- Supported actions require idle, movement, action, hurt and defeat animations;
+  include weapon/spell effects, telegraphs and target reactions. No unanimated
+  ability should ship as a supposedly finished part of this slice.
+- Preserve the old tactical battle and in-progress battle saves while the new mode
+  is experimental. Decide encounter boundaries, defeat penalties and save/resume
+  during combat in M5 before implementing persistence for real-time fights.
+
+### Persistence, art and completion
+
+- Persist map/position, changed resource nodes, placed objects, chest contents and
+  production queues through versioned migrations. Validate loaded data and surface
+  recovery errors; never overwrite a failed migration with a fresh success-shaped save.
+- Support old saves and export/import; switching between legacy and experimental
+  entry points must not duplicate rewards or strand the player.
+- Generate original art using the saved pipeline, extended for proper directional
+  and multi-frame animation. See [art manifest](../art/MANIFEST.md). Frame dimensions,
+  origins and event timing must be fixed before producing sheets at scale.
+- Verify desktop/touch gameplay, reduced motion, reload/offline behavior and asset
+  loading under the deployed `/darkages/` base path.
+- User approval of the integrated slice is required before broad content expansion
+  or replacing the live experience. No overhaul runtime or new art exists at M0.
+
+## Historical design and implementation reference
+
+The sections below describe the original idle/tactical game. Their vision,
+animation assumptions and historical content counts do not override the active
+overhaul above. Data-format and mechanics references still apply to legacy mode.
+
 ## Vision
 **StepCraft's RPG loop + a tactics job system, driven by time instead of steps.**
 - From StepCraft (Android): world map of towns/areas, travel between them, idle gathering skills (woodcutting, mining, fishing, foraging), crafting (smithing, cooking, alchemy), inventory, skill levels, and its chunky colorful pixel-art look. Steps are replaced by **real time**: travel and actions take minutes and keep progressing while the tab is closed.

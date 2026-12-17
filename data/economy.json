@@ -17,7 +17,7 @@
     "starforged_blade": 1400, "starforged_plate": 1600, "star_pendant": 1300,
     "ember_core": 320, "ember_blade": 2200, "ember_plate": 2500, "ember_charm": 2000
   },
-  "buy": { "herb": 5, "oak_log": 5, "copper_ore": 7, "minnow": 5, "healing_potion": 25 },
+  "buy": { "herb": 5, "basic_bait": 5, "oak_log": 5, "copper_ore": 7, "minnow": 5, "healing_potion": 25 },
   "tools": {
     "copper_axe": { "name": "Copper axe", "skill": "woodcutting", "speed": 0.8, "gold": 40, "materials": { "copper_bar": 2 } },
     "iron_axe": { "name": "Iron axe", "skill": "woodcutting", "speed": 0.6, "gold": 150, "materials": { "iron_bar": 3 } },

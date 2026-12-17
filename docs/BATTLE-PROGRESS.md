@@ -4,8 +4,10 @@
 
 Branch: `copilot/animated-battles`, based on `main` plus the separate sprite-cache
 fix. Keep this independent of the unfinished scrolling-world M2/M3 branch.
-Worktree: `/tmp/darkages-swfix`. No merge or deployment is authorized. This first
-pass is a local checkpoint, not published to the live game or world preview.
+Worktree: `/tmp/darkages-swfix`. The user approved the shared-effect first pass
+and requested release on 2026-12-17. Unique skill animations are explicitly
+deferred. Current `main`, including the world preview and cache fix, is integrated;
+release validation and publication are the next task.
 
 Goal: original, readable tactical battles in which allies and enemies stay alive
 in idle poses, move between tiles, visibly perform their chosen attack, and react
@@ -27,7 +29,7 @@ motion.
 - [x] Preserve saves during playback; prevent duplicate actions while animating.
 - [x] Cover desktop, touch, reduced motion, and saved-battle resume.
 - [x] Run focused tests, lint, production build, and browser regression coverage.
-- [ ] User playtest and approval of the first animation pass.
+- [x] User playtest and approval of the first animation pass (2026-12-17).
 - [ ] Further art polish / distinct multi-frame character poses after playtest.
 
 ## Current findings
@@ -45,7 +47,7 @@ do not describe that hypothesis as a confirmed live diagnosis.
 
 ## Next task
 
-Prepare the first animation pass for user playtest. Shared
+Release the approved first animation pass. Shared
 procedural effects and existing derived unit strips are integrated; bespoke
 multi-frame walking, weapon swings and casting art are still future polish, not
 completed work. No new character art has been generated.
@@ -77,7 +79,16 @@ impact.
   tools were unavailable. Combat/presentation integration was reviewed directly;
   do not label unavailable automated checks as passed.
 
-Remaining: user visual/feel approval; bespoke multi-frame character motion and
-pixel-art effect polish; confirmation of the live missing-art issue after a
-separately approved deployment. The existing scrolling-world preview remains
-unchanged. No M2, M3 or M5 milestone is marked complete by this work.
+Release integration check (2026-12-17): current `main` is merged without removing
+the world preview. All 223 unit tests, lint and production build pass. Integrated
+browser runs exposed the previously reported world camera-readiness and
+service-worker-controller flakes. The camera test passed on rerun; the worker
+test remains intermittent. A new arrow-test assertion also proved sensitive to
+skipped animation frames under load; it now seeks the real animation endpoints
+and verifies the exact 192-pixel trip instead of depending on frame sampling.
+Arrow/fire browser checks pass after that test-only correction.
+
+Remaining after release: bespoke multi-frame character motion, unique skill
+effects and pixel-art polish (explicitly deferred by the user); confirmation of
+the live missing-art issue after deployment. No M2, M3 or M5 milestone is marked
+complete by this work.
