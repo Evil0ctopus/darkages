@@ -17,6 +17,25 @@
     <div id="hero-select" hidden></div>
     <div id="event-modal" hidden></div>
     <div id="toasts" role="status" aria-live="polite"></div>
+    <div id="world-preview" role="dialog" aria-modal="true" aria-labelledby="preview-title" hidden>
+      <div class="preview-header">
+        <div><h2 id="preview-title">Scrolling world foundation</h2>
+          <p>Experimental sandbox. Temporary artwork; no gathering, building or combat rewards.</p></div>
+        <button class="preview-close">Return to game</button>
+      </div>
+      <div class="preview-stage"></div>
+      <div class="preview-footer">
+        <div><p>Move: WASD / arrows or hold the direction buttons. Escape returns to the game.</p>
+          <p class="preview-status" role="status" aria-live="polite"></p>
+          <button class="preview-action">Test animation (E)</button></div>
+        <div class="preview-controls" role="group" aria-label="World movement">
+          <button data-preview-dir="up" aria-label="Walk up">↑</button>
+          <button data-preview-dir="left" aria-label="Walk left">←</button>
+          <button data-preview-dir="down" aria-label="Walk down">↓</button>
+          <button data-preview-dir="right" aria-label="Walk right">→</button>
+        </div>
+      </div>
+    </div>
     <main>
       <header>
         <h1>Darkages</h1>
@@ -36,6 +55,7 @@
       <section id="guide" hidden></section>
       <nav id="tabs" role="tablist" aria-label="Sections (keys 1-6)"></nav>
       <div class="panel" id="p-world">
+        <button id="open-world-preview">Try scrolling world (experimental)</button>
         <div id="map-scroll">
           <div id="map-wrap">
             <div id="map"></div>

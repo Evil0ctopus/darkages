@@ -45,6 +45,21 @@ describe("save storage", () => {
 });
 
 describe("save migration and import", () => {
+  it("migrates the preview field without changing legacy progress and preserves it through storage and export", async () => {
+    const old = {
+      version: 4, location: "forest", lastTick: 100, speed: 2,
+      inventory: { herb: 5 }, party: [{ id: "knight", xp: 120 }], battle: { turn: 4 },
+    };
+    const migrated = migrate(old);
+    expect(migrated).toEqual({ ...old, version: SAVE_VERSION, worldPreview: null });
+    const saved = { ...migrated, worldPreview: { map: "proving-ground", x: 400, y: 700, facing: "left" } };
+    saveState(saved);
+    expect(loadState("harbor")).toEqual(saved);
+    expect(importSave(exportSave(saved))).toEqual(saved);
+    const { importCode, shareCode } = await import("../src/save.js");
+    expect(await importCode(await shareCode(saved))).toEqual(saved);
+  });
+
   it("upgrades a v1 save step by step without touching existing progress", () => {
     const v1 = { version: 1, location: "forest", lastTick: 5, gold: 40, inventory: { herb: 3 }, party: [{ id: "knight", xp: 120 }] };
     const up = migrate(v1);

@@ -34,6 +34,7 @@ import { renderQuests } from "./ui/quests.js";
 import { showHeroSelect } from "./ui/heroSelect.js";
 import { nextStep } from "./guide.js";
 import { forestEntrance, moveInForest, nearbyForestSpots } from "./explore.js";
+import { createWorldPreview } from "./ui/worldPreview.js";
 
 const loaded = loadState(world.start);
 const startedAt = Date.now();
@@ -52,6 +53,22 @@ const battleUi = createBattleUi($("battle"), (finished) => {
   state = { ...state, battle };
 });
 const busy = () => !!state.travel || battleUi.isActive();
+const worldPreview = createWorldPreview({
+  root: $("world-preview"),
+  getPosition: () => state.worldPreview,
+  onPosition: (position) => { state = { ...state, worldPreview: position }; },
+  onCheckpoint: () => {
+    if (!saveState(state)) toast("Could not save world position. Use Export to keep your progress.");
+  },
+  isBlocked: () => busy() || !!state.event,
+  onError: (message) => toast(esc(message)),
+  onRecover: () => toast("Saved preview position was invalid. Returned to the clearing; your other progress is unchanged."),
+});
+$("open-world-preview").onclick = () => {
+  if (busy() || state.event) return toast("Finish travelling, battle or the current event before opening the world preview.");
+  if (!state.party?.length) return toast("Choose your first hero before opening the world preview.");
+  worldPreview.open();
+};
 
 // ---- UI state ---------------------------------------------------------------------------
 const ui = { tab: "world", sub: null, sel: state.location, member: null, recruiting: false, explore: forestEntrance() };
@@ -244,6 +261,7 @@ document.addEventListener("change", (e) => {
 
 // Keys 1-6 switch tabs unless a field is focused, a modal is open or a battle is running.
 document.addEventListener("keydown", (e) => {
+  if (!$("world-preview").hidden) return;
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
   if (battleUi.isActive() || !$("hero-select").hidden || !$("event-modal").hidden) return;
   const direction = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" }[e.key];

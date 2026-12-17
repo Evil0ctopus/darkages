@@ -1,6 +1,6 @@
 # World overhaul art manifest
 
-Status at M0: requirements only. No new artwork has been generated, integrated or
+Status at M1: requirements only. No new artwork has been generated, integrated or
 approved. Existing art and derived eight-frame strips remain legacy assets, not
 proof that the directional animation requirements below are complete.
 
@@ -20,6 +20,34 @@ the concrete values needed for the initial M2 sheets:
   for those sheets.
 - Collider footprint separate from the visible sprite and depth-sorting anchors
   for those sheets.
+
+### Measured foundation baseline
+
+The M1 sandbox was inspected at 1365x900 and 390x844. Its 1:1 camera uses 48px
+terrain tiles and a character displayed at 64x64px, anchored at (32,56). Canvas
+viewports measured 1365x701 and 390x561 respectively; the character remains readable.
+The proving ground is 4608x3456px, not a single-screen board.
+
+Use this baseline for the first A1/A2 generation batch:
+
+- Terrain source cells: 48x48px. Character cells: 64x64px, transparent, foot anchor
+  (32,56), 10px half-width/height collision footprint centered on the foot anchor.
+- Camera zoom 1, nearest-neighbor pixel rendering; no smooth asset rescaling.
+- One sheet per character/clip, four rows ordered down, left, right, up; frames
+  left to right with consistent transparent padding.
+- Idle: four frames at 150ms each. Walk: six frames at 100ms each. Do not manufacture
+  those states by transforming a standing sprite.
+- Initial tool/action contract: eight frames at 100ms, contact at the start of
+  zero-based frame 4 (400ms), completion at 800ms. Actions can be cancelled by
+  discarding their elapsed state; modal/blur interruption cancels the current probe.
+- Future spell/projectile releases and object rotations need their own explicit
+  metadata before production. M3/M5 may version action timing after playtesting;
+  the animation-event contract must remain independent of renderer frame rate.
+
+The legacy Knight front/back images and eight-frame strip are scaled placeholders
+in M1, not production A1 animation. Source sheets remain untouched. Asset and
+collision metadata must accompany A1/A2 generation and replace these assumptions
+explicitly if the first production batch reveals readability problems.
 
 The shared format must also support placement footprints, rotated footprints,
 entry points and event frames. Define concrete values for each later sheet before

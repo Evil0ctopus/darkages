@@ -15,8 +15,8 @@ Preserve the existing game during the transition.
 
 | Milestone | Dependencies | Acceptance gate | Status |
 |---|---|---|---|
-| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; pending review |
-| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 approval | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Not started on this branch |
+| M0: Durable plan | None | Design, task issues, art manifest and restart instructions pushed together | Recorded; user approved starting implementation; PR pending merge |
+| [M1: World foundation](https://github.com/Evil0ctopus/darkages/issues/57) | M0 | Opt-in Phaser scene; scrolling camera; keyboard/touch controls; collision; animation events; safe saves | Implemented on foundation branch; pending review |
 | [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Not started |
 | [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Not started |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | Not started |
@@ -29,14 +29,17 @@ reprioritizes. Do not generate the full 24-job roster before the slice is accept
 M6 integrates and playtests the combined loop; broad content expansion begins
 only after user approval of that slice.
 
-### First M1 task
+### M1 checkpoint and next task
 
-Inspect `src/main.js`, `src/save.js`, `src/time.js`, the UI context/rendering,
-input handlers and browser tests. Document the minimal scene/save integration
-contract in the foundation issue, check the selected Phaser version before adding
-it, and introduce an opt-in scrolling scene without replacing current travel or
-combat. Use temporary existing assets explicitly labeled as placeholders until
-the new animation specifications are proven.
+The foundation branch adds a lazy-loaded Phaser 3.90.0 sandbox, data-defined
+96x72-tile proving ground, continuous camera-follow movement, keyboard/held touch
+controls, collision, an animation-event probe and version-5 saved preview position.
+Legacy travel, combat and rewards remain separate. Existing art is explicitly
+temporary; no gathering/building/combat gameplay is implemented in this sandbox.
+
+Next: M2, generate A1 directional idle/walk art and A2 terrain using the measured
+contract in `art/MANIFEST.md`, then replace the proving ground with connected camp
+and forest maps. Do not confuse the technical sandbox with the accepted world.
 
 ### Checkpoint and release rules
 

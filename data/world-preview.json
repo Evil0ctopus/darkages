@@ -1,0 +1,27 @@
+{
+  "id": "proving-ground",
+  "columns": 96,
+  "rows": 72,
+  "tileSize": 48,
+  "speed": 192,
+  "radius": 10,
+  "spawn": { "x": 360, "y": 360, "facing": "down" },
+  "obstacles": [
+    { "x": 10, "y": 5, "width": 2, "height": 5, "kind": "grove" },
+    { "x": 20, "y": 8, "width": 8, "height": 10, "kind": "pond" },
+    { "x": 38, "y": 18, "width": 3, "height": 18, "kind": "grove" },
+    { "x": 60, "y": 40, "width": 15, "height": 8, "kind": "pond" },
+    { "x": 12, "y": 48, "width": 12, "height": 3, "kind": "grove" }
+  ],
+  "landmarks": [
+    { "x": 6, "y": 6, "label": "Camp clearing" },
+    { "x": 18, "y": 7, "label": "Forest pond" },
+    { "x": 43, "y": 28, "label": "Eastern trail" },
+    { "x": 58, "y": 39, "label": "Far shore" }
+  ],
+  "actionProbe": {
+    "frames": 8,
+    "frameMs": 100,
+    "events": [{ "frame": 4, "name": "contact" }]
+  }
+}
