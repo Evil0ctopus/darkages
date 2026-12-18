@@ -57,6 +57,22 @@ describe("view modules", () => {
     expect(renderHere()).not.toContain('data-act="explore-move"');
   });
 
+  it("shows level-gated Foraging activities in their locations", () => {
+    ctx.state = { ...full(), location: "forest", skills: { foraging: 450 } };
+    ctx.ui = { tab: "here", sub: "gather", sel: "forest" };
+    let html = renderHere();
+    expect(html).toContain("Forage sunleaf");
+    expect(html).toContain("Foraging Lv 5");
+    expect(html).toContain('data-id="forage_sunleaf" disabled');
+
+    ctx.state = { ...ctx.state, location: "marsh", skills: { foraging: 2450 } };
+    ctx.ui.sel = "marsh";
+    html = renderHere();
+    expect(html).toContain("Forage dusk mushrooms");
+    expect(html).toContain('data-id="forage_dusk_mushroom"');
+    expect(html).not.toContain('data-id="forage_dusk_mushroom" disabled');
+  });
+
   it("shows level-gated Woodcutting activities in their locations", () => {
     ctx.state = { ...full(), location: "forest", skills: { woodcutting: 450 } };
     ctx.ui = { tab: "here", sub: "gather", sel: "forest" };
