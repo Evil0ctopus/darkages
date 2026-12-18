@@ -7,7 +7,8 @@ import { equip, unequip, setSecondary } from "./equip.js";
 import { enchant, reroll } from "./mystic.js";
 import { startCraft, stopCraft } from "./craft.js";
 import { startTrip, advance, travelProgress, formatDuration } from "./time.js";
-import { applyRewards } from "./battle.js";
+import { applyRewards, createBattle } from "./battle.js";
+import { FOREST_SLIME, finishWorldEncounter } from "./worldEncounter.js";
 import { enterRift, leaveRift, afterRiftBattle, createRiftBattle, riftFloor, riftSeed, riftSupplies, useSupply } from "./rift.js";
 import { createBattleUi } from "./battleUi.js";
 import { summarizeAway, offlineWindow } from "./away.js";
@@ -20,7 +21,7 @@ import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
 import { syncPush, clearPush } from "./push.js";
 import { arrivedAt, notifyArrival, armArrival, disarmArrival, notifySupported, notifyEnabled, setNotify } from "./notify.js";
-import { loadState, saveState, resetState, shareCode, importCode, InvalidCampSaveError } from "./save.js";
+import { loadState, saveState, resetState, shareCode, importCode, InvalidCampSaveError, InvalidWorldEncounterSaveError } from "./save.js";
 import { refreshGame } from "./update.js";
 import { getToken, setToken, cloudUpload, cloudDownload, ConflictError } from "./cloud.js";
 import { itemName } from "./items.js";
@@ -41,7 +42,7 @@ const loaded = (() => {
   try {
     return loadState(world.start);
   } catch (error) {
-    if (!(error instanceof InvalidCampSaveError)) throw error;
+    if (!(error instanceof InvalidCampSaveError) && !(error instanceof InvalidWorldEncounterSaveError)) throw error;
     const alert = document.createElement("div");
     alert.setAttribute("role", "alert");
     alert.className = "toast";
@@ -61,8 +62,17 @@ const speedEl = $("speed");
 speedEl.value = String(state.speed);
 
 const battleUi = createBattleUi($("battle"), (finished) => {
-  state = { ...afterRiftBattle(applyRewards(advance(state), finished), finished), battle: null };
+  let next = { ...afterRiftBattle(applyRewards(advance(state), finished), finished), battle: null };
+  if (finished.worldEncounter) {
+    next = finishWorldEncounter(next, finished);
+    if (!saveState(next)) {
+      toast("Could not save the battle result. Free storage and try Continue again.");
+      return false;
+    }
+  }
+  state = next;
   render();
+  if (finished.worldEncounter) setTimeout(() => worldPreview.open(), 0);
 }, (battle) => {
   state = { ...state, battle };
   persistState();
@@ -71,6 +81,36 @@ const busy = () => !!state.travel || battleUi.isActive();
 const worldPreview = createWorldPreview({
   root: $("world-preview"),
   getPosition: () => state.worldPreview,
+  getEnemyReadyAt: () => state.worldEnemyReadyAt ?? 0,
+  onEncounter: (returnPosition) => {
+    if (busy() || state.event) return false;
+    let next = stopActivity(advance(state));
+    const interruptedCraft = !!next.craft;
+    if (next.craft) {
+      const recipe = recipeData.recipes[next.craft.id];
+      if (!recipe) {
+        toast("Could not stop the current craft safely. Resolve it before entering battle.");
+        return false;
+      }
+      const inventory = { ...next.inventory };
+      for (const [item, count] of Object.entries(recipe.inputs)) inventory[item] = (inventory[item] ?? 0) + count;
+      next = { ...stopCraft(next), inventory };
+    }
+    const battle = {
+      ...createBattle(battleParty(next), FOREST_SLIME.id),
+      worldEncounter: { returnPosition },
+    };
+    const saved = { ...next, worldPreview: returnPosition, battle };
+    if (!saveState(saved)) {
+      toast("Could not save the encounter. Free storage before entering battle.");
+      return false;
+    }
+    state = saved;
+    battleUi.start(null, null, battle);
+    render();
+    if (interruptedCraft) toast("Crafting stopped; reserved ingredients were returned.");
+    return true;
+  },
   getResources: () => state.worldResources,
   getCamp: () => state.campObjects ?? [],
   getInventory: () => state.inventory ?? {},

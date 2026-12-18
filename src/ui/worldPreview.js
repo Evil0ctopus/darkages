@@ -5,7 +5,12 @@ import {
 } from "../worldPreview.js";
 import { advanceFishing, createFishingSession, selectFish } from "../fishing.js";
 import { itemName } from "../items.js";
-import { campObjects, campCandidate, campTarget, campPlacementError, placeCampObject, removeCampObject } from "../camp.js";
+import {
+  campObjects, campCandidate, campTarget, campPlacementError, placeCampObject, removeCampObject,
+  renameChest, transferChestItem,
+} from "../camp.js";
+import { advanceRoamingSlime, createRoamingSlime, slimeContact } from "../worldEncounter.js";
+import { advanceRealTimeCombat, createRealTimeCombat, toggleCombatPause } from "../realTimeCombat.js";
 
 const movementKeys = {
   arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
@@ -16,6 +21,7 @@ const touchDirections = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0
 export function createWorldPreview({
   root, getPosition, getResources, getCamp, getInventory, getFishingAssist, getFishingRods, getFishingSkillLevel, getBaitCount,
   onPosition, onResourceEvent, onCampUpdate, onConsumeBait, onFishingAssist, onCheckpoint, isBlocked, onError, onRecover,
+  getEnemyReadyAt, onEncounter,
 }) {
   const stage = root.querySelector(".preview-stage");
   const status = root.querySelector(".preview-status");
@@ -33,6 +39,15 @@ export function createWorldPreview({
   const buildLabels = [...root.querySelectorAll(".preview-build-label")];
   const buildKind = root.querySelector(".preview-build-kind");
   const buildMode = root.querySelector(".preview-build-mode");
+  const chestPanel = root.querySelector(".preview-chest");
+  const chestName = root.querySelector(".chest-name");
+  const chestAmount = root.querySelector(".chest-amount");
+  const chestBackpack = root.querySelector(".chest-backpack");
+  const chestContents = root.querySelector(".chest-contents");
+  const chestStatus = root.querySelector(".chest-status");
+  const combatPause = root.querySelector(".preview-combat-pause");
+  const combatAbility = root.querySelector(".preview-combat-ability");
+  const combatDodge = root.querySelector(".preview-combat-dodge");
   const toolButtons = [...root.querySelectorAll("[data-preview-tool]")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   // The walk and forage sheets draw the knight at a different height than the approved idle
@@ -51,6 +66,10 @@ export function createWorldPreview({
   let resources = {};
   let camp = [];
   let movingCampId = null;
+  let openChestId = null;
+  let combat = null;
+  let combatAbilityRequested = false;
+  let combatDodgeRequested = false;
   let fishing = null;
   let startFishingAction = () => {};
   let releaseFishingAction = () => {};
@@ -71,18 +90,79 @@ export function createWorldPreview({
     keys.clear();
     pointers.clear();
     actionRequested = false;
+    combatDodgeRequested = false;
+    combatAbilityRequested = false;
     cancelAction();
     cancelFishing();
   };
-  const blocked = () => root.hidden || document.hidden || !focused || isBlocked();
+  const blocked = () => root.hidden || !chestPanel.hidden || document.hidden || !focused || isBlocked();
   const getFishingRod = () => getFishingRods().includes(rodSelect.value) ? rodSelect.value : null;
   const updateBaitCount = () => { baitCount.textContent = `(${getBaitCount()} owned)`; };
+  const showCombatControls = (visible) => {
+    for (const button of [combatPause, combatAbility, combatDodge]) button.hidden = !visible;
+  };
+
+  function refreshChest() {
+    const chest = camp.find((object) => object.id === openChestId && object.kind === "chest");
+    if (!chest) return;
+    chestName.value = chest.name;
+    for (const [select, items] of [[chestBackpack, getInventory()], [chestContents, chest.items]]) {
+      const selected = select.value;
+      const options = Object.entries(items).filter(([, count]) => Number.isSafeInteger(count) && count > 0)
+        .sort(([a], [b]) => itemName(a).localeCompare(itemName(b)))
+        .map(([id, count]) => new Option(`${itemName(id)} (${count})`, id));
+      select.replaceChildren(...options);
+      if (options.some((option) => option.value === selected)) select.value = selected;
+    }
+  }
+
+  function closeChest() {
+    chestPanel.hidden = true;
+    openChestId = null;
+    actionButton.focus();
+  }
+
+  function openChest(chest) {
+    clearInput();
+    openChestId = chest.id;
+    chestAmount.value = "1";
+    chestStatus.textContent = "";
+    refreshChest();
+    chestPanel.hidden = false;
+    chestName.focus();
+  }
+
+  root.querySelector(".chest-close").addEventListener("click", closeChest);
+  root.querySelector(".chest-rename").addEventListener("click", () => {
+    if (root.hidden || isBlocked()) { chestStatus.textContent = "Finish the current event before using storage."; return; }
+    const result = renameChest(camp, openChestId, chestName.value);
+    if (result.error) { chestStatus.textContent = result.error; return; }
+    if (!onCampUpdate(result.objects, getInventory())) { chestStatus.textContent = "Could not save; nothing was changed."; return; }
+    camp = result.objects;
+    refreshChest();
+    chestStatus.textContent = "Chest renamed.";
+  });
+  for (const direction of ["deposit", "withdraw"]) {
+    root.querySelector(`.chest-${direction}`).addEventListener("click", () => {
+      if (root.hidden || isBlocked()) { chestStatus.textContent = "Finish the current event before using storage."; return; }
+      const item = direction === "deposit" ? chestBackpack.value : chestContents.value;
+      const result = transferChestItem(camp, getInventory(), openChestId, item, Number(chestAmount.value), direction);
+      if (result.error) { chestStatus.textContent = result.error; refreshChest(); return; }
+      if (!onCampUpdate(result.objects, result.inventory)) { chestStatus.textContent = "Could not save; nothing was changed."; return; }
+      camp = result.objects;
+      refreshChest();
+      chestStatus.textContent = `${direction === "deposit" ? "Deposited" : "Withdrew"} ${chestAmount.value} ${itemName(item)}.`;
+    });
+  }
 
   function selectTool(tool) {
     if (blocked()) return;
     cancelAction();
     cancelFishing();
     actionRequested = false;
+    combat = null;
+    combatAbilityRequested = combatDodgeRequested = false;
+    showCombatControls(false);
     selectedTool = tool;
     movingCampId = null;
     rodLabel.hidden = baitLabel.hidden = tool !== "rod";
@@ -92,6 +172,8 @@ export function createWorldPreview({
     stage.dataset.tool = tool;
     status.textContent = tool === "build"
       ? "Build: choose an object and action, face the space or object, then use Action (E)."
+      : tool === "combat"
+      ? "Combat: use Action (E) to start a vertical-slice encounter. P pauses. Q uses Shield Bash."
       : tool === "rod"
       ? "Rod selected. Face the water, then hold Action (E) to cast. Release early for a shorter cast."
       : `${previewMap.tools[tool].label} selected. Move close to a matching target, then use Action (E).`;
@@ -99,6 +181,18 @@ export function createWorldPreview({
 
   assistToggle.checked = getFishingAssist();
   rodLabel.hidden = baitLabel.hidden = true;
+  combatPause.addEventListener("click", () => {
+    if (blocked() || !combat) return;
+    toggleCombatPause(combat);
+    combatPause.textContent = combat.paused ? "Resume" : "P Pause";
+    status.textContent = combat.paused ? "Combat paused." : "Combat resumed.";
+  });
+  combatAbility.addEventListener("click", () => {
+    if (!blocked() && combat?.phase === "active" && !combat.paused) combatAbilityRequested = true;
+  });
+  combatDodge.addEventListener("click", () => {
+    if (!blocked() && combat?.phase === "active" && !combat.paused) combatDodgeRequested = true;
+  });
   for (const control of [buildKind, buildMode]) {
     control.addEventListener("change", () => {
       movingCampId = null;
@@ -137,6 +231,10 @@ export function createWorldPreview({
   function close() {
     session++;
     clearInput();
+    chestPanel.hidden = true;
+    openChestId = null;
+    combat = null;
+    showCombatControls(false);
     game?.destroy(true);
     game = null;
     cancelAction = () => {};
@@ -204,7 +302,17 @@ export function createWorldPreview({
   });
   window.addEventListener("pagehide", () => { clearInput(); if (!root.hidden) onCheckpoint(); });
   window.addEventListener("keydown", (event) => {
-    if (root.hidden) return;
+    if (root.hidden || isBlocked()) return;
+    if (!chestPanel.hidden) {
+      if (event.key === "Escape") { event.preventDefault(); closeChest(); return; }
+      if (event.key === "Tab") {
+        const controls = [...chestPanel.querySelectorAll("button, select, input")].filter((el) => !el.disabled);
+        const current = controls.indexOf(document.activeElement);
+        if (event.shiftKey && current <= 0) { event.preventDefault(); controls.at(-1).focus(); }
+        if (!event.shiftKey && (current === controls.length - 1 || current === -1)) { event.preventDefault(); controls[0].focus(); }
+      }
+      return;
+    }
     if (blocked()) return;
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     if (event.key === "Tab") {
@@ -220,9 +328,23 @@ export function createWorldPreview({
     if ([rodSelect, buildKind, buildMode].includes(document.activeElement)) return;
     const key = event.key.toLowerCase();
     if (movementKeys[key]) { event.preventDefault(); keys.set(key, movementKeys[key]); }
-    if (["1", "2", "3", "4", "5"].includes(key) && !event.repeat) {
+    if (["1", "2", "3", "4", "5", "6"].includes(key) && !event.repeat) {
       event.preventDefault();
-      selectTool({ "1": "axe", "2": "sword", "3": "forage", "4": "rod", "5": "build" }[key]);
+      selectTool({ "1": "axe", "2": "sword", "3": "forage", "4": "rod", "5": "build", "6": "combat" }[key]);
+    }
+    if (key === "p" && !event.repeat && combat) {
+      event.preventDefault();
+      toggleCombatPause(combat);
+      combatPause.textContent = combat.paused ? "Resume" : "P Pause";
+      status.textContent = combat.paused ? "Combat paused." : "Combat resumed.";
+    }
+    if (key === "q" && !event.repeat && combat && !combat.paused) {
+      event.preventDefault();
+      combatAbilityRequested = true;
+    }
+    if (key === "x" && !event.repeat && combat && !combat.paused) {
+      event.preventDefault();
+      combatDodgeRequested = true;
     }
     const actionKey = key === "e" || (selectedTool === "rod" && document.activeElement === actionButton &&
       (key === " " || key === "enter"));
@@ -262,7 +384,7 @@ export function createWorldPreview({
       rodSelect.value = rods.at(-1) ?? "";
       buildKind.replaceChildren(...Object.entries(campObjects).map(([id, object]) => {
         const cost = Object.entries(object.cost).map(([item, count]) => `${count} ${itemName(item)}`).join(", ");
-        return new Option(`${object.name} (${cost})`, id);
+        return new Option(`${object.name} (${cost || "free for playtest"})`, id);
       }));
       rodLabel.hidden = baitLabel.hidden = selectedTool !== "rod";
       updateBaitCount();
@@ -373,6 +495,7 @@ export function createWorldPreview({
           this.load.image("herb-world", previewAssetUrl("herb-pickup", base));
           this.load.image("minnow", `${base}items/minnow.png`);
           this.load.image("trout", `${base}items/trout.png`);
+          this.load.image("forest-slime", `${base}sprites/slime_enemy.png`);
           this.load.spritesheet("fishingEffects", previewAssetUrl("fishing-effects", base), { frameWidth: 64, frameHeight: 64 });
           this.load.image("oak", previewAssetUrl("oak", base));
           this.load.image("pine", previewAssetUrl("pine", base));
@@ -383,9 +506,13 @@ export function createWorldPreview({
               this.load.image(key, previewAssetUrl(key, base));
             }
           }
-          for (const prop of ["tent", "campfire", "signpost", "flowers", "dummy"]) {
+          for (const prop of ["tent", "campfire", "signpost", "flowers", "dummy", "chest"]) {
             this.load.image(prop, previewAssetUrl(prop, base));
           }
+          this.load.image("combat-knight", `${base}sprites/knight_front.png`);
+          this.load.image("combat-healer", `${base}sprites/white_healer_front.png`);
+          this.load.image("combat-slime", `${base}sprites/slime_enemy.png`);
+          this.load.image("combat-wolf", `${base}sprites/wolf_enemy.png`);
           this.load.spritesheet("walk", previewAssetUrl("knight-walk", base), { frameWidth: 64, frameHeight: 64 });
           this.load.spritesheet("idle", previewAssetUrl("knight-idle", base), { frameWidth: 64, frameHeight: 64 });
           this.load.spritesheet("forage", previewAssetUrl("knight-forage", base), { frameWidth: 64, frameHeight: 64 });
@@ -416,7 +543,12 @@ export function createWorldPreview({
           this.campSprites = [];
           this.buildMarker = this.add.graphics().setDepth(100000);
           this.buildCheckKey = "";
+          this.combatSprites = new Map();
+          this.combatHealth = this.add.graphics().setDepth(100000);
           this.player = this.add.sprite(position.x, position.y, "walk", 0).setOrigin(0.5, 0.875);
+          this.slime = this.add.image(0, 0, "forest-slime").setDisplaySize(35, 35).setOrigin(0.5, 0.85);
+          this.slimeState = createRoamingSlime();
+          this.encounterRetryAt = 0;
           this.walkDistance = 0;
           this.idleElapsed = 0;
           this.showMap();
@@ -611,7 +743,29 @@ export function createWorldPreview({
 
         update(_time, delta) {
           if (!this.player) return;
+          const clearCombatVisuals = () => {
+            for (const sprite of this.combatSprites?.values() ?? []) sprite.setVisible(false);
+            this.combatHealth?.clear();
+            this.player.setPosition(position.x, position.y).setVisible(true);
+            stage.dataset.combatVisible = "false";
+          };
+          if (selectedTool !== "combat" || !combat) clearCombatVisuals();
           if (blocked()) { clearInput(); this.wasBlocked = true; return; }
+          const now = Date.now();
+          const slimeVisible = !combat && position.map === "forest" && now >= getEnemyReadyAt();
+          if (slimeVisible) this.slimeState = advanceRoamingSlime(this.slimeState, delta, resources);
+          const slime = this.slimeState;
+          this.slime.setVisible(slimeVisible).setPosition(slime.x, slime.y).setDepth(slime.y);
+          stage.dataset.slimeVisible = String(slimeVisible);
+          stage.dataset.slimeX = String(slime.x);
+          stage.dataset.slimeY = String(slime.y);
+          if (slimeVisible && now >= this.encounterRetryAt && slimeContact(position, slime, getEnemyReadyAt(), now)) {
+            this.encounterRetryAt = now + 2000;
+            if (onEncounter(position)) {
+              close();
+              return;
+            }
+          }
           const regrown = pruneRegrownResources(resources, position.map);
           if (regrown !== resources) {
             resources = regrown;
@@ -628,8 +782,25 @@ export function createWorldPreview({
             if (!root.contains(document.activeElement)) root.querySelector(".preview-close").focus();
           }
           if (actionRequested) {
-            const action = selectedTool === "build" ? null : previewAction(position, selectedTool, resources);
-            if (selectedTool === "build") {
+            const action = selectedTool === "build" || selectedTool === "combat" ? null : previewAction(position, selectedTool, resources);
+            if (selectedTool === "combat") {
+              if (!combat) {
+                const map = previewMap.maps[position.map];
+                combat = createRealTimeCombat(position, 0, {
+                  left: 32, right: map.columns * tile - 32, top: 64, bottom: map.rows * tile - 8,
+                });
+                showCombatControls(true);
+                combatPause.textContent = "P Pause";
+                status.textContent = "Combat started. Move with WASD, Action attacks, Q uses Shield Bash.";
+              } else if (combat.phase === "active") {
+                // Action is handled by the combat update below.
+              } else {
+                combat = null;
+                showCombatControls(false);
+                clearCombatVisuals();
+                status.textContent = "Combat cleared.";
+              }
+            } else if (selectedTool === "build") {
               const mode = buildMode.value;
               const moving = camp.find((object) => object.id === movingCampId);
               const target = campTarget(position, camp);
@@ -648,9 +819,12 @@ export function createWorldPreview({
                   else if (onCampUpdate(result.objects, result.inventory)) {
                     camp = result.objects;
                     this.showCamp();
-                    status.textContent = `${campObjects[target.kind].name} dismantled. Materials returned.`;
+                    status.textContent = `${campObjects[target.kind].name} dismantled.${target.kind === "chest" ? "" : " Materials returned."}`;
                   } else status.textContent = "Could not save; nothing was changed.";
                 }
+              } else if (mode === "open") {
+                if (target?.kind === "chest") openChest(target);
+                else status.textContent = "Face a nearby chest to open it.";
               } else {
                 const kind = moving?.kind ?? buildKind.value;
                 const candidate = campCandidate(position, kind);
@@ -678,7 +852,62 @@ export function createWorldPreview({
               status.textContent = `No ${selectedTool === "axe" ? "tree" : "dummy"} in range. Move closer; no hit occurred.`;
             }
           }
+          const combatAttackRequested = actionRequested;
           actionRequested = false;
+          if (selectedTool === "combat" && combat) {
+            const combatInput = [...keys.values(), ...pointers.values()].reduce(
+              (sum, [x, y]) => ({ x: sum.x + x, y: sum.y + y }), { x: 0, y: 0 });
+            advanceRealTimeCombat(combat, {
+              x: combatInput.x,
+              y: combatInput.y,
+              attack: combatAttackRequested,
+              ability: combatAbilityRequested,
+              dodge: combatDodgeRequested,
+            }, Math.min(delta, 100));
+            combatAbilityRequested = false;
+            combatDodgeRequested = false;
+            if (!this.combatSprites) this.combatSprites = new Map();
+            const renderUnit = (unit, texture, size = 64) => {
+              let sprite = this.combatSprites.get(unit.id);
+              if (!sprite) {
+                sprite = this.add.image(unit.x, unit.y, texture).setOrigin(0.5, 0.875).setDepth(unit.y);
+                this.combatSprites.set(unit.id, sprite);
+              }
+              sprite.setTexture(texture).setPosition(unit.x, unit.y).setDisplaySize(size, size)
+                .setFlipX(unit.facing < 0).setDepth(unit.y).setVisible(unit.hp > 0);
+              if (unit.action === "attack" || unit.action === "ability") sprite.setTint(0xffe39a);
+              else if (unit.action === "heal") sprite.setTint(0x91dfff);
+              else sprite.clearTint();
+            };
+            this.player.setPosition(combat.player.x, combat.player.y).setVisible(false);
+            renderUnit(combat.player, "combat-knight", 64);
+            renderUnit(combat.companion, "combat-healer", 64);
+            renderUnit(combat.enemies[0], "combat-slime", 56);
+            renderUnit(combat.enemies[1], "combat-wolf", 64);
+            this.combatHealth.clear().setDepth(100001);
+            for (const unit of [combat.player, combat.companion, ...combat.enemies]) {
+              if (unit.hp <= 0) continue;
+              const width = 50;
+              this.combatHealth.fillStyle(0x20243b, 1).fillRect(unit.x - width / 2, unit.y - 62, width, 6);
+              this.combatHealth.fillStyle(unit.id === "healer" ? 0x70b8ff : unit.hp === unit.maxHp ? 0x78d68b : 0xe4bd5d, 1)
+                .fillRect(unit.x - width / 2, unit.y - 62, width * unit.hp / unit.maxHp, 6);
+            }
+            stage.dataset.combatPhase = combat.phase;
+            stage.dataset.combatVisible = "true";
+            stage.dataset.combatPlayerX = combat.player.x.toFixed(2);
+            stage.dataset.combatPlayerY = combat.player.y.toFixed(2);
+            stage.dataset.combatPlayerAction = combat.player.action;
+            stage.dataset.cameraX = this.cameras.main.scrollX.toFixed(2);
+            stage.dataset.cameraY = this.cameras.main.scrollY.toFixed(2);
+            stage.dataset.combatPaused = String(combat.paused);
+            stage.dataset.combatPlayerHp = `${combat.player.hp}/${combat.player.maxHp}`;
+            stage.dataset.combatHealerHp = `${combat.companion.hp}/${combat.companion.maxHp}`;
+            stage.dataset.combatEnemyHp = combat.enemies.map((enemy) => `${enemy.hp}/${enemy.maxHp}`).join(",");
+            if (combat.phase === "victory") status.textContent = "Combat won. The camp is safe for now.";
+            if (combat.phase === "defeat") status.textContent = "The party was defeated. Combat ended; no save penalty is applied.";
+            if (combat.phase !== "active") combatPause.textContent = "Closed";
+            return;
+          }
           if (fishing?.phase === "casting") {
             if (actionHeld) fishing.elapsed = Math.min(previewMap.fishing.castChargeMs, fishing.elapsed + Math.min(delta, 100));
             stage.dataset.fishingCharge = String(fishing.elapsed / previewMap.fishing.castChargeMs);
@@ -837,7 +1066,7 @@ export function createWorldPreview({
               this.impact = null;
             }
           }
-          const target = this.action?.target ?? (selectedTool === "rod" || selectedTool === "build" ? null : previewTarget(position, selectedTool, resources));
+          const target = this.action?.target ?? (selectedTool === "rod" || selectedTool === "build" || selectedTool === "combat" ? null : previewTarget(position, selectedTool, resources));
           const targetSprite = target ? this.targets.get(target) : null;
           this.targetMarker.setVisible(Boolean(targetSprite));
           if (targetSprite) this.targetMarker.setPosition(targetSprite.x, targetSprite.y - 12);
@@ -878,7 +1107,11 @@ export function createWorldPreview({
             stage.dataset.buildValid = "";
             if (selectedTool === "build") buildHint = "Build in the camp clearing.";
           }
-          const hint = selectedTool === "build" ? buildHint : selectedTool === "rod"
+          const hint = selectedTool === "combat"
+            ? combat
+              ? combat.paused ? "Combat paused. Press P or Resume." : "Combat active. WASD move, Action attacks, Q Shield Bash, X dodge."
+              : "Combat vertical slice. Use Action (E) to start."
+            : selectedTool === "build" ? buildHint : selectedTool === "rod"
             ? `Rod: ${fishingAim() ? "water ahead. Hold Action (E) to cast; release early for less distance." : "face toward water from a pond shore to cast."}`
             : target ? targetState?.depleted
               ? "Axe: stump in range. Use Action (E) to remove it permanently."

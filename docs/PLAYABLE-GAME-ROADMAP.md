@@ -4,8 +4,9 @@
 
 Expand the existing playable game, not a replacement. Preserve current saves,
 inventory, jobs, timed gathering/crafting, grid battles and offline progress.
-The experimental scrolling world, roaming encounter and chest branches are
-paused; do not merge, deploy or extend them as part of this work.
+The experimental scrolling world, roaming encounter and chest work is paused;
+those branches are already merged into `main`, but must not be deployed or
+extended as part of this work.
 
 The user chose clearer information and deeper skills first, followed by battles
 and maps. Deliver small playable updates, record checks and user feedback, and

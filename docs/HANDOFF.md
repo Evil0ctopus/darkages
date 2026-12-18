@@ -2,6 +2,15 @@
 
 ## Latest checkpoint
 
+- PR #78 conflict integration on `copilot/playable-game-improvements`:
+  reconciled `PLAN.md` and this handoff with the current `main` checkpoints;
+  clarified the already-merged experimental branches in
+  `docs/PLAYABLE-GAME-ROADMAP.md`. The playable-game priority remains unchanged.
+  Checks: 264 unit tests, lint, build and 64 browser tests passed; the build
+  reported its large-chunk warning. The first browser run lacked Chromium;
+  it passed after installation. Next: review the playable-game slice, then
+  expand item sources and recipe guidance. New-head CI remains unevaluated.
+
 - PR #78 review follow-up on `copilot/playable-game-improvements`: Bag skill
   disclosures retain their individual open states across gathering and crafting
   payouts and tab changes without changing saves. Changed `src/main.js`,
@@ -22,6 +31,165 @@
   browser scenarios passed. Dedicated secret scanning, automated review and
   CodeQL tools were unavailable. The feature awaits review and release; next
   expand item sources and recipe guidance, then design meaningful skill choices.
+
+- PR #76 conflict integration on `copilot/camp-chest-storage`: reconciled chest
+  storage with the now-merged real-time combat and tactical encounter changes.
+  Conflict resolutions touched `README.md`, `art/MANIFEST.md`,
+  `docs/HANDOFF.md` and `src/ui/worldPreview.js`, alongside the `main`
+  integration. Checks: 263 unit tests, lint, build and 61 browser scenarios
+  passed; the build emitted its large-chunk warning. Chromium was installed
+  after the first browser run could not launch. Next: user playtest chest
+  placement, storage and appearance; approval remains pending. New-head CI
+  has not yet been evaluated.
+
+- PR #76 review fix on `copilot/camp-chest-storage`: suspend chest keyboard
+  handling while an event blocks the preview, so event choices remain reachable.
+  Changed `src/ui/worldPreview.js` and `e2e/world-preview.spec.js`. The targeted
+  browser regression, 254 unit tests, lint, production build and all 57 browser
+  scenarios passed. Next: user playtest chest placement, storage and appearance;
+  approval remains pending. PR #75 is now merged into `main`.
+
+- Chest orientation feedback: the user liked the generated chest better but
+  asked for it to face straight toward the player. A front-facing v2 source
+  replaces the angled v1 runtime sprite through the same slicing and asset-hash
+  pipeline. Slicing reproduced the runtime image and hash manifest; 254 unit
+  tests, lint, production build and 56 browser scenarios passed. Dedicated secret
+  scanning, CodeQL and automated review tools were unavailable. Next: reload the
+  chest playtest and review the new orientation; user approval remains pending.
+
+- Chest art feedback: the user rejected the procedural placeholder because it
+  did not follow the established artwork pipeline. Replaced it with an original
+  generated closed-chest source using the camp-prop sheet as the style reference;
+  `tools/slice_world_art.py` produces the versioned 48x48 runtime asset.
+  Slicing reproduced the runtime image and hash manifest, and desktop/phone
+  placement was inspected. Lint, 254 unit tests, production build and 56 browser
+  scenarios passed. Dedicated secret scanning, CodeQL and automated review
+  tools were unavailable. The new art is integrated but not yet approved; next
+  ask the user to reload the chest playtest and review it in camp. The open-chest
+  art state is deferred.
+
+- Camp chest playtest on `copilot/camp-chest-storage`, originally based on
+  `copilot/forest-tactical-encounter`: free placement was explicitly
+  chosen for now; crafting from gathered materials is future work. Named chests
+  store stackable inventory items; moving preserves contents and dismantling
+  requires emptying them. Each rename or transfer saves camp and inventory
+  atomically. Save v12 validates chest names/contents and preserves older saves.
+  The initial procedural chest visual was rejected and has been replaced as above.
+  Changes cover `data/camp.json`, `src/camp.js`, `src/save.js`,
+  `src/ui/worldPreview.js`, `index.html`, `src/style.css`, focused tests and
+  design/art/plan records. Checks passed: 254 unit tests, lint, production build
+  and 56 browser scenarios including touch and failed storage writes. Dedicated
+  secret scanning, CodeQL and automated review tools were unavailable.
+  Next: user playtest placement, storage and appearance;
+  the chest branch should not be merged or deployed without approval. Functional
+  stations and material-based chest crafting remain.
+
+- PR #75 conflict integration on `copilot/forest-tactical-encounter`: reconciled
+  the tactical encounter with the merged real-time experiment and roadmap.
+  The roaming slime pauses while a real-time encounter is active, then returns.
+  Changed `src/ui/worldPreview.js`, `e2e/world-preview.spec.js`, `index.html`,
+  `PLAN.md`, `README.md`, `docs/DESIGN.md`, `docs/GAMEPLAY-ROADMAP.md` and this
+  handoff, alongside the integrated `main` changes. Checks: 260 unit tests,
+  lint, build and 57 browser scenarios passed. The build emitted its large-chunk
+  warning. Next: user playtest slime size and contact; do not merge or deploy
+  without approval. New-head CI remains to be evaluated after publication.
+
+- PR #75 review follow-up on `copilot/forest-tactical-encounter`: world-battle
+  saves now require resumable battle data and the forest encounter marker;
+  malformed saves are left untouched and legacy encounters remain accepted.
+  Changed `src/save.js`, `test/save.test.js` and this handoff. Targeted tests,
+  all 253 unit tests, lint, production build and all 53 browser scenarios passed.
+  The first browser run lacked Chromium; it passed after installing it. Secret
+  scanning found no secrets and CodeQL found no alerts. Next: user playtest the
+  slime size and contact; do not merge or deploy without approval.
+
+- Roaming playtest feedback: the user likes the less predictable movement but
+  requested a smaller slime. The forest sprite is now 35 by 35 instead of
+  48 by 48 (about 27% smaller in each dimension), and its contact distance is
+  reduced from 25 to 21 to better fit the smaller sprite. Changed
+  `src/ui/worldPreview.js`, `src/worldEncounter.js` and
+  `test/worldEncounter.test.js`. Lint, 251 unit tests, production build and 53
+  browser scenarios passed. Dedicated secret scanning, CodeQL and automated
+  review tools were unavailable. Next: playtest its size and encounter contact;
+  PR #75 remains experimental and must not be merged or deployed without approval.
+
+- Tactical world encounter on `copilot/forest-tactical-encounter`: one visible
+  slime wanders around Whisperwood, never camp, and contact enters the existing
+  tactical battle. Victory grants the encounter's rewards and suppresses respawn
+  for ten minutes; fleeing returns to the forest with ten seconds of safety;
+  defeat returns to camp. The user chose the flee/defeat destinations. Save v11
+  stores the respawn time and the battle's world return position; entry and
+  result/return are saved before proceeding and failed writes stop the transition.
+  Reloading resumes the battle. If a legacy craft is interrupted by the encounter,
+  its reserved ingredients are returned atomically. Invalid encounter data stops
+  startup without overwriting the save. Changed `src/worldEncounter.js`, `src/ui/worldPreview.js`,
+  `src/main.js`, `src/battleUi.js`, `src/save.js`, `data/encounters.json`,
+  `index.html`, related tests and documentation. No new art; the slime uses the
+  existing static enemy sprite. Lint, 249 unit tests, production build and all
+  52 browser scenarios passed, including touch, `/darkages/`, reload, outcomes,
+  rewards and storage failures. Dedicated secret scanning, CodeQL and automated
+  review tools were unavailable. Next: user playtest the encounter and feedback;
+  no merge or deployment without approval. PR #73 is a merged but unapproved
+  real-time experiment, and PR #74 added the broader gameplay checklist.
+  The first branch CI run failed an existing battle test that polled the brief
+  windup after it had already passed. The test now records phase transitions and
+  enemy position with a MutationObserver, retaining its sequencing and reload
+  assertions; eight repeated runs passed with two workers. A second CI run
+  exposed a separate base-path test teardown racing outstanding artwork requests.
+  That test now verifies both battle sprites decode and waits for network idle;
+  eight repeated runs passed with two workers. A third run found a hotbar
+  fixture being overwritten by the live game's periodic save before reload.
+  World-preview fixtures now apply on reload before game startup; the hotbar
+  case passed eight repetitions and the full 52-test suite passed locally with
+  two workers. Rerun branch CI.
+
+- Roaming feedback: the user liked the encounter but found the fixed back-and-forth
+  slime predictable. Its movement now chooses new random directions, moves in two
+  dimensions around the forest, avoids obstacles and stays away from the camp
+  exit. Gameplay movement continues with reduced motion enabled; roaming position
+  resets on reopening the preview and while the slime is waiting to respawn.
+  The existing encounter and save rules remain unchanged. Lint, 251 unit tests,
+  production build and all 53 browser scenarios passed. An initial full browser
+  run timed out in the existing service-worker test; three focused repetitions
+  and a full rerun passed. Branch CI passed on the roaming update. The user said
+  the movement was better; the smaller sprite still needs playtesting.
+- Gameplay direction checkpoint on `copilot/gameplay-roadmap`: the user asked
+  for a durable list covering the whole game, not just battles. Added
+  `docs/GAMEPLAY-ROADMAP.md` and linked it from `PLAN.md`. It distinguishes
+  implemented legacy systems and preview features from future integration,
+  storage, production, mining, exploration, animation and progression.
+  The user's proposed roaming-enemy-to-tactical-battle direction needs design
+  review; PR #73's real-time experiment is now merged but is not approved for
+  deployment on the basis of the earlier camp approval. Next task:
+  use the list to agree the next bounded milestone and its encounter/return and
+  persistence behavior before implementing it. This checkpoint changes only
+  documentation. Branch: `copilot/gameplay-roadmap` (PR #74). Conflict
+  integration with `main` reconciled the roadmap with the merged combat slice.
+  Checks: `git diff --cached --check`; runtime checks not run for the
+  documentation-only changes relative to `main`. No integration blockers.
+
+- PR #73 review fixes on `copilot/real-time-combat`: combat spawns and arena
+  bounds respect map edges; recovery movement uses remaining frame time; dodge
+  avoids damage; attack impact is tested. Touch Shield Bash and dodge, camera
+  follow and encounter visual cleanup are fixed without changing saved position.
+  Changed paths: `src/realTimeCombat.js`, `src/ui/worldPreview.js`,
+  `test/realTimeCombat.test.js`, `e2e/world-preview.spec.js`, `index.html`,
+  `src/style.css`, `README.md` and this handoff. Checks: targeted combat tests,
+  `npm test` (253 tests), `npm run lint`, `npm run build`, and
+  `CI=true npm run e2e` (46 tests) passed. The build reports its large-chunk
+  warning. At that checkpoint, user playtesting was still needed, with remaining
+  M5 art, persistence and balance work separate.
+
+- M5 initial real-time combat slice on `copilot/real-time-combat`: selectable
+  Combat mode starts a bounded Knight/White Healer encounter against a Slime and
+  Wolf. WASD/arrow movement, Action basic attack, Q Shield Bash, X dodge and P
+  pause are implemented. The simulation is frame-rate independent, pauses freeze
+  updates, companion behavior follows/attacks/heals, and damage resolves once.
+  Victory/defeat change the encounter state with no legacy inventory or quest
+  rewards. This is not a complete M5 milestone: bespoke art, defeat penalties,
+  encounter persistence and balance tuning remain. Changed paths include
+  `src/realTimeCombat.js`, `src/ui/worldPreview.js`, `index.html`,
+  `src/style.css`, unit/browser tests and this roadmap.
 
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.

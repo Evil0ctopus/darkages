@@ -185,13 +185,30 @@ for (const [job, skill, family, options] of [
 }
 
 test("enemy movement finishes before its attack, and reload cannot apply the attack twice", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.battlePhases = [];
+    new MutationObserver((changes) => {
+      for (const change of changes) {
+        const battle = change.target;
+        if (battle.id !== "battle") continue;
+        const cell = battle.querySelector('[data-uid="e0"]')?.closest(".cell");
+        window.battlePhases.push({ phase: battle.dataset.phase, foeX: cell?.dataset.x });
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-phase"] });
+  });
   await prepare(page, "knight", { enemy: true });
-  await page.waitForFunction(() => document.getElementById("battle").dataset.phase === "move");
+  await expect.poll(() => page.evaluate(() => window.battlePhases.map((entry) => entry.phase)))
+    .toContain("impact");
   const resolved = await savedBattle(page);
-  await expect(page.locator("#battle")).toHaveAttribute("data-phase", "windup");
   const foe = resolved.units.find((u) => u.uid === "e0");
-  await expect(target(page, foe.x).locator('[data-uid="e0"]')).toBeVisible();
-  await expect(page.locator("#battle")).toHaveAttribute("data-phase", "impact");
+  const phases = await page.evaluate(() => window.battlePhases);
+  const move = phases.findIndex((entry) => entry.phase === "move");
+  const windup = phases.findIndex((entry) => entry.phase === "windup");
+  const impact = phases.findIndex((entry) => entry.phase === "impact");
+  expect(move).toBeGreaterThanOrEqual(0);
+  expect(windup).toBeGreaterThan(move);
+  expect(impact).toBeGreaterThan(windup);
+  expect(Number(phases[windup].foeX)).toBe(foe.x);
   await page.reload();
   await expect(page.getByRole("button", { name: "End turn", exact: true })).toBeVisible();
   expect((await savedBattle(page)).units.map((u) => u.hp)).toEqual(resolved.units.map((u) => u.hp));

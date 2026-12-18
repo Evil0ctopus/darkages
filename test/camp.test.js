@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { campCandidate, campPlacementError, campTarget, placeCampObject, removeCampObject, validCampObjects } from "../src/camp.js";
+import {
+  campCandidate, campPlacementError, campTarget, placeCampObject, removeCampObject, validCampObjects,
+  renameChest, transferChestItem,
+} from "../src/camp.js";
 import { canStand, movePreview, previewMap, previewPosition } from "../src/worldPreview.js";
 
 const position = { map: "camp", x: 1800, y: 1000, facing: "up" };
@@ -64,5 +67,37 @@ describe("camp building", () => {
     expect(validCampObjects(ring)).toBe(false);
     expect(placeCampObject(position, { kind: "tent", x: 40, y: 19 }, valid, inventory, 99))
       .toHaveProperty("error", "That object is no longer available.");
+  });
+
+  it("places free chests, preserves their contents while moving, and prevents dismantling until empty", () => {
+    const placed = placeCampObject(position, campCandidate(position, "chest"), [], inventory);
+    expect(placed.inventory).toEqual(inventory);
+    expect(placed.objects[0]).toMatchObject({ kind: "chest", name: "Chest", items: {} });
+    const renamed = renameChest(placed.objects, 1, "  Herbs  ");
+    const stored = transferChestItem(renamed.objects, placed.inventory, 1, "herb", 2, "deposit");
+    const nextPosition = { ...position, x: 1944 };
+    const moved = placeCampObject(nextPosition, campCandidate(nextPosition, "chest"), stored.objects, stored.inventory, 1);
+    expect(moved.objects[0]).toMatchObject({ name: "Herbs", items: { herb: 2 } });
+    expect(removeCampObject(moved.objects[0], moved.objects, moved.inventory).error).toMatch(/Empty/);
+    const withdrawn = transferChestItem(moved.objects, moved.inventory, 1, "herb", 2, "withdraw");
+    expect(withdrawn.inventory).toEqual(inventory);
+    expect(removeCampObject(withdrawn.objects[0], withdrawn.objects, withdrawn.inventory).objects).toEqual([]);
+  });
+
+  it("rejects invalid chest operations and malformed stored contents", () => {
+    const objects = placeCampObject(position, campCandidate(position, "chest"), [], inventory).objects;
+    expect(renameChest(objects, 1, "  ").error).toMatch(/name/);
+    expect(renameChest(objects, 2, "Test").error).toMatch(/no longer/);
+    for (const [item, count, direction] of [["herb", 0, "deposit"], ["herb", 1.5, "deposit"],
+      ["herb", 3, "deposit"], ["__proto__", 1, "deposit"], ["herb", 1, "other"]]) {
+      expect(transferChestItem(objects, inventory, 1, item, count, direction)).toHaveProperty("error");
+    }
+    const fullBackpack = [{ ...objects[0], items: { herb: 1 } }];
+    expect(transferChestItem(fullBackpack, { herb: Number.MAX_SAFE_INTEGER }, 1, "herb", 1, "withdraw"))
+      .toHaveProperty("error", "That item cannot hold more.");
+    expect(validCampObjects([{ ...objects[0], items: { herb: -1 } }])).toBe(false);
+    expect(validCampObjects([{ ...objects[0], items: null }])).toBe(false);
+    expect(validCampObjects([{ ...objects[0], name: "" }])).toBe(false);
+    expect(validCampObjects([{ ...objects[0], items: JSON.parse('{"__proto__":1}') }])).toBe(false);
   });
 });

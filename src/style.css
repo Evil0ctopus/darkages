@@ -452,11 +452,19 @@ body.preview-open { overflow: hidden; }
 .preview-hotbar .preview-action { touch-action: none; user-select: none; -webkit-touch-callout: none; }
 .preview-hotbar img { width: 28px; height: 28px; image-rendering: pixelated; }
 .preview-hotbar [aria-pressed="true"] { outline: 3px solid #fff0a8; outline-offset: -4px; }
+.preview-combat-pause { min-height: 48px; }
+.preview-hotbar button[hidden] { display: none; }
 .preview-assist, .preview-rod-label, .preview-bait-label, .preview-build-label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 8px 4px 0; }
 .preview-rod-label[hidden], .preview-bait-label[hidden], .preview-build-label[hidden] { display: none; }
 .preview-assist input, .preview-bait input { width: 18px; height: 18px; }
 .preview-tension, .preview-catch { display: block; width: min(220px, 100%); height: 18px; margin: 6px 0; }
 .preview-tension[hidden], .preview-catch[hidden] { display: none; }
+.preview-chest { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  padding: 16px; background: #172941; border: 2px solid #d8c08a; }
+.preview-chest[hidden] { display: none; }
+.preview-chest label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px; }
+.preview-chest input, .preview-chest select { max-width: 100%; }
 @media (max-width: 600px) {
   .preview-header, .preview-footer { padding: 6px 10px; font-size: 14px; }
   .preview-header { flex-wrap: nowrap; align-items: flex-start; }

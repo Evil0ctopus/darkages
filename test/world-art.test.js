@@ -17,6 +17,7 @@ describe("connected-world art", () => {
     expect(pngSize("public/world/knight-fishing.png")).toEqual([4 * 96, 4 * 96]);
     expect(pngSize("public/world/knight-practice.png")).toEqual([6 * 96, 8 * 96]);
     expect(pngSize("public/world/path-edges.png")).toEqual([4 * 48, 4 * 48]);
+    expect(pngSize("public/world/chest.png")).toEqual([48, 48]);
     for (const tile of ["grass", "path", "water", "shore"]) {
       expect(pngSize(`public/world/${tile}.png`)).toEqual([192, 192]);
     }
