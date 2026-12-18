@@ -2,6 +2,18 @@
 
 ## Latest checkpoint
 
+- PR #73 review fixes on `copilot/real-time-combat`: combat spawns and arena
+  bounds respect map edges; recovery movement uses remaining frame time; dodge
+  avoids damage; attack impact is tested. Touch Shield Bash and dodge, camera
+  follow and encounter visual cleanup are fixed without changing saved position.
+  Changed paths: `src/realTimeCombat.js`, `src/ui/worldPreview.js`,
+  `test/realTimeCombat.test.js`, `e2e/world-preview.spec.js`, `index.html`,
+  `src/style.css`, `README.md` and this handoff. Checks: targeted combat tests,
+  `npm test` (253 tests), `npm run lint`, `npm run build`, and
+  `CI=true npm run e2e` (46 tests) passed. The build reports its large-chunk
+  warning. No known blockers; next task is review and user playtesting of PR #73,
+  with remaining M5 art, persistence and balance work still separate.
+
 - M5 initial real-time combat slice on `copilot/real-time-combat`: selectable
   Combat mode starts a bounded Knight/White Healer encounter against a Slime and
   Wolf. WASD/arrow movement, Action basic attack, Q Shield Bash, X dodge and P
