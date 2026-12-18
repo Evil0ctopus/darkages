@@ -62,7 +62,8 @@ hotbar. Walk near a tree, the camp practice dummy or a marked herb patch, then
 press **Action (E)**.
 In Combat mode, press Action to start a Knight/White Healer encounter with a
 Slime and Wolf. WASD/arrows move the Knight, Action attacks, `Q` uses Shield
-Bash, `X` dodges and `P` toggles tactical pause. Combat is a bounded vertical
+Bash, `X` dodges and `P` toggles tactical pause; touch buttons provide the same
+actions. Dodging avoids damage during its recovery. Combat is a bounded vertical
 slice; defeat and victory have no legacy inventory or quest rewards yet.
 For building, select a tent (5 oak logs) or campfire (3 oak logs), face an open
 space in camp, and use Action. A green outline marks an available space; red

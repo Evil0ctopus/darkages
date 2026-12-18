@@ -35,6 +35,8 @@ export function createWorldPreview({
   const buildKind = root.querySelector(".preview-build-kind");
   const buildMode = root.querySelector(".preview-build-mode");
   const combatPause = root.querySelector(".preview-combat-pause");
+  const combatAbility = root.querySelector(".preview-combat-ability");
+  const combatDodge = root.querySelector(".preview-combat-dodge");
   const toolButtons = [...root.querySelectorAll("[data-preview-tool]")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   // The walk and forage sheets draw the knight at a different height than the approved idle
@@ -84,6 +86,9 @@ export function createWorldPreview({
   const blocked = () => root.hidden || document.hidden || !focused || isBlocked();
   const getFishingRod = () => getFishingRods().includes(rodSelect.value) ? rodSelect.value : null;
   const updateBaitCount = () => { baitCount.textContent = `(${getBaitCount()} owned)`; };
+  const showCombatControls = (visible) => {
+    for (const button of [combatPause, combatAbility, combatDodge]) button.hidden = !visible;
+  };
 
   function selectTool(tool) {
     if (blocked()) return;
@@ -91,12 +96,12 @@ export function createWorldPreview({
     cancelFishing();
     actionRequested = false;
     combat = null;
-    combatPause.hidden = true;
+    combatAbilityRequested = combatDodgeRequested = false;
+    showCombatControls(false);
     selectedTool = tool;
     movingCampId = null;
     rodLabel.hidden = baitLabel.hidden = tool !== "rod";
     for (const label of buildLabels) label.hidden = tool !== "build";
-    combatPause.hidden = true;
     updateBaitCount();
     for (const button of toolButtons) button.setAttribute("aria-pressed", String(button.dataset.previewTool === tool));
     stage.dataset.tool = tool;
@@ -112,10 +117,16 @@ export function createWorldPreview({
   assistToggle.checked = getFishingAssist();
   rodLabel.hidden = baitLabel.hidden = true;
   combatPause.addEventListener("click", () => {
-    if (!combat) return;
+    if (blocked() || !combat) return;
     toggleCombatPause(combat);
     combatPause.textContent = combat.paused ? "Resume" : "P Pause";
     status.textContent = combat.paused ? "Combat paused." : "Combat resumed.";
+  });
+  combatAbility.addEventListener("click", () => {
+    if (!blocked() && combat?.phase === "active" && !combat.paused) combatAbilityRequested = true;
+  });
+  combatDodge.addEventListener("click", () => {
+    if (!blocked() && combat?.phase === "active" && !combat.paused) combatDodgeRequested = true;
   });
   for (const control of [buildKind, buildMode]) {
     control.addEventListener("change", () => {
@@ -156,6 +167,7 @@ export function createWorldPreview({
     session++;
     clearInput();
     combat = null;
+    showCombatControls(false);
     game?.destroy(true);
     game = null;
     cancelAction = () => {};
@@ -650,11 +662,13 @@ export function createWorldPreview({
 
         update(_time, delta) {
           if (!this.player) return;
-          if (selectedTool !== "combat") {
+          const clearCombatVisuals = () => {
             for (const sprite of this.combatSprites?.values() ?? []) sprite.setVisible(false);
             this.combatHealth?.clear();
-            if (combat === null) this.player.setVisible(true);
-          }
+            this.player.setPosition(position.x, position.y).setVisible(true);
+            stage.dataset.combatVisible = "false";
+          };
+          if (selectedTool !== "combat" || !combat) clearCombatVisuals();
           if (blocked()) { clearInput(); this.wasBlocked = true; return; }
           const regrown = pruneRegrownResources(resources, position.map);
           if (regrown !== resources) {
@@ -675,15 +689,19 @@ export function createWorldPreview({
             const action = selectedTool === "build" || selectedTool === "combat" ? null : previewAction(position, selectedTool, resources);
             if (selectedTool === "combat") {
               if (!combat) {
-                combat = createRealTimeCombat(position);
-                combatPause.hidden = false;
+                const map = previewMap.maps[position.map];
+                combat = createRealTimeCombat(position, 0, {
+                  left: 32, right: map.columns * tile - 32, top: 64, bottom: map.rows * tile - 8,
+                });
+                showCombatControls(true);
                 combatPause.textContent = "P Pause";
                 status.textContent = "Combat started. Move with WASD, Action attacks, Q uses Shield Bash.";
               } else if (combat.phase === "active") {
                 // Action is handled by the combat update below.
               } else {
                 combat = null;
-                combatPause.hidden = true;
+                showCombatControls(false);
+                clearCombatVisuals();
                 status.textContent = "Combat cleared.";
               }
             } else if (selectedTool === "build") {
@@ -762,7 +780,7 @@ export function createWorldPreview({
               else if (unit.action === "heal") sprite.setTint(0x91dfff);
               else sprite.clearTint();
             };
-            this.player.setVisible(false);
+            this.player.setPosition(combat.player.x, combat.player.y).setVisible(false);
             renderUnit(combat.player, "combat-knight", 64);
             renderUnit(combat.companion, "combat-healer", 64);
             renderUnit(combat.enemies[0], "combat-slime", 56);
@@ -776,6 +794,12 @@ export function createWorldPreview({
                 .fillRect(unit.x - width / 2, unit.y - 62, width * unit.hp / unit.maxHp, 6);
             }
             stage.dataset.combatPhase = combat.phase;
+            stage.dataset.combatVisible = "true";
+            stage.dataset.combatPlayerX = combat.player.x.toFixed(2);
+            stage.dataset.combatPlayerY = combat.player.y.toFixed(2);
+            stage.dataset.combatPlayerAction = combat.player.action;
+            stage.dataset.cameraX = this.cameras.main.scrollX.toFixed(2);
+            stage.dataset.cameraY = this.cameras.main.scrollY.toFixed(2);
             stage.dataset.combatPaused = String(combat.paused);
             stage.dataset.combatPlayerHp = `${combat.player.hp}/${combat.player.maxHp}`;
             stage.dataset.combatHealerHp = `${combat.companion.hp}/${combat.companion.maxHp}`;
