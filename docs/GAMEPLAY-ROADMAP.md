@@ -32,12 +32,14 @@ characters and UI, not copied assets or an exact recreation.
 - [ ] Integrate the legacy systems into a complete, physically explorable loop.
   Their presence in the legacy game does not mean they work in the new world.
 
-An experimental real-time combat slice exists in open PR #73 but is **not merged**.
+An experimental real-time combat slice from PR #73 is merged into the opt-in
+preview.
 The user observed that its fighters appear to bump into one another without clear
 sword or spell animation, and suggested roaming enemies that trigger the existing
-turn-based battle instead. Hold that experiment for review; do not treat it as
-approved or deploy it. The tactical-encounter approach below is the current
-proposal, not a claim that the real-time design has already been replaced.
+turn-based battle instead. The experiment still needs review and user playtesting;
+do not treat it as approved for deployment. The tactical-encounter approach
+below is the current proposal, not a claim that the real-time design has already
+been replaced.
 
 ## 1. Explore and return home
 
