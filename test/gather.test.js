@@ -20,6 +20,25 @@ describe("gathering", () => {
     expect(skillLevel(450)).toBe(4);
   });
 
+  it("unlocks mature oak and ancient ironbark at their Woodcutting levels", () => {
+    expect(canDo({ ...base, skills: { woodcutting: 799 } }, "chop_mature_oak")).toBe(false);
+    expect(canDo({ ...base, skills: { woodcutting: 800 } }, "chop_mature_oak")).toBe(true);
+    expect(canDo({ ...base, skills: { woodcutting: 2449 } }, "chop_ancient_ironbark")).toBe(false);
+    expect(canDo({ ...base, skills: { woodcutting: 2450 } }, "chop_ancient_ironbark")).toBe(true);
+  });
+
+  it("awards the tiered Woodcutting output and XP for a completed cycle", () => {
+    let s = startActivity({ ...base, skills: { woodcutting: 800 } }, "chop_mature_oak");
+    s = advance(s, 18000);
+    expect(s.inventory.oak_log).toBe(2);
+    expect(s.skills.woodcutting).toBe(845);
+
+    s = startActivity({ ...base, location: "falls", skills: { woodcutting: 2450 } }, "chop_ancient_ironbark");
+    s = advance(s, 28000);
+    expect(s.inventory.ironbark_log).toBe(2);
+    expect(s.skills.woodcutting).toBe(2540);
+  });
+
   it("speed scales gathering and travel cancels it", () => {
     let s = startActivity({ ...base, speed: 10 }, "chop_oak");
     s = advance(s, 4000);

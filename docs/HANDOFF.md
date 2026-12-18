@@ -2,6 +2,15 @@
 
 ## Latest checkpoint
 
+- User-prioritized legacy Woodcutting progression on
+  `copilot/woodcutting-progression` (issue #81): added Mature Oak (Lv 5, Whisperwood)
+  and Ancient Ironbark (Lv 8, Highwater Falls). They use existing oak and
+  ironbark logs, so no save migration, items, recipes or art are needed; the
+  physical-gathering preview and world-overhaul acceptance gates are unchanged.
+  Added unlock, cycle reward, data reachability and locked-UI tests; README and
+  PLAN record the side task. Validation: all 264 unit tests, lint, production
+  build and 57 browser tests pass. No PR yet.
+
 - PR #75 conflict integration on `copilot/forest-tactical-encounter`: reconciled
   the tactical encounter with the merged real-time experiment and roadmap.
   The roaming slime pauses while a real-time encounter is active, then returns.

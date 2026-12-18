@@ -61,6 +61,13 @@ describe("game data integrity", () => {
     }
   });
 
+  it("makes the new Woodcutting tiers available in their matching forest locations", () => {
+    expect(world.locations.forest.activities).toContain("chop_mature_oak");
+    expect(world.locations.falls.activities).toContain("chop_ancient_ironbark");
+    expect(skills.activities.chop_mature_oak.levelReq).toBe(5);
+    expect(skills.activities.chop_ancient_ironbark.levelReq).toBe(8);
+  });
+
   it("every encounter, activity and recipe is reachable somewhere", () => {
     const used = (key) => new Set(locs.flatMap(([, l]) => l[key] ?? []));
     for (const id of Object.keys(encounters)) expect(used("encounters").has(id) || id === FOREST_SLIME.id, id).toBe(true);

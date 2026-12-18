@@ -45,6 +45,7 @@
    "activities": [
     "chop_oak",
     "chop_ironbark",
+    "chop_mature_oak",
     "forage_herbs",
     "forage_mushroom",
     "fish_minnow"
@@ -240,7 +241,7 @@
    "x": 56,
    "y": 8,
    "routes": { "forest": 50000, "keep": 100000 },
-   "activities": ["chop_ironbark", "forage_herbs", "forage_mushroom", "fish_trout"],
+   "activities": ["chop_ironbark", "chop_ancient_ironbark", "forage_herbs", "forage_mushroom", "fish_trout"],
    "crafting": ["brew_potion", "forge_ironbark_bow", "forge_ironbark_staff"],
    "encounters": ["wolf_pack", "falls_hunters"],
    "requires": "wolves"
