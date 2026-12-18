@@ -162,7 +162,8 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
       const enc = encOf(state);
       const loot = Object.entries(enc.drops ?? {}).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(", ") || "none";
       const msg = state.result === "win" ? `Victory! Party gains ${enc.xp} XP, ${jpReward(enc)} JP and ${goldReward(enc)} gold. Loot: ${loot}.`
-        : state.result === "flee" ? "You fled the battle." : "Defeat. Your party limps back to town.";
+        : state.result === "flee" ? "You fled the battle."
+        : state.worldEncounter ? "Defeat. Your party returns to camp." : "Defeat. Your party limps back to town.";
       controls = `<p class="result ${state.result}">${msg}</p><button data-do="done">Continue</button>`;
     } else if (playerTurn()) {
       const skillButtons = active.skills
@@ -375,7 +376,10 @@ export function createBattleUi(root, onFinish, onChange = () => {}) {
         const finished = b;
         b = null;
         render();
-        onFinish(finished);
+        if (onFinish(finished) === false) {
+          b = finished;
+          render();
+        }
       } else if (!playerTurn()) {
         return;
       } else if (what === "flee") {

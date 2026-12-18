@@ -37,16 +37,15 @@ preview.
 The user observed that its fighters appear to bump into one another without clear
 sword or spell animation, and suggested roaming enemies that trigger the existing
 turn-based battle instead. The experiment still needs review and user playtesting;
-do not treat it as approved for deployment. The tactical-encounter approach
-below is the current proposal, not a claim that the real-time design has already
-been replaced.
+do not treat it as approved for deployment. PR #75 adds an experimental tactical
+encounter alongside it; neither slice settles the broader combat direction.
 
 ## 1. Explore and return home
 
-- [ ] Keep camp safe from roaming enemies and encounters.
+- [x] Keep camp safe from roaming enemies and encounters.
 - [ ] Add visible enemies to dangerous areas such as Whisperwood, with clear,
   fair approach and movement behavior; keep the camp exit usable.
-- [ ] Start a separate tactical battle when the player contacts an enemy.
+- [x] Start a separate tactical battle when the player contacts an enemy.
 - [ ] Return to the correct world and position after battle; define and implement
   victory, fleeing, defeat, enemy respawn and protection from immediate retriggers.
 - [ ] Handle battle saves, reloads and rewards exactly once, including interrupted

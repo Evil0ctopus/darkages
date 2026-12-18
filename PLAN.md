@@ -1,14 +1,16 @@
 # Darkages – Project Plan
 
-## Gameplay direction checkpoint
+## Tactical world encounter checkpoint
 
-See [docs/GAMEPLAY-ROADMAP.md](docs/GAMEPLAY-ROADMAP.md) for the cross-system
-progress list: exploration, a safe camp, gathering, mining, crafting, world
-progression and combat. The user has proposed visible roaming enemies that
-trigger the existing tactical battle instead of the real-time experiment.
-That proposal needs design review before replacing the combat decisions below.
-The real-time combat experiment in PR #73 is merged but not approved for
-deployment.
+The user asked to explore a broader gameplay loop and proposed visible roaming
+enemies that trigger the existing tactical battle. The experimental forest
+slime integration on `copilot/forest-tactical-encounter` is the first slice:
+camp stays safe, and battle victory, fleeing and defeat return to the world.
+It awaits user playtesting and does not complete M5 or the whole gameplay loop.
+PR #73's real-time experiment is merged but unapproved for deployment. The
+broader progress list is in [docs/GAMEPLAY-ROADMAP.md](docs/GAMEPLAY-ROADMAP.md).
+Earlier real-time plans below remain experimental where they conflict with this
+checkpoint.
 
 ## Active roadmap: explorable world and player-built camp
 

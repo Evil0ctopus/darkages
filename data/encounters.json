@@ -1,4 +1,12 @@
 {
+ "forest_slime": {
+  "name": "Wandering Slime",
+  "enemies": ["slime"],
+  "walls": [],
+  "xp": 20,
+  "drops": {"herb": 1},
+  "biome": "forest"
+ },
  "slime_swarm": {
   "name": "Slime Swarm",
   "enemies": [

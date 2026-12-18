@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { loadState, saveState, resetState, newState, migrate, importSave, exportSave, SAVE_VERSION, BACKUP_KEY, InvalidCampSaveError } from "../src/save.js";
+import { loadState, saveState, resetState, newState, migrate, importSave, exportSave, SAVE_VERSION, BACKUP_KEY, InvalidCampSaveError, InvalidWorldEncounterSaveError } from "../src/save.js";
+import { createBattle } from "../src/battle.js";
 
 function memoryStorage() {
   const data = new Map();
@@ -45,6 +46,47 @@ describe("save storage", () => {
 });
 
 describe("save migration and import", () => {
+  it("preserves encounter state through storage and exports", async () => {
+    const s = {
+      ...newState("harbor", 100), worldEnemyReadyAt: 500,
+      battle: { ...createBattle([{ id: "knight", xp: 0 }], "forest_slime"), worldEncounter: { returnPosition: { map: "forest", x: 1200, y: 360, facing: "right" } } },
+    };
+    saveState(s);
+    expect(loadState("harbor")).toEqual(s);
+    expect(importSave(exportSave(s))).toEqual(s);
+    const { importCode, shareCode } = await import("../src/save.js");
+    expect(await importCode(await shareCode(s))).toEqual(s);
+  });
+
+  it("rejects malformed world battles without overwriting the original save", async () => {
+    const battle = {
+      ...createBattle([{ id: "knight", xp: 0 }], "forest_slime"),
+      worldEncounter: { returnPosition: { map: "forest", x: 1200, y: 360, facing: "right" } },
+    };
+    const { importCode, shareCode } = await import("../src/save.js");
+    for (const invalid of [
+      { ...newState("harbor", 100), worldEnemyReadyAt: -1, battle },
+      ...[
+        { units: undefined }, { units: [] }, { units: [null] }, { order: undefined }, { order: [] },
+        { order: ["unknown", battle.order[1]] }, { turn: 2 }, { turnState: null },
+        { walls: undefined }, { log: undefined }, { worldEncounter: undefined }, { worldEncounter: null },
+      ].map((change) => ({ ...newState("harbor", 100), battle: { ...battle, ...change } })),
+    ]) {
+      const raw = JSON.stringify(invalid);
+      localStorage.setItem("darkages-save-v1", raw);
+      expect(() => loadState("harbor")).toThrow(InvalidWorldEncounterSaveError);
+      expect(localStorage.getItem("darkages-save-v1")).toBe(raw);
+      expect(importSave(exportSave(invalid))).toBeNull();
+      expect(await importCode(await shareCode(invalid))).toBeNull();
+    }
+  });
+
+  it("continues accepting legacy battles without a world encounter marker", () => {
+    const s = { ...newState("harbor", 100), battle: createBattle([{ id: "knight", xp: 0 }], "slime_swarm") };
+    saveState(s);
+    expect(loadState("harbor")).toEqual(s);
+    expect(importSave(exportSave(s))).toEqual(s);
+  });
   it("migrates the preview field without changing legacy progress and preserves it through storage and export", async () => {
     const old = {
       version: 4, location: "forest", lastTick: 100, speed: 2,
@@ -52,7 +94,7 @@ describe("save migration and import", () => {
     };
     const migrated = migrate(old);
     expect(migrated).toEqual({
-      ...old, version: SAVE_VERSION, worldPreview: null, worldResources: {}, worldFishingAssist: false, campObjects: [],
+      ...old, version: SAVE_VERSION, worldPreview: null, worldResources: {}, worldFishingAssist: false, campObjects: [], worldEnemyReadyAt: 0,
     });
     const saved = {
       ...migrated, worldPreview: { map: "forest", x: 400, y: 700, facing: "left" },
@@ -78,7 +120,7 @@ describe("save migration and import", () => {
     const migrated = migrate(old);
     expect(migrated).toEqual({
       ...old, version: SAVE_VERSION, worldPreview: { map: "camp", x: 360, y: 360, facing: "down" },
-      worldResources: {}, worldFishingAssist: false, campObjects: [],
+      worldResources: {}, worldFishingAssist: false, campObjects: [], worldEnemyReadyAt: 0,
     });
 
     expect(migrate(migrated)).toEqual(migrated);

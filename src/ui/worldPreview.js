@@ -6,6 +6,7 @@ import {
 import { advanceFishing, createFishingSession, selectFish } from "../fishing.js";
 import { itemName } from "../items.js";
 import { campObjects, campCandidate, campTarget, campPlacementError, placeCampObject, removeCampObject } from "../camp.js";
+import { advanceRoamingSlime, createRoamingSlime, slimeContact } from "../worldEncounter.js";
 import { advanceRealTimeCombat, createRealTimeCombat, toggleCombatPause } from "../realTimeCombat.js";
 
 const movementKeys = {
@@ -17,6 +18,7 @@ const touchDirections = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0
 export function createWorldPreview({
   root, getPosition, getResources, getCamp, getInventory, getFishingAssist, getFishingRods, getFishingSkillLevel, getBaitCount,
   onPosition, onResourceEvent, onCampUpdate, onConsumeBait, onFishingAssist, onCheckpoint, isBlocked, onError, onRecover,
+  getEnemyReadyAt, onEncounter,
 }) {
   const stage = root.querySelector(".preview-stage");
   const status = root.querySelector(".preview-status");
@@ -418,6 +420,7 @@ export function createWorldPreview({
           this.load.image("herb-world", previewAssetUrl("herb-pickup", base));
           this.load.image("minnow", `${base}items/minnow.png`);
           this.load.image("trout", `${base}items/trout.png`);
+          this.load.image("forest-slime", `${base}sprites/slime_enemy.png`);
           this.load.spritesheet("fishingEffects", previewAssetUrl("fishing-effects", base), { frameWidth: 64, frameHeight: 64 });
           this.load.image("oak", previewAssetUrl("oak", base));
           this.load.image("pine", previewAssetUrl("pine", base));
@@ -468,6 +471,9 @@ export function createWorldPreview({
           this.combatSprites = new Map();
           this.combatHealth = this.add.graphics().setDepth(100000);
           this.player = this.add.sprite(position.x, position.y, "walk", 0).setOrigin(0.5, 0.875);
+          this.slime = this.add.image(0, 0, "forest-slime").setDisplaySize(35, 35).setOrigin(0.5, 0.85);
+          this.slimeState = createRoamingSlime();
+          this.encounterRetryAt = 0;
           this.walkDistance = 0;
           this.idleElapsed = 0;
           this.showMap();
@@ -670,6 +676,21 @@ export function createWorldPreview({
           };
           if (selectedTool !== "combat" || !combat) clearCombatVisuals();
           if (blocked()) { clearInput(); this.wasBlocked = true; return; }
+          const now = Date.now();
+          const slimeVisible = !combat && position.map === "forest" && now >= getEnemyReadyAt();
+          if (slimeVisible) this.slimeState = advanceRoamingSlime(this.slimeState, delta, resources);
+          const slime = this.slimeState;
+          this.slime.setVisible(slimeVisible).setPosition(slime.x, slime.y).setDepth(slime.y);
+          stage.dataset.slimeVisible = String(slimeVisible);
+          stage.dataset.slimeX = String(slime.x);
+          stage.dataset.slimeY = String(slime.y);
+          if (slimeVisible && now >= this.encounterRetryAt && slimeContact(position, slime, getEnemyReadyAt(), now)) {
+            this.encounterRetryAt = now + 2000;
+            if (onEncounter(position)) {
+              close();
+              return;
+            }
+          }
           const regrown = pruneRegrownResources(resources, position.map);
           if (regrown !== resources) {
             resources = regrown;

@@ -2,6 +2,75 @@
 
 ## Latest checkpoint
 
+- PR #75 conflict integration on `copilot/forest-tactical-encounter`: reconciled
+  the tactical encounter with the merged real-time experiment and roadmap.
+  The roaming slime pauses while a real-time encounter is active, then returns.
+  Changed `src/ui/worldPreview.js`, `e2e/world-preview.spec.js`, `index.html`,
+  `PLAN.md`, `README.md`, `docs/DESIGN.md`, `docs/GAMEPLAY-ROADMAP.md` and this
+  handoff, alongside the integrated `main` changes. Checks: 260 unit tests,
+  lint, build and 57 browser scenarios passed. The build emitted its large-chunk
+  warning. Next: user playtest slime size and contact; do not merge or deploy
+  without approval. New-head CI remains to be evaluated after publication.
+
+- PR #75 review follow-up on `copilot/forest-tactical-encounter`: world-battle
+  saves now require resumable battle data and the forest encounter marker;
+  malformed saves are left untouched and legacy encounters remain accepted.
+  Changed `src/save.js`, `test/save.test.js` and this handoff. Targeted tests,
+  all 253 unit tests, lint, production build and all 53 browser scenarios passed.
+  The first browser run lacked Chromium; it passed after installing it. Secret
+  scanning found no secrets and CodeQL found no alerts. Next: user playtest the
+  slime size and contact; do not merge or deploy without approval.
+
+- Roaming playtest feedback: the user likes the less predictable movement but
+  requested a smaller slime. The forest sprite is now 35 by 35 instead of
+  48 by 48 (about 27% smaller in each dimension), and its contact distance is
+  reduced from 25 to 21 to better fit the smaller sprite. Changed
+  `src/ui/worldPreview.js`, `src/worldEncounter.js` and
+  `test/worldEncounter.test.js`. Lint, 251 unit tests, production build and 53
+  browser scenarios passed. Dedicated secret scanning, CodeQL and automated
+  review tools were unavailable. Next: playtest its size and encounter contact;
+  PR #75 remains experimental and must not be merged or deployed without approval.
+
+- Tactical world encounter on `copilot/forest-tactical-encounter`: one visible
+  slime wanders around Whisperwood, never camp, and contact enters the existing
+  tactical battle. Victory grants the encounter's rewards and suppresses respawn
+  for ten minutes; fleeing returns to the forest with ten seconds of safety;
+  defeat returns to camp. The user chose the flee/defeat destinations. Save v11
+  stores the respawn time and the battle's world return position; entry and
+  result/return are saved before proceeding and failed writes stop the transition.
+  Reloading resumes the battle. If a legacy craft is interrupted by the encounter,
+  its reserved ingredients are returned atomically. Invalid encounter data stops
+  startup without overwriting the save. Changed `src/worldEncounter.js`, `src/ui/worldPreview.js`,
+  `src/main.js`, `src/battleUi.js`, `src/save.js`, `data/encounters.json`,
+  `index.html`, related tests and documentation. No new art; the slime uses the
+  existing static enemy sprite. Lint, 249 unit tests, production build and all
+  52 browser scenarios passed, including touch, `/darkages/`, reload, outcomes,
+  rewards and storage failures. Dedicated secret scanning, CodeQL and automated
+  review tools were unavailable. Next: user playtest the encounter and feedback;
+  no merge or deployment without approval. PR #73 is a merged but unapproved
+  real-time experiment, and PR #74 added the broader gameplay checklist.
+  The first branch CI run failed an existing battle test that polled the brief
+  windup after it had already passed. The test now records phase transitions and
+  enemy position with a MutationObserver, retaining its sequencing and reload
+  assertions; eight repeated runs passed with two workers. A second CI run
+  exposed a separate base-path test teardown racing outstanding artwork requests.
+  That test now verifies both battle sprites decode and waits for network idle;
+  eight repeated runs passed with two workers. A third run found a hotbar
+  fixture being overwritten by the live game's periodic save before reload.
+  World-preview fixtures now apply on reload before game startup; the hotbar
+  case passed eight repetitions and the full 52-test suite passed locally with
+  two workers. Rerun branch CI.
+
+- Roaming feedback: the user liked the encounter but found the fixed back-and-forth
+  slime predictable. Its movement now chooses new random directions, moves in two
+  dimensions around the forest, avoids obstacles and stays away from the camp
+  exit. Gameplay movement continues with reduced motion enabled; roaming position
+  resets on reopening the preview and while the slime is waiting to respawn.
+  The existing encounter and save rules remain unchanged. Lint, 251 unit tests,
+  production build and all 53 browser scenarios passed. An initial full browser
+  run timed out in the existing service-worker test; three focused repetitions
+  and a full rerun passed. Branch CI passed on the roaming update. The user said
+  the movement was better; the smaller sprite still needs playtesting.
 - Gameplay direction checkpoint on `copilot/gameplay-roadmap`: the user asked
   for a durable list covering the whole game, not just battles. Added
   `docs/GAMEPLAY-ROADMAP.md` and linked it from `PLAN.md`. It distinguishes
