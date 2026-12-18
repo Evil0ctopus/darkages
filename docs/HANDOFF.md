@@ -2,6 +2,13 @@
 
 ## Latest checkpoint
 
+- PR #76 review fix on `copilot/camp-chest-storage`: suspend chest keyboard
+  handling while an event blocks the preview, so event choices remain reachable.
+  Changed `src/ui/worldPreview.js` and `e2e/world-preview.spec.js`. The targeted
+  browser regression, 254 unit tests, lint, production build and all 57 browser
+  scenarios passed. Next: user playtest chest placement, storage and appearance;
+  approval remains pending. The branch depends on unmerged PR #75.
+
 - Chest orientation feedback: the user liked the generated chest better but
   asked for it to face straight toward the player. A front-facing v2 source
   replaces the angled v1 runtime sprite through the same slicing and asset-hash
