@@ -2,6 +2,17 @@
 
 ## Latest checkpoint
 
+- User-prioritized legacy Woodcutting progression on
+  `copilot/woodcutting-progression` (issue #81): added Mature Oak (Lv 5, Whisperwood)
+  and Ancient Ironbark (Lv 8, Highwater Falls). They use existing oak and
+  ironbark logs, so no save migration, items, recipes or art are needed; the
+  physical-gathering preview and world-overhaul acceptance gates are unchanged.
+  Added unlock, cycle reward, data reachability and locked-UI tests; README and
+  PLAN record the side task. Validation: all 264 unit tests, lint, production
+  build and 57 browser tests pass. PR #82 is open against `main`; GitGuardian
+  passed and Copilot review found no actionable issues. The test/deploy workflow
+  is `action_required` and has not run; user review remains.
+
 - PR #76 conflict integration on `copilot/camp-chest-storage`: reconciled chest
   storage with the now-merged real-time combat and tactical encounter changes.
   Conflict resolutions touched `README.md`, `art/MANIFEST.md`,
