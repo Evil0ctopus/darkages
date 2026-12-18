@@ -57,6 +57,22 @@ describe("view modules", () => {
     expect(renderHere()).not.toContain('data-act="explore-move"');
   });
 
+  it("shows level-gated Woodcutting activities in their locations", () => {
+    ctx.state = { ...full(), location: "forest", skills: { woodcutting: 450 } };
+    ctx.ui = { tab: "here", sub: "gather", sel: "forest" };
+    let html = renderHere();
+    expect(html).toContain("Chop mature oak");
+    expect(html).toContain("Woodcutting Lv 5");
+    expect(html).toContain('data-id="chop_mature_oak" disabled');
+
+    ctx.state = { ...ctx.state, location: "falls", skills: { woodcutting: 2450 } };
+    ctx.ui.sel = "falls";
+    html = renderHere();
+    expect(html).toContain("Chop ancient ironbark");
+    expect(html).toContain('data-id="chop_ancient_ironbark"');
+    expect(html).not.toContain('data-id="chop_ancient_ironbark" disabled');
+  });
+
   it("renders the Mystic with worn and bagged pieces, a set bonus and the rift panel", () => {
     const piece = (uid, base) => ({ uid, base, rarity: "legendary", power: "execute", affixes: { atk: 3, crit: 9 } });
     ctx.state = { ...full(), location: "keep", rift: { floor: 4 }, gear: [piece("g1", "iron_sword")],
