@@ -100,7 +100,7 @@ test("explains recipe ingredients and their sources on a phone", async ({ page }
   await expect(recipe).toContainText("Buy for 5g");
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem("darkages-save-v1"));
-    save.inventory = { ...save.inventory, minnow: 2 };
+    save.inventory = { ...save.inventory, minnow: 2, herb: 3 };
     save.lastTick = Date.now();
     localStorage.setItem("darkages-save-v1", JSON.stringify(save));
   });
@@ -111,4 +111,9 @@ test("explains recipe ingredients and their sources on a phone", async ({ page }
   await expect(recipe).toContainText("Materials for this cycle have already been used.");
   await expect(recipe).not.toContainText("Missing:");
   await expect(recipe.getByRole("button", { name: "Stop" })).toBeEnabled();
+  await page.getByRole("tab", { name: /Bag/ }).click();
+  const herb = page.locator(".bag-item").filter({ hasText: "Herb" });
+  await herb.getByText("Sources & uses").click();
+  await expect(herb).toContainText("Forage herbs");
+  await expect(herb).toContainText("Brew healing potion");
 });

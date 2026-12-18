@@ -4,6 +4,7 @@ import { skillLevel } from "../gather.js";
 import { goldOf } from "../economy.js";
 import { itemName, itemCategory, CATEGORIES, statText, gearKind } from "../items.js";
 import { ctx } from "./ctx.js";
+import { itemSources, recipesUsing } from "../itemGuidance.js";
 import { RARITIES, rarityOf } from "../loot.js";
 import { esc, gold, bar, itemIcon, gearLabel, gearText } from "./util.js";
 
@@ -14,8 +15,16 @@ export function renderBag() {
   const sections = CATEGORIES.map(([cat, title]) => {
     const rows = items.filter(([k]) => itemCategory(k) === cat).sort(([a], [b]) => a.localeCompare(b));
     if (!rows.length) return "";
-    return `<div class="group"><h3>${title}</h3><div class="bag-grid">${rows.map(([k, n]) => `<div class="bag-item"><b>${itemIcon(k)}${esc(itemName(k))}</b><span>×${n}</span>
-      <small>${statText(k) ? esc(`${gearKind(k)} · ${statText(k)}`) : eco.sell[k] ? `worth ${eco.sell[k]}g` : ""}</small></div>`).join("")}</div></div>`;
+    return `<div class="group"><h3>${title}</h3><div class="bag-grid">${rows.map(([k, n]) => {
+      const sources = itemSources(state, k);
+      const uses = recipesUsing(k, state);
+      const guide = `<details><summary>Sources &amp; uses</summary><ul>
+        <li><b>Find it:</b> ${esc(sources.join("; ") || "No listed gathering, crafting, encounter or market source. It may come from another game system.")}</li>
+        <li><b>Used in recipes:</b> ${esc(uses.join("; ") || "No current recipe uses this item.")}</li>
+      </ul><small>Other sources may also exist.</small></details>`;
+      return `<div class="bag-item"><b>${itemIcon(k)}${esc(itemName(k))}</b><span>×${n}</span>
+        <small>${statText(k) ? esc(`${gearKind(k)} · ${statText(k)}`) : eco.sell[k] ? `worth ${eco.sell[k]}g` : ""}</small>${guide}</div>`;
+    }).join("")}</div></div>`;
   }).join("");
   const rarityLabel = (g) => RARITIES[rarityOf(g)].label;
   const rolled = (state.gear ?? []).length

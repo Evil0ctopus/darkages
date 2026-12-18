@@ -100,6 +100,17 @@ describe("view modules", () => {
     }
   });
 
+  it("shows sources and recipe uses for bag items without changing inventory", () => {
+    ctx.state = { ...newState("harbor"), inventory: { herb: 2 } };
+    const before = structuredClone(ctx.state);
+    const html = renderBag();
+    expect(html).toContain("Sources &amp; uses");
+    expect(html).toContain("Forage herbs (Foraging Lv 1): Whisperwood");
+    expect(html).toContain("Brew healing potion (Alchemy Lv 1): Whisperwood");
+    expect(html).toContain("Buy for 5g: Port Haven, Ashen Keep (region locked)");
+    expect(ctx.state).toEqual(before);
+  });
+
   it("explains missing ingredients and their gathering, crafting, battle and market sources", () => {
     ctx.state = { ...newState("harbor"), inventory: { minnow: 1 } };
     const before = structuredClone(ctx.state);

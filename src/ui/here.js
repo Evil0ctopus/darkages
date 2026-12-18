@@ -6,7 +6,7 @@ import eco from "../../data/economy.json";
 import { canDo, skillLevel } from "../gather.js";
 import { squadOf, memberLevel } from "../party.js";
 import { canCraft } from "../craft.js";
-import { routeOpen } from "../quests.js";
+import { itemSources } from "../itemGuidance.js";
 import { allPieces, pieceAffixes, enchantCost, rerollCost, canEnchant, canReroll, MAX_ENCHANT } from "../mystic.js";
 import { keysOf, riftFloor, riftBest, riftSeed, riftSupplies, riftEncounter, SUPPLIES, canUseSupply, modifierOf, canEnterRift, canDescend, roundLimit } from "../rift.js";
 import { formatDuration } from "../time.js";
@@ -53,34 +53,6 @@ export function renderGather() {
   }).join("");
 }
 
-function ingredientSources(state, item) {
-  const places = (field, id) => Object.entries(world.locations)
-    .filter(([, loc]) => (loc[field] ?? []).includes(id))
-    .map(([key, loc]) => `${loc.name}${routeOpen(state, key) ? "" : " (region locked)"}`);
-  const sources = [];
-  for (const [id, activity] of Object.entries(skillData.activities)) {
-    const rare = activity.rare?.item === item;
-    if (!(item in activity.yields) && !rare) continue;
-    const locations = places("activities", id);
-    if (locations.length) sources.push(`${activity.name} (${skillData.skills[activity.skill]} Lv ${activity.levelReq}${rare ? `, ${Math.round(activity.rare.chance * 100)}% chance` : ""}): ${locations.join(", ")}`);
-  }
-  for (const [id, recipe] of Object.entries(recipeData.recipes)) {
-    if (!(item in recipe.outputs)) continue;
-    const locations = places("crafting", id);
-    if (locations.length) sources.push(`${recipe.name} (${skillData.skills[recipe.skill]} Lv ${recipe.levelReq}): ${locations.join(", ")}`);
-  }
-  for (const [id, encounter] of Object.entries(encounterData)) {
-    if (!(item in (encounter.drops ?? {}))) continue;
-    const locations = places("encounters", id);
-    if (locations.length) sources.push(`Defeat ${encounter.name}: ${locations.join(", ")}`);
-  }
-  if (item in eco.buy) {
-    const locations = eco.shopLocations.map((key) => `${world.locations[key].name}${routeOpen(state, key) ? "" : " (region locked)"}`);
-    sources.push(`Buy for ${eco.buy[item]}g: ${locations.join(", ")}`);
-  }
-  return sources;
-}
-
 export function renderCraft() {
   const { state } = ctx;
   const loc = world.locations[state.location];
@@ -99,7 +71,7 @@ export function renderCraft() {
         .filter(([item, count]) => (state.inventory?.[item] ?? 0) < count)
         .map(([item, count]) => `${count - (state.inventory?.[item] ?? 0)} ${itemName(item)}`);
       const sources = Object.keys(r.inputs).map((item) => {
-        if (!sourceCache.has(item)) sourceCache.set(item, ingredientSources(state, item));
+        if (!sourceCache.has(item)) sourceCache.set(item, itemSources(state, item));
         const found = sourceCache.get(item);
         return `<li><b>${esc(itemName(item))}</b>: ${esc(found.length ? found.join("; ") : "No listed gathering, crafting, encounter or market source.")}</li>`;
       }).join("");
