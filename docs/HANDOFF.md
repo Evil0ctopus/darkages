@@ -2,6 +2,15 @@
 
 ## Latest checkpoint
 
+- PR #75 review follow-up on `copilot/forest-tactical-encounter`: world-battle
+  saves now require resumable battle data and the forest encounter marker;
+  malformed saves are left untouched and legacy encounters remain accepted.
+  Changed `src/save.js`, `test/save.test.js` and this handoff. Targeted tests,
+  all 253 unit tests, lint, production build and all 53 browser scenarios passed.
+  The first browser run lacked Chromium; it passed after installing it. Secret
+  scanning found no secrets and CodeQL found no alerts. Next: user playtest the
+  slime size and contact; do not merge or deploy without approval.
+
 - Roaming playtest feedback: the user likes the less predictable movement but
   requested a smaller slime. The forest sprite is now 35 by 35 instead of
   48 by 48 (about 27% smaller in each dimension), and its contact distance is
