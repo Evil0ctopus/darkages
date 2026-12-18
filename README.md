@@ -14,6 +14,8 @@ Time-based pixel-art tactical RPG for the browser. Travel, gather, craft and fig
 - **Tactical battles:** grid combat with speed-based turns, terrain height, facing, status effects and enemy AI types.
 - **24 jobs:** recruit, level and unlock jobs, learn skills with job points, borrow a secondary job's skills, unlock passives.
 - **Economy and crafting:** gathering skills, tool upgrades, forged gear, shops, rare drops.
+- **Item guidance:** the Bag lists item sources and their recipe, quest and gathering-tool uses. The Craft tab shows missing materials and expandable sources from gathering, recipes, encounters and markets; other sources may also exist.
+- **Quest guidance:** active objectives suggest where to gather, craft, fight or recruit, and show an open route to turn in each quest.
 - **Whisperwood exploration:** move your lead character around a small clearing, gather beside trees and herbs, or fish at the pond. Existing idle gathering and world-map travel still work.
 - **Quests, events, achievements and ascension** for long-term goals.
 - **Rift:** endless floors with rotating bosses; cook and brew supplies (feast, wards, draught) to prepare. Beyond the Caldera lies **Frostveil Reach** and the Glacial Wyrm.

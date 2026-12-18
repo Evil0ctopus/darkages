@@ -2,6 +2,23 @@
 
 ## Latest checkpoint
 
+- The user approved the playable-game information preview and asked to keep
+  building. PR #79 contains ingredient-source and item source/use guidance,
+  plus actionable quest objectives and routes. The Bag shows where items come
+  from (gathering, crafting, battles, quests, markets), recipe/delivery/tool
+  uses, skill requirements, rare chances, route locks, and tool speed/ownership.
+  The Craft view explains missing inputs and where to find them. The Quests view
+  shows missing item counts and sources, relevant fights or skill training,
+  recruitment guidance, rewards, and the shortest open turn-in route. No game
+  rules or save formats change. This PR is separate from the first skill overview
+  in PR #78. Changed: `src/itemGuidance.js`, `src/questGuidance.js`,
+  `src/ui/bag.js`, `src/ui/here.js`, `src/ui/quests.js`, `test/ui.test.js`,
+  `e2e/smoke.spec.js`, README and this handoff. Not merged or deployed.
+  Prior checks for item/recipe UI: 250 unit tests, lint, production build, and
+  44 browser scenarios passed; quest-specific checks are in progress. Dedicated
+  automated review and CodeQL were unavailable. Next: review the combined
+  information preview, then begin designing meaningful skill choices.
+
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.
   A tent costs five oak logs and a campfire three; moving is free, dismantling
@@ -326,3 +343,17 @@ At each completed task, replace the current-status/next-task entries with realit
 link its issue/PR, record checks actually run and push the checkpoint. Do not store
 tokens, credentials, personal save data or machine-specific paths here.
 User approval is required before merging/deploying experimental milestones.
+
+## Playable-game recipe guidance checkpoint
+
+The user paused experimental work and chose the existing playable game. On
+`copilot/recipe-ingredient-guidance`, the Craft view explains missing inputs and
+lists gathering, crafting, encounter and market sources, including rare chances
+and quest-locked regions. It identifies inputs already paid for an active cycle;
+the underlying crafting and save rules are unchanged. Changed: `src/ui/here.js`,
+`test/ui.test.js`, `e2e/smoke.spec.js`, and README. This independent change is
+for review alongside the earlier skill-information update, not a release.
+Next, review both in the combined preview and continue the playable-game roadmap.
+Validation: 248 unit tests, lint, production build and all 44 browser cases
+passed. Dedicated secret scanning, automated review and CodeQL were unavailable
+in this session.
