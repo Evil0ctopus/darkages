@@ -271,7 +271,7 @@ export function createWorldPreview({
   });
   window.addEventListener("pagehide", () => { clearInput(); if (!root.hidden) onCheckpoint(); });
   window.addEventListener("keydown", (event) => {
-    if (root.hidden) return;
+    if (root.hidden || isBlocked()) return;
     if (!chestPanel.hidden) {
       if (event.key === "Escape") { event.preventDefault(); closeChest(); return; }
       if (event.key === "Tab") {

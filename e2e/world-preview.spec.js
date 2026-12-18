@@ -86,6 +86,49 @@ test("a failed chest transfer leaves both backpack and chest unchanged", async (
   expect(state.campObjects[0].items).toEqual({});
 });
 
+test("event choices remain keyboard accessible while a chest is open", async ({ page }) => {
+  await page.clock.install();
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" }, 60000, { gold: 100 });
+  await page.getByRole("button", { name: "5 Build" }).click();
+  await page.getByLabel("Camp object").selectOption("chest");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Chest placed");
+  await page.getByLabel("Building action").selectOption("open");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  const chest = page.getByRole("dialog", { name: "Chest storage" });
+  const name = chest.getByLabel("Chest name");
+  const close = chest.getByRole("button", { name: "Close chest" });
+  await expect(name).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(name).toBeFocused();
+
+  await page.clock.fastForward(60000);
+  const event = page.locator("#event-modal");
+  await expect(event).toBeVisible();
+  await page.keyboard.press("Shift+Tab");
+  await expect(close).not.toBeFocused();
+  const choices = event.locator('[data-act="event-choose"]:not(:disabled)');
+  for (let i = 0; i < 30 && !(await choices.last().evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press("Shift+Tab");
+  }
+  await expect(choices.last()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(choices.first()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(choices.last()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  const continueButton = event.getByRole("button", { name: "Continue" });
+  await continueButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(event).toBeHidden();
+  await name.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(close).toBeFocused();
+});
+
 test.describe("touch chest storage", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
