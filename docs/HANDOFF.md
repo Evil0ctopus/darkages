@@ -9,7 +9,8 @@
   physical-gathering preview and world-overhaul acceptance gates are unchanged.
   Added unlock, cycle reward, data reachability and locked-UI tests; README and
   PLAN record the side task. Validation: all 264 unit tests, lint, production
-  build and 57 browser tests pass. No PR yet.
+  build and 57 browser tests pass. PR #82 is open against `main`; GitHub checks
+  and user review remain.
 
 - PR #75 conflict integration on `copilot/forest-tactical-encounter`: reconciled
   the tactical encounter with the merged real-time experiment and roadmap.
