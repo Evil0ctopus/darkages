@@ -49,6 +49,16 @@ reprioritizes. Do not generate the full 24-job roster before the slice is accept
 M6 integrates and playtests the combined loop; broad content expansion begins
 only after user approval of that slice.
 
+### User-prioritized legacy improvements
+
+The user reprioritized small legacy-game progression tasks while the world
+overhaul remains in progress. Issue #81 adds level-gated Woodcutting activities
+using existing log items, and
+[issue #83](https://github.com/Evil0ctopus/darkages/issues/83) adds level-gated
+Foraging activities using herbs, mushrooms and existing Glowcaps. These tasks do
+not alter or replace the opt-in physical-gathering preview or change the M3-M6
+acceptance gates.
+
 ### User-prioritized legacy improvement
 
 The user reprioritized a small legacy-game progression task while the world

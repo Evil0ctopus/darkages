@@ -61,6 +61,15 @@ describe("game data integrity", () => {
     }
   });
 
+  it("makes the new Foraging tiers available in their matching locations", () => {
+    expect(world.locations.forest.activities).toContain("forage_sunleaf");
+    expect(world.locations.marsh.activities).toContain("forage_dusk_mushroom");
+    expect(skills.activities.forage_sunleaf.levelReq).toBe(5);
+    expect(skills.activities.forage_dusk_mushroom.levelReq).toBe(8);
+    expect(skills.activities.forage_sunleaf.rare).toEqual({ item: "glowcap", chance: 0.08 });
+    expect(skills.activities.forage_dusk_mushroom.rare).toEqual({ item: "glowcap", chance: 0.12 });
+  });
+
   it("makes the new Woodcutting tiers available in their matching forest locations", () => {
     expect(world.locations.forest.activities).toContain("chop_mature_oak");
     expect(world.locations.falls.activities).toContain("chop_ancient_ironbark");

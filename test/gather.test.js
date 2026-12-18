@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { advance, startTrip } from "../src/time.js";
-import { startActivity, skillLevel, canDo } from "../src/gather.js";
+import { startActivity, progressActivity, skillLevel, canDo } from "../src/gather.js";
 
 const base = { location: "forest", travel: null, speed: 1, lastTick: 0, skills: {}, inventory: {} };
 
@@ -12,6 +12,37 @@ describe("gathering", () => {
     s = advance(s, 16000);
     expect(s.inventory.oak_log).toBe(2);
     expect(s.skills.woodcutting).toBe(20);
+  });
+
+  it("unlocks sunleaf and dusk mushrooms at their Foraging levels", () => {
+    expect(canDo({ ...base, skills: { foraging: 799 } }, "forage_sunleaf")).toBe(false);
+    expect(canDo({ ...base, skills: { foraging: 800 } }, "forage_sunleaf")).toBe(true);
+    expect(canDo({ ...base, skills: { foraging: 2449 } }, "forage_dusk_mushroom")).toBe(false);
+    expect(canDo({ ...base, skills: { foraging: 2450 } }, "forage_dusk_mushroom")).toBe(true);
+  });
+
+  it("awards tiered Foraging output, XP and rare Glowcaps", () => {
+    let s = startActivity({ ...base, skills: { foraging: 800 } }, "forage_sunleaf");
+    s = advance(s, 18000);
+    expect(s.inventory.herb).toBe(2);
+    expect(s.skills.foraging).toBe(845);
+
+    s = startActivity({ ...base, location: "marsh", skills: { foraging: 2450 } }, "forage_dusk_mushroom");
+    s = advance(s, 28000);
+    expect(s.inventory.mushroom).toBe(2);
+    expect(s.skills.foraging).toBe(2540);
+  });
+
+  it("rolls each Dusk Mushroom and Sunleaf rare drop per completed cycle", () => {
+    let s = startActivity({ ...base, skills: { foraging: 800 } }, "forage_sunleaf");
+    s = progressActivity(s, 36000, undefined, () => 0);
+    expect(s.inventory.herb).toBe(4);
+    expect(s.inventory.glowcap).toBe(2);
+
+    s = startActivity({ ...base, location: "marsh", skills: { foraging: 2450 } }, "forage_dusk_mushroom");
+    s = progressActivity(s, 56000, undefined, () => 0);
+    expect(s.inventory.mushroom).toBe(4);
+    expect(s.inventory.glowcap).toBe(2);
   });
 
   it("enforces level requirements", () => {

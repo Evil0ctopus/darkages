@@ -2,6 +2,15 @@
 
 ## Latest checkpoint
 
+- User-prioritized legacy Foraging progression on
+  `copilot/foraging-progression` (issue #83): added Sunleaf (Lv 5, Whisperwood)
+  and Dusk Mushroom (Lv 8, Gloomfen). They use existing herbs and mushrooms,
+  add higher yields and Glowcap rare drops, and require no save migration,
+  new item types or art. The physical-gathering preview and world-overhaul
+  gates are unchanged. Validation: 281 unit tests, lint, production build and
+  62 browser tests pass. PR #84 is open against `main`; GitHub checks and user
+  review remain.
+
 - The user approved building meaningful skill specializations and chose a small
   gold fee at a market for respecializing. On `copilot/skill-specializations`,
   all seven gathering/production skills get two distinct choices at skill Lv 3.

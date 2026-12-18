@@ -47,6 +47,7 @@
     "chop_ironbark",
     "chop_mature_oak",
     "forage_herbs",
+    "forage_sunleaf",
     "forage_mushroom",
     "fish_minnow"
    ],
@@ -168,6 +169,7 @@
    "activities": [
     "fish_pike",
     "forage_bogroot",
+    "forage_dusk_mushroom",
     "fish_eel"
    ],
    "crafting": [
