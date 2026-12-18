@@ -3,18 +3,21 @@
 ## Latest checkpoint
 
 - The user approved the playable-game information preview and asked to keep
-  building. The Bag now has expandable per-item sources and use guidance for
-  recipes, quest turn-ins, and gathering-tool upgrades,
-  sharing data-driven source discovery with the Craft view. It shows gathering,
-  recipe, battle-drop, quest-reward, and market sources, skill requirements,
-  rare chances, quest-locked regions, and tool speed benefits/ownership. No
-  gameplay or save rules change. Changed: `src/itemGuidance.js`, `src/ui/bag.js`,
-  `src/ui/here.js`, `test/ui.test.js`, `e2e/smoke.spec.js`, README and this
-  handoff. Continues PR #79 (`copilot/recipe-ingredient-guidance`); the earlier
-  skill overview is in PR #78 and is not included in this branch. All 250 unit
-  tests, lint, production build and 44 browser scenarios pass. Next: review both updates in one
-  preview and continue with item uses/progression guidance. Not merged or
-  deployed.
+  building. PR #79 contains ingredient-source and item source/use guidance,
+  plus actionable quest objectives and routes. The Bag shows where items come
+  from (gathering, crafting, battles, quests, markets), recipe/delivery/tool
+  uses, skill requirements, rare chances, route locks, and tool speed/ownership.
+  The Craft view explains missing inputs and where to find them. The Quests view
+  shows missing item counts and sources, relevant fights or skill training,
+  recruitment guidance, rewards, and the shortest open turn-in route. No game
+  rules or save formats change. This PR is separate from the first skill overview
+  in PR #78. Changed: `src/itemGuidance.js`, `src/questGuidance.js`,
+  `src/ui/bag.js`, `src/ui/here.js`, `src/ui/quests.js`, `test/ui.test.js`,
+  `e2e/smoke.spec.js`, README and this handoff. Not merged or deployed.
+  Prior checks for item/recipe UI: 250 unit tests, lint, production build, and
+  44 browser scenarios passed; quest-specific checks are in progress. Dedicated
+  automated review and CodeQL were unavailable. Next: review the combined
+  information preview, then begin designing meaningful skill choices.
 
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.

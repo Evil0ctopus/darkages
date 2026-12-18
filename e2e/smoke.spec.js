@@ -123,3 +123,18 @@ test("explains recipe ingredients and their sources on a phone", async ({ page }
   await ironBar.getByText("Sources & uses").click();
   await expect(ironBar).toContainText("Iron axe (40% faster Woodcutting)");
 });
+
+test("quest guidance shows missing items, their source, route and reward", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Knight/ }).click();
+  await page.getByRole("button", { name: "Begin adventure" }).click();
+  await page.getByRole("tab", { name: /Quests/ }).click();
+  const quest = page.locator(".quest").filter({ hasText: "A Hungry Harbor" });
+  await expect(quest).toContainText("Deliver Minnow 0/5");
+  await expect(quest).toContainText("Gather 5 Minnow.");
+  await expect(quest).toContainText("Fish minnows (Fishing Lv 1): Port Haven");
+  await expect(quest).toContainText("Turn in at Port Haven");
+  await expect(quest).toContainText("Port Haven (you are here)");
+  await expect(quest).toContainText("Reward: 30g, 1 Healing potion");
+});

@@ -122,6 +122,43 @@ describe("view modules", () => {
     expect(renderBag()).toContain("Iron axe (owned): already owned");
   });
 
+  it("shows missing quest items, sources, the route to turn in and reward", () => {
+    ctx.state = { ...newState("forest"), inventory: { minnow: 2 } };
+    const before = structuredClone(ctx.state);
+    const html = renderQuests();
+    expect(html).toContain("Gather 3 Minnow.");
+    expect(html).toContain("Fish minnows (Fishing Lv 1): Port Haven, Whisperwood");
+    expect(html).toContain("Turn in at <b>Port Haven</b> · Route: Whisperwood → Port Haven (30s total)");
+    expect(html).toContain("Reward: 30g, 1 Healing potion");
+    expect(ctx.state).toEqual(before);
+  });
+
+  it("points to battle, skill-training and recruitment objectives", () => {
+    ctx.state = {
+      ...newState("harbor"),
+      party: [{ id: "knight", xp: 0 }],
+      quests: { done: ["first_catch", "muster"] },
+    };
+    const html = renderQuests();
+    expect(html).toContain("Fight Wolf Pack from the Battle tab at Whisperwood");
+    expect(html).toContain("Train Smithing to level 3");
+    expect(html).toContain("Smelt copper bar (Lv 1): Sunken Ruins");
+    expect(html).not.toContain("Forge starforged blade");
+    ctx.state = { ...ctx.state, quests: { done: ["first_catch"] } };
+    expect(renderQuests()).toContain("Add 1 more hero in Party → Recruit.");
+  });
+
+  it("finds an open multi-leg turn-in route after the required quest unlocks it", () => {
+    ctx.state = {
+      ...newState("harbor"),
+      quests: { done: ["first_catch", "muster", "wolves", "road_to_keep"] },
+    };
+    const html = renderQuests();
+    expect(html).toContain("Siege of the Keep Gate");
+    expect(html).toContain("Port Haven → Whisperwood → Ashen Keep (2m 30s total)");
+    expect(html).not.toContain("complete “The Road to Ashen Keep” to open Ashen Keep");
+  });
+
   it("explains missing ingredients and their gathering, crafting, battle and market sources", () => {
     ctx.state = { ...newState("harbor"), inventory: { minnow: 1 } };
     const before = structuredClone(ctx.state);

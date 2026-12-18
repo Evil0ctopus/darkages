@@ -6,6 +6,7 @@ import { PERKS, perkRank, perkPoints, canBuyPerk } from "../perks.js";
 import { canAscend, ascensionBonus, BONUS_PER_ASCENSION } from "../prestige.js";
 import { availableQuests, questProgress, canClaim, isDone, questDefs } from "../quests.js";
 import { itemName } from "../items.js";
+import { questObjectiveTip, questTurnInRoute } from "../questGuidance.js";
 import { ctx } from "./ctx.js";
 import { goalList } from "../goals.js";
 import { esc, plain, bar, gold, badgeIcon } from "./util.js";
@@ -19,13 +20,14 @@ export function renderQuests() {
     const q = questDefs[id];
     const objs = questProgress(state, id).map((p) => {
       const o = p.o;
-      const label = o.type === "deliver" ? `Deliver ${itemName(o.item)}` : o.type === "defeat" ? `Win: ${encounterData[o.encounter].name}` : o.type === "party" ? "Recruits in party" : `${skillData.skills[o.skill]} level`;
-      return `<li class="${p.have >= p.need ? "done" : ""}">${p.have >= p.need ? "✔" : "○"} ${esc(label)} ${p.have}/${p.need}</li>`;
+      const label = o.type === "deliver" ? `Deliver ${itemName(o.item)}` : o.type === "defeat" ? `Win: ${encounterData[o.encounter].name}` : o.type === "party" ? "Heroes in party" : `${skillData.skills[o.skill]} level`;
+      const tip = questObjectiveTip(state, o, p.need - p.have);
+      return `<li class="${p.have >= p.need ? "done" : ""}">${p.have >= p.need ? "✔" : "○"} ${esc(label)} ${p.have}/${p.need}${tip ? `<small class="note quest-tip">${esc(tip)}</small>` : ""}</li>`;
     }).join("");
     const r = q.rewards ?? {};
     const reward = [r.gold && `${r.gold}g`, r.items && plain(r.items), q.unlocks && `unlocks ${q.unlocks}`].filter(Boolean).join(", ");
     return `<div class="quest"><h3>${esc(q.name)}</h3><div class="story">${esc(q.story)}</div><ul>${objs}</ul>
-      <div class="note">Turn in at <b>${esc(world.locations[q.at].name)}</b>${reward ? ` · Reward: ${esc(reward)}` : ""}</div>
+      <div class="note">Turn in at <b>${esc(world.locations[q.at].name)}</b> · Route: ${esc(questTurnInRoute(state, q.at))}${reward ? ` · Reward: ${esc(reward)}` : ""}</div>
       <button data-act="claim" data-id="${id}" ${canClaim(state, id) ? "" : "disabled"}>Turn in</button></div>`;
   }).join("");
   const achs = Object.entries(achievementDefs).map(([id, a]) => {
