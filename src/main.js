@@ -261,7 +261,12 @@ function render() {
       break;
     }
     case "party": setHtml(panels.party, renderParty()); break;
-    case "bag": setHtml(panels.bag, renderBag()); break;
+    case "bag": {
+      ui.bagOpenSkills = new Set([...panels.bag.querySelectorAll("details[data-skill][open]")].map((el) => el.dataset.skill));
+      setHtml(panels.bag, renderBag());
+      for (const el of panels.bag.querySelectorAll("details[data-skill]")) el.open = ui.bagOpenSkills.has(el.dataset.skill);
+      break;
+    }
     case "quests": setHtml(panels.quests, renderQuests()); break;
   }
 }

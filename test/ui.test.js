@@ -27,6 +27,20 @@ const clean = (html) => {
 };
 
 describe("view modules", () => {
+  it("shows exact skill progress, unlocks and locations without changing the save", () => {
+    ctx.state = { ...newState("harbor", 100), skills: { mining: 50 }, inventory: {} };
+    const before = structuredClone(ctx.state);
+    const html = renderBag();
+    expect(html).toContain("50 total XP · 150 XP to Lv 3");
+    expect(html).toContain("Next unlock at Lv 3: Mine iron.");
+    expect(html).toContain("Sunken Ruins");
+    expect(html).toContain("region locked");
+    expect(html).toContain("Ingredients and location access also required.");
+    expect(ctx.state).toEqual(before);
+    ctx.state = { ...ctx.state, skills: { mining: 10000 } };
+    expect(renderBag()).toContain("All current skill-level unlocks reached.");
+  });
+
   it("renders the world map and every location's info", () => {
     ctx.state = full();
     ctx.ui = { tab: "world", sub: null, sel: world.start, member: null, recruiting: false };

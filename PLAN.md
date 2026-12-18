@@ -1,5 +1,13 @@
 # Darkages – Project Plan
 
+## Current priority: improve the playable game
+
+The experimental world is paused at the user's request. Expand the existing
+game and preserve its saves and rules, starting with information and skills,
+then battles and maps. Track work in
+[the playable-game roadmap](docs/PLAYABLE-GAME-ROADMAP.md).
+The world-overhaul plan below is retained for later, not the current work queue.
+
 ## Tactical world encounter checkpoint
 
 The user asked to explore a broader gameplay loop and proposed visible roaming
@@ -18,7 +26,8 @@ The next M4 slice adds placeable, named storage chests. The user chose free
 placement for this playtest; gathering materials and crafting the chest are
 future work. A generated closed-chest sprite replaces the rejected procedural
 placeholder; the new artwork awaits user review.
-This branch builds on the unmerged tactical encounter branch and requires it.
+The tactical encounter and chest branches are now merged into `main`; both
+remain experimental and are paused under the current priority above.
 
 ## Active roadmap: explorable world and player-built camp
 

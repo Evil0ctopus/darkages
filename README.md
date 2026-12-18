@@ -1,5 +1,11 @@
 # Darkages
 
+Current development priority: expand the existing playable game while preserving
+saves and core rules. Track progress in
+[the playable-game roadmap](docs/PLAYABLE-GAME-ROADMAP.md); experimental world
+work is paused. The Bag skill overview shows exact XP, next unlocks, and where
+activities and recipes are available.
+
 Time-based pixel-art tactical RPG for the browser. Travel, gather, craft and fight tile-based battles while the clock runs, even with the tab closed.
 
 **Play:** https://evil0ctopus.github.io/darkages/

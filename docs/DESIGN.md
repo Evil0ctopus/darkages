@@ -4,6 +4,11 @@ Source of truth for direction. Roadmap lives in [PLAN.md](../PLAN.md); art pipel
 
 ## Active design: world overhaul (agreed 2026-12-17)
 
+Current priority supersedes this implementation queue: improve the existing
+playable game while preserving its saves, timed activities and tactical battles.
+The experimental overhaul is paused. See
+[PLAYABLE-GAME-ROADMAP.md](PLAYABLE-GAME-ROADMAP.md).
+
 This section supersedes the original vision below for new development. Existing
 systems remain available until replacements are integrated, verified and approved.
 Stardew Valley is a reference for direct movement, interaction and a sense of

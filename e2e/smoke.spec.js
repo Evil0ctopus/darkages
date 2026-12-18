@@ -1,5 +1,67 @@
 import { test, expect } from "@playwright/test";
 
+test("skill information shows progress and unlock locations on a phone and survives reload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("skill-info-fixture")) return;
+    sessionStorage.setItem("skill-info-fixture", "yes");
+    localStorage.setItem("darkages-save-v1", JSON.stringify({
+      version: 4, location: "harbor", lastTick: Date.now(), speed: 1,
+      party: [{ id: "knight", xp: 120 }], inventory: { herb: 5 },
+      skills: { mining: 50 }, nextEventAt: Date.now() + 3600000,
+    }));
+  });
+  await page.goto("/");
+  await page.getByRole("tab", { name: /Bag/ }).click();
+  const mining = page.locator(".skill").filter({ has: page.getByText("Mining", { exact: true }) });
+  await expect(mining).toContainText("50 total XP · 150 XP to Lv 3");
+  await expect(mining).toContainText("Next unlock at Lv 3: Mine iron.");
+  await mining.locator("summary").click();
+  await expect(mining).toContainText("Sunken Ruins");
+  await expect(mining.locator("ul")).toBeVisible();
+  await page.reload();
+  await page.getByRole("tab", { name: /Bag/ }).click();
+  await expect(mining).toContainText("50 total XP · 150 XP to Lv 3");
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")));
+  expect(state.skills).toEqual({ mining: 50 });
+  expect(state.inventory).toEqual({ herb: 5 });
+});
+
+for (const [kind, job, duration, skill, xp] of [
+  ["gathering", { activity: { id: "chop_oak", elapsed: 0 } }, 8000, "Woodcutting", "10 total XP"],
+  ["crafting", { craft: { id: "cook_minnow", elapsed: 0 }, inventory: { minnow: 2 } }, 6000, "Cooking", "8 total XP"],
+]) {
+  test(`Bag disclosures survive ${kind} payouts`, async ({ page }) => {
+    await page.clock.install();
+    await page.addInitScript((fixture) => {
+      localStorage.setItem("darkages-save-v1", JSON.stringify({
+        version: 4, location: "harbor", lastTick: Date.now(), speed: 1,
+        party: [{ id: "knight", xp: 0 }], nextEventAt: Date.now() + 3600000,
+        ...fixture,
+      }));
+    }, job);
+    await page.goto("/");
+    await page.getByRole("tab", { name: /Bag/ }).click();
+    const active = page.locator(".skill").filter({ has: page.getByText(skill, { exact: true }) });
+    const mining = page.locator(".skill").filter({ has: page.getByText("Mining", { exact: true }) });
+    await active.locator("summary").click();
+    await mining.locator("summary").click();
+    await page.clock.runFor(duration + 250);
+    await expect(active).toContainText(xp);
+    await expect(active.locator("details")).toHaveAttribute("open", "");
+    await expect(mining.locator("details")).toHaveAttribute("open", "");
+
+    await mining.locator("summary").click();
+    await page.getByRole("tab", { name: /World/ }).click();
+    await page.clock.runFor(duration + 250);
+    await page.getByRole("tab", { name: /Bag/ }).click();
+    await expect(active.locator("details")).toHaveAttribute("open", "");
+    await expect(mining.locator("details")).not.toHaveAttribute("open", "");
+    const state = await page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")));
+    expect(state).not.toHaveProperty("bagOpenSkills");
+  });
+}
+
 test("loads, picks a hero, shows the guide, switches tabs and survives a reload", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

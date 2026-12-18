@@ -2,6 +2,36 @@
 
 ## Latest checkpoint
 
+- PR #78 conflict integration on `copilot/playable-game-improvements`:
+  reconciled `PLAN.md` and this handoff with the current `main` checkpoints;
+  clarified the already-merged experimental branches in
+  `docs/PLAYABLE-GAME-ROADMAP.md`. The playable-game priority remains unchanged.
+  Checks: 264 unit tests, lint, build and 64 browser tests passed; the build
+  reported its large-chunk warning. The first browser run lacked Chromium;
+  it passed after installation. Next: review the playable-game slice, then
+  expand item sources and recipe guidance. New-head CI remains unevaluated.
+
+- PR #78 review follow-up on `copilot/playable-game-improvements`: Bag skill
+  disclosures retain their individual open states across gathering and crafting
+  payouts and tab changes without changing saves. Changed `src/main.js`,
+  `src/ui/bag.js` and `e2e/smoke.spec.js`. Checks: 247 unit tests, lint,
+  production build and all 46 browser tests passed. No blockers. Next: review
+  and release this playable-game slice, then expand item sources and recipe
+  guidance.
+
+- The user paused experimental world work and chose to expand the existing
+  playable game, preserving saves and core rules. The durable checklist is
+  `docs/PLAYABLE-GAME-ROADMAP.md`. Work on
+  `copilot/playable-game-improvements`, based on `main`, not the experimental
+  branches. First slice: Bag skill XP, next unlocks and activity/recipe locations.
+  Deeper specializations, items, battles and maps remain planned. No experimental
+  merging or deployment is authorized by this change in direction.
+  The first slice is implemented in `src/ui/bag.js`, with focused UI and mobile
+  browser coverage. All 247 unit tests, lint, production build and two targeted
+  browser scenarios passed. Dedicated secret scanning, automated review and
+  CodeQL tools were unavailable. The feature awaits review and release; next
+  expand item sources and recipe guidance, then design meaningful skill choices.
+
 - PR #76 conflict integration on `copilot/camp-chest-storage`: reconciled chest
   storage with the now-merged real-time combat and tactical encounter changes.
   Conflict resolutions touched `README.md`, `art/MANIFEST.md`,

@@ -2,6 +2,10 @@
 
 ## Read before changing the game
 
+Current priority: improve the existing playable game. Read
+`docs/PLAYABLE-GAME-ROADMAP.md`; the experimental world-overhaul branches are
+paused. This priority supersedes their implementation order below.
+
 1. Read `docs/HANDOFF.md` for the latest checkpoint and exact next task.
 2. Read the active overhaul sections of `PLAN.md` and `docs/DESIGN.md`.
 3. For art, read `art/README.md` and `art/MANIFEST.md`.
