@@ -1,5 +1,25 @@
 # Darkages – Project Plan
 
+## Tactical world encounter checkpoint
+
+The user asked to explore a broader gameplay loop and proposed visible roaming
+enemies that trigger the existing tactical battle. The experimental forest
+slime integration on `copilot/forest-tactical-encounter` is the first slice:
+camp stays safe, and battle victory, fleeing and defeat return to the world.
+It awaits user playtesting and does not complete M5 or the whole gameplay loop.
+PR #73's real-time experiment is merged but unapproved for deployment. The
+broader progress list is in [docs/GAMEPLAY-ROADMAP.md](docs/GAMEPLAY-ROADMAP.md).
+Earlier real-time plans below remain experimental where they conflict with this
+checkpoint.
+
+## Camp chest playtest
+
+The next M4 slice adds placeable, named storage chests. The user chose free
+placement for this playtest; gathering materials and crafting the chest are
+future work. A generated closed-chest sprite replaces the rejected procedural
+placeholder; the new artwork awaits user review.
+This branch builds on the unmerged tactical encounter branch and requires it.
+
 ## Active roadmap: explorable world and player-built camp
 
 The user approved this direction on 2026-12-17. This section supersedes the
@@ -20,7 +40,7 @@ Preserve the existing game during the transition.
 | [M2: Connected playable world](https://github.com/Evil0ctopus/darkages/issues/58) | M1 | Spacious camp and forest connected by walkable exits; coherent original terrain and directional character art | Implemented and merged; camp prop approval remains open |
 | [M3: Gathering and fishing](https://github.com/Evil0ctopus/darkages/issues/59) | M2 | Physical chopping/foraging and a complete cast/bite/tension/catch loop; resources and rewards persist correctly | Implemented in merged preview; remaining art/playtest review is open |
 | [M4: Camp and production](https://github.com/Evil0ctopus/darkages/issues/61) | M2 | Place/move/dismantle objects; safe chests; functional stations; timestamp-based production | In progress: initial tent/campfire placement slice; storage and production remain |
-| [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | Not started |
+| [M5: Combat vertical slice](https://github.com/Evil0ctopus/darkages/issues/62) | M1, M2 | One controllable hero, one companion, slime and wolf; tactical pause; all supported actions animated | In progress: bounded real-time movement, attack, dodge, Shield Bash, healer follow/heal and pause |
 | [M6: Integration and expansion gate](https://github.com/Evil0ctopus/darkages/issues/60) | M3, M4, M5 | Explore -> gather/fish -> build/craft -> fight -> save/reload works on desktop and touch; user playtest accepted | Not started |
 
 M3, M4 and M5 do not depend on one another, but must share the world, input,

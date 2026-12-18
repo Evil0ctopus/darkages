@@ -9,6 +9,14 @@ systems remain available until replacements are integrated, verified and approve
 Stardew Valley is a reference for direct movement, interaction and a sense of
 place, not a source of assets, characters, maps or an exact interface to copy.
 
+### Chest playtest
+
+Named chests can be placed for free in the camp preview, moved with their contents,
+and opened from the Build controls to transfer stackable backpack items. Both
+sides of each transfer are saved together; a failed write changes neither.
+Nonempty chests cannot be dismantled. The generated closed-chest sprite awaits
+user review; an open-chest state and crafting from gathered materials remain future work.
+
 ### Safe game updates
 
 Settings -> App provides an explicit online check-and-reload action, not an
@@ -145,6 +153,24 @@ No save-format migration is involved.
 
 ### Combat direction
 
+The user has proposed visible roaming enemies that start the existing tactical
+battle instead of real-time world combat. The first experimental integration
+uses one forest slime: contact saves and starts a one-slime battle; camp has no
+enemies. The slime chooses changing random directions and avoids forest obstacles
+while remaining away from the camp exit. Victory returns to the forest and
+respawns the slime after ten minutes;
+flee returns to the forest with ten seconds of safety; defeat returns to camp.
+Battle and result saves must not duplicate rewards. This slice awaits playtest;
+the real-time slice remains a separate experiment pending broader direction review.
+
+- The experimental M5 vertical slice now starts with a selectable Combat mode
+  in the world preview. The player directly controls the Knight; the White
+  Healer follows and attacks/heals; one Slime and one Wolf provide target
+  behavior. Action attacks, Q uses Shield Bash, X dodges and P toggles pause.
+  Simulation is frame-rate independent, damage resolves once at impact,
+  interrupted actions are discarded by scene/tool changes, and combat currently
+  grants no legacy inventory or quest rewards. Persisted encounter/resume,
+  complete art, defeat penalties and balance tuning remain outside this slice.
 - Real-time party combat with tactical pause: directly control a hero, switch to
   the companion, and pause to issue commands. Companion behavior must be predictable
   and visible rather than silently spending scarce consumables.
