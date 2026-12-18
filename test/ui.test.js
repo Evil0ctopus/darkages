@@ -99,6 +99,58 @@ describe("view modules", () => {
       clean(renderQuests());
     }
   });
+
+  it("offers a free skill specialization at level 3 and explains the market respec cost", () => {
+    ctx.state = { ...newState("harbor"), gold: 150, skills: { woodcutting: 200 } };
+    const html = renderBag();
+    expect(html).toContain("Choose one path for free.");
+    expect(html).toContain("Swift Chopper");
+    expect(html).toContain("Complete woodcutting cycles 20% faster.");
+    expect(html).toContain('data-id="swift_chopper"');
+    expect(html).toContain("Choose free");
+
+    ctx.state = { ...ctx.state, specializations: { woodcutting: "swift_chopper" } };
+    expect(renderBag()).toContain("Changing paths costs 100g at a market.");
+    ctx.state = { ...ctx.state, location: "forest" };
+    expect(renderBag()).toContain("Changing paths costs 100g at a market.");
+  });
+
+  it("shows specialization-adjusted craft times and XP", () => {
+    ctx.state = {
+      ...newState("ruins"),
+      skills: { smithing: 200 },
+      specializations: { smithing: "quicksmith" },
+      inventory: { copper_ore: 2 },
+    };
+    ctx.ui = { tab: "here", sub: "craft", sel: "ruins", member: null, recruiting: false };
+    expect(renderHere()).toContain("8s · 12 XP");
+  });
+
+  it("shows specialization-adjusted yields and rare chances", () => {
+    ctx.state = {
+      ...newState("forest"),
+      skills: { woodcutting: 200 },
+      specializations: { woodcutting: "lumberjack" },
+    };
+    ctx.ui = { tab: "here", sub: "gather", sel: "forest", member: null, recruiting: false };
+    expect(renderHere()).toContain("Yields 2 Oak log");
+
+    ctx.state = {
+      ...newState("ruins"),
+      skills: { mining: 200 },
+      specializations: { mining: "prospector" },
+    };
+    ctx.ui = { tab: "here", sub: "gather", sel: "ruins", member: null, recruiting: false };
+    expect(renderHere()).toContain("5% Raw gem");
+
+    ctx.state = {
+      ...newState("harbor"),
+      skills: { cooking: 200 },
+      specializations: { cooking: "hearty_portions" },
+    };
+    ctx.ui = { tab: "here", sub: "craft", sel: "harbor", member: null, recruiting: false };
+    expect(renderHere()).toContain("<b>Cooked minnow</b> ×2");
+  });
 });
 
 describe("item icons", () => {

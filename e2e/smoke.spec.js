@@ -69,6 +69,45 @@ test("explores Whisperwood and gathers with keyboard and touch controls", async 
   expect(errors).toEqual([]);
 });
 
+test("chooses a free specialization and pays the market respec cost", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Knight/ }).click();
+  await page.getByRole("button", { name: "Begin adventure" }).click();
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("specialization-fixture") !== "yes") return;
+    sessionStorage.removeItem("specialization-fixture");
+    const save = JSON.parse(localStorage.getItem("darkages-save-v1"));
+    save.gold = 200;
+    save.skills = { woodcutting: 200 };
+    save.lastTick = Date.now();
+    localStorage.setItem("darkages-save-v1", JSON.stringify(save));
+  });
+  await Promise.all([
+    page.waitForNavigation(),
+    page.evaluate(() => {
+      sessionStorage.setItem("specialization-fixture", "yes");
+      location.reload();
+    }),
+  ]);
+  await page.getByRole("tab", { name: /Bag/ }).click();
+  const woodcutting = page.locator(".skill").filter({ has: page.getByText("Woodcutting", { exact: true }) });
+  await woodcutting.locator("summary", { hasText: "Skill specialization" }).click();
+  await woodcutting.getByRole("button", { name: "Choose free" }).first().click();
+  await expect(woodcutting).toContainText("Specialization: Swift Chopper");
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")).specializations.woodcutting))
+    .toBe("swift_chopper");
+  await woodcutting.locator("summary", { hasText: "Specialization:" }).click();
+  await woodcutting.getByRole("button", { name: "Change · 100g" }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")).gold)).toBe(100);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")).specializations.woodcutting))
+    .toBe("lumberjack");
+  await page.reload();
+  await page.getByRole("tab", { name: /Bag/ }).click();
+  await expect(page.locator(".skill").filter({ has: page.getByText("Woodcutting", { exact: true }) }))
+    .toContainText("Specialization: Seasoned Lumberjack");
+});
+
 test("service worker serves fresh sprites instead of a stale cached copy", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);

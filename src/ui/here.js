@@ -6,6 +6,7 @@ import eco from "../../data/economy.json";
 import { canDo, skillLevel } from "../gather.js";
 import { squadOf, memberLevel } from "../party.js";
 import { canCraft } from "../craft.js";
+import { specializationEffects } from "../specializations.js";
 import { allPieces, pieceAffixes, enchantCost, rerollCost, canEnchant, canReroll, MAX_ENCHANT } from "../mystic.js";
 import { keysOf, riftFloor, riftBest, riftSeed, riftSupplies, riftEncounter, SUPPLIES, canUseSupply, modifierOf, canEnterRift, canDescend, roundLimit } from "../rift.js";
 import { formatDuration } from "../time.js";
@@ -38,13 +39,16 @@ export function renderGather() {
   return Object.entries(bySkill).map(([skill, ids]) => {
     const xp = state.skills?.[skill] ?? 0;
     const lv = skillLevel(xp);
+    const effects = specializationEffects(state, skill);
     const tool = toolMultiplier(state, skill) < 1 ? ` <span class="chip ok">tool: ${Math.round((1 - toolMultiplier(state, skill)) * 100)}% faster</span>` : "";
     const rows = ids.map((id) => {
       const a = skillData.activities[id];
       const running = state.activity?.id === id;
       const ok = canDo(state, id);
+      const yields = Object.fromEntries(Object.entries(a.yields).map(([item, count]) => [item, count + (effects.yieldBonus ?? 0)]));
+      const rareChance = Math.min(1, (a.rare?.chance ?? 0) * (effects.rareMultiplier ?? 1));
       return `<div class="row ${running ? "active" : ""}"><div class="info"><b>${itemIcon(Object.keys(a.yields)[0])}${esc(a.name)}</b>
-        <small>Yields ${esc(plain(a.yields))}${a.rare ? ` · ${Math.round(a.rare.chance * 100)}% ${esc(itemName(a.rare.item))}` : ""} · ${a.xp} XP · ${formatDuration(a.durationMs * toolMultiplier(state, skill))}</small></div>
+        <small>Yields ${esc(plain(yields))}${a.rare ? ` · ${Math.round(rareChance * 100)}% ${esc(itemName(a.rare.item))}` : ""} · ${a.xp} XP · ${formatDuration(a.durationMs * toolMultiplier(state, skill) * (effects.speed ?? 1))}</small></div>
         ${ok ? "" : reqChip(skill, a.levelReq)}
         <button data-act="gather" data-id="${id}" ${ok ? "" : "disabled"} class="${running ? "stop" : ""}">${running ? "Stop" : "Start"}</button></div>`;
     }).join("");
@@ -64,9 +68,14 @@ export function renderCraft() {
       const r = recipeData.recipes[id];
       const running = state.craft?.id === id;
       const lvOk = lv >= r.levelReq;
-      const out = Object.keys(r.outputs).map((k) => `${itemIcon(k)}<b>${esc(itemName(k))}</b>${r.outputs[k] > 1 ? ` ×${r.outputs[k]}` : ""}${statText(k) ? ` <small class="stat">${esc(gearKind(k))} · ${esc(statText(k))}</small>` : ""}`).join(", ");
+      const effects = specializationEffects(state, skill);
+      const duration = r.durationMs * (effects.speed ?? 1);
+      const out = Object.keys(r.outputs).map((k) => {
+        const count = r.outputs[k] + (effects.yieldBonus ?? 0);
+        return `${itemIcon(k)}<b>${esc(itemName(k))}</b>${count > 1 ? ` ×${count}` : ""}${statText(k) ? ` <small class="stat">${esc(gearKind(k))} · ${esc(statText(k))}</small>` : ""}`;
+      }).join(", ");
       return `<div class="row ${running ? "active" : ""}"><div class="info">${out}
-        <div class="chips">${costChips(r.inputs)}</div><small>${formatDuration(r.durationMs)} · ${r.xp} XP</small></div>
+        <div class="chips">${costChips(r.inputs)}</div><small>${formatDuration(duration)} · ${Math.round(r.xp * (effects.xpMultiplier ?? 1))} XP</small></div>
         ${lvOk ? "" : reqChip(skill, r.levelReq)}
         <button data-act="craft" data-id="${id}" ${running || canCraft(state, id) ? "" : "disabled"} class="${running ? "stop" : ""}">${running ? "Stop" : "Craft"}</button></div>`;
     }).join("");

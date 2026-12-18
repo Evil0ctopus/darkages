@@ -1,0 +1,104 @@
+{
+  "unlockLevel": 3,
+  "respecCost": 100,
+  "skills": {
+    "woodcutting": {
+      "options": {
+        "swift_chopper": {
+          "name": "Swift Chopper",
+          "description": "Complete woodcutting cycles 20% faster.",
+          "effects": { "speed": 0.8 }
+        },
+        "lumberjack": {
+          "name": "Seasoned Lumberjack",
+          "description": "Gather 1 additional log per woodcutting cycle.",
+          "effects": { "yieldBonus": 1 }
+        }
+      }
+    },
+    "mining": {
+      "options": {
+        "quick_miner": {
+          "name": "Quick Miner",
+          "description": "Complete mining cycles 20% faster.",
+          "effects": { "speed": 0.8 }
+        },
+        "prospector": {
+          "name": "Prospector",
+          "description": "Improve rare mining drop chances by 50%.",
+          "effects": { "rareMultiplier": 1.5 }
+        }
+      }
+    },
+    "fishing": {
+      "options": {
+        "quick_angler": {
+          "name": "Quick Angler",
+          "description": "Complete fishing cycles 20% faster.",
+          "effects": { "speed": 0.8 }
+        },
+        "net_caster": {
+          "name": "Net Caster",
+          "description": "Catch 1 additional fish per fishing cycle.",
+          "effects": { "yieldBonus": 1 }
+        }
+      }
+    },
+    "foraging": {
+      "options": {
+        "swift_forager": {
+          "name": "Swift Forager",
+          "description": "Complete foraging cycles 20% faster.",
+          "effects": { "speed": 0.8 }
+        },
+        "green_thumb": {
+          "name": "Green Thumb",
+          "description": "Gather 1 additional item per foraging cycle.",
+          "effects": { "yieldBonus": 1 }
+        }
+      }
+    },
+    "smithing": {
+      "options": {
+        "quicksmith": {
+          "name": "Quicksmith",
+          "description": "Complete smithing recipes 20% faster.",
+          "effects": { "speed": 0.8 }
+        },
+        "master_smith": {
+          "name": "Master Smith",
+          "description": "Earn 25% more Smithing XP.",
+          "effects": { "xpMultiplier": 1.25 }
+        }
+      }
+    },
+    "cooking": {
+      "options": {
+        "quick_cook": {
+          "name": "Quick Cook",
+          "description": "Complete cooking recipes 20% faster.",
+          "effects": { "speed": 0.8 }
+        },
+        "hearty_portions": {
+          "name": "Hearty Portions",
+          "description": "Produce 1 additional serving per cooking cycle.",
+          "effects": { "yieldBonus": 1 }
+        }
+      }
+    },
+    "alchemy": {
+      "options": {
+        "quick_brewer": {
+          "name": "Quick Brewer",
+          "description": "Complete alchemy recipes 20% faster.",
+          "effects": { "speed": 0.8 }
+        },
+        "careful_brewer": {
+          "name": "Careful Brewer",
+          "description": "Earn 25% more Alchemy XP.",
+          "effects": { "xpMultiplier": 1.25 }
+        }
+      }
+    }
+  }
+}

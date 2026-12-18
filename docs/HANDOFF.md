@@ -2,6 +2,17 @@
 
 ## Latest checkpoint
 
+- The user approved building meaningful skill specializations and chose a small
+  gold fee at a market for respecializing. On `copilot/skill-specializations`,
+  all seven gathering/production skills get two distinct choices at skill Lv 3.
+  The first choice is free; changing it costs 100g at Port Haven or Ashen Keep
+  while idle. Paths trade 20% cycle speed against extra yields, improved mining
+  rare chances, or increased production XP. Gather/Craft screens display the
+  adjusted result. Selection is an optional save field; old saves still load,
+  and export/import preserves choices. See `docs/SKILL-SPECIALIZATIONS.md`.
+  This builds the existing playable game, not the paused experiment. Full unit,
+  lint, and browser suites pass. Not yet published or released.
+
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.
   A tent costs five oak logs and a campfire three; moving is free, dismantling
