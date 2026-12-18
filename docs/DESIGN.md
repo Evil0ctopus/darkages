@@ -145,6 +145,14 @@ No save-format migration is involved.
 
 ### Combat direction
 
+- The experimental M5 vertical slice now starts with a selectable Combat mode
+  in the world preview. The player directly controls the Knight; the White
+  Healer follows and attacks/heals; one Slime and one Wolf provide target
+  behavior. Action attacks, Q uses Shield Bash, X dodges and P toggles pause.
+  Simulation is frame-rate independent, damage resolves once at impact,
+  interrupted actions are discarded by scene/tool changes, and combat currently
+  grants no legacy inventory or quest rewards. Persisted encounter/resume,
+  complete art, defeat penalties and balance tuning remain outside this slice.
 - Real-time party combat with tactical pause: directly control a hero, switch to
   the companion, and pause to issue commands. Companion behavior must be predictable
   and visible rather than silently spending scarce consumables.
