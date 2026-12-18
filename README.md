@@ -56,7 +56,7 @@ fishing loop, basic camp-object placement, and one wandering forest slime that
 starts a tactical battle on contact. Camp is safe. Fleeing returns to the forest
 with a short grace period; defeat returns to camp. A defeated slime returns after
 ten minutes. A separate selectable real-time combat vertical slice is also
-available. Storage and full station production are not yet implemented. The preview
+available. Chest storage is experimental; full station production is not yet implemented. The preview
 always shows a Knight, not yet the selected party member. Legacy progress continues
 normally.
 Use WASD/arrows or hold the touch direction buttons; Escape returns to the game.
@@ -68,13 +68,18 @@ Slime and Wolf. WASD/arrows move the Knight, Action attacks, `Q` uses Shield
 Bash, `X` dodges and `P` toggles tactical pause; touch buttons provide the same
 actions. Dodging avoids damage during its recovery. Combat is a bounded vertical
 slice; defeat and victory have no legacy inventory or quest rewards yet.
-For building, select a tent (5 oak logs) or campfire (3 oak logs), face an open
+For building, select a tent (5 oak logs), campfire (3 oak logs) or chest (free
+for this playtest), face an open
 space in camp, and use Action. A green outline marks an available space; red
 means it cannot be used. To move a placed object, select Move, face it and use
 Action, then walk to and face its new location and use Action again. Dismantle
 returns its materials. Existing fixed camp scenery cannot be moved; placed
 campfires are decorative for now. Placement, moving and dismantling save
 immediately, and the camp supports up to 100 placed objects.
+To use a chest, select **Open chest** under Building action, face it and use
+Action. Name it and deposit or withdraw stackable backpack items. Moving keeps
+its contents; empty it before dismantling. Chest crafting is not yet implemented;
+the generated closed-chest artwork awaits user review.
 Foraging picks one herb and grants 9 foraging XP at contact; the patch returns after
 ten minutes, with its state saved across reloads. Each patch also has a 25% chance
 to yield basic bait. Selection and actions never teleport

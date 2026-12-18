@@ -13,6 +13,58 @@
   passed and Copilot review found no actionable issues. The test/deploy workflow
   is `action_required` and has not run; user review remains.
 
+- PR #76 conflict integration on `copilot/camp-chest-storage`: reconciled chest
+  storage with the now-merged real-time combat and tactical encounter changes.
+  Conflict resolutions touched `README.md`, `art/MANIFEST.md`,
+  `docs/HANDOFF.md` and `src/ui/worldPreview.js`, alongside the `main`
+  integration. Checks: 263 unit tests, lint, build and 61 browser scenarios
+  passed; the build emitted its large-chunk warning. Chromium was installed
+  after the first browser run could not launch. Next: user playtest chest
+  placement, storage and appearance; approval remains pending. New-head CI
+  has not yet been evaluated.
+
+- PR #76 review fix on `copilot/camp-chest-storage`: suspend chest keyboard
+  handling while an event blocks the preview, so event choices remain reachable.
+  Changed `src/ui/worldPreview.js` and `e2e/world-preview.spec.js`. The targeted
+  browser regression, 254 unit tests, lint, production build and all 57 browser
+  scenarios passed. Next: user playtest chest placement, storage and appearance;
+  approval remains pending. PR #75 is now merged into `main`.
+
+- Chest orientation feedback: the user liked the generated chest better but
+  asked for it to face straight toward the player. A front-facing v2 source
+  replaces the angled v1 runtime sprite through the same slicing and asset-hash
+  pipeline. Slicing reproduced the runtime image and hash manifest; 254 unit
+  tests, lint, production build and 56 browser scenarios passed. Dedicated secret
+  scanning, CodeQL and automated review tools were unavailable. Next: reload the
+  chest playtest and review the new orientation; user approval remains pending.
+
+- Chest art feedback: the user rejected the procedural placeholder because it
+  did not follow the established artwork pipeline. Replaced it with an original
+  generated closed-chest source using the camp-prop sheet as the style reference;
+  `tools/slice_world_art.py` produces the versioned 48x48 runtime asset.
+  Slicing reproduced the runtime image and hash manifest, and desktop/phone
+  placement was inspected. Lint, 254 unit tests, production build and 56 browser
+  scenarios passed. Dedicated secret scanning, CodeQL and automated review
+  tools were unavailable. The new art is integrated but not yet approved; next
+  ask the user to reload the chest playtest and review it in camp. The open-chest
+  art state is deferred.
+
+- Camp chest playtest on `copilot/camp-chest-storage`, originally based on
+  `copilot/forest-tactical-encounter`: free placement was explicitly
+  chosen for now; crafting from gathered materials is future work. Named chests
+  store stackable inventory items; moving preserves contents and dismantling
+  requires emptying them. Each rename or transfer saves camp and inventory
+  atomically. Save v12 validates chest names/contents and preserves older saves.
+  The initial procedural chest visual was rejected and has been replaced as above.
+  Changes cover `data/camp.json`, `src/camp.js`, `src/save.js`,
+  `src/ui/worldPreview.js`, `index.html`, `src/style.css`, focused tests and
+  design/art/plan records. Checks passed: 254 unit tests, lint, production build
+  and 56 browser scenarios including touch and failed storage writes. Dedicated
+  secret scanning, CodeQL and automated review tools were unavailable.
+  Next: user playtest placement, storage and appearance;
+  the chest branch should not be merged or deployed without approval. Functional
+  stations and material-based chest crafting remain.
+
 - PR #75 conflict integration on `copilot/forest-tactical-encounter`: reconciled
   the tactical encounter with the merged real-time experiment and roadmap.
   The roaming slime pauses while a real-time encounter is active, then returns.

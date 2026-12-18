@@ -4,7 +4,7 @@ import { validCampObjects } from "./camp.js";
 const KEY = "darkages-save-v1";
 export const BACKUP_KEY = "darkages-save-corrupt-backup";
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 export function newState(startLocation, now = Date.now()) {
   return {
@@ -28,6 +28,7 @@ export function migrate(save) {
   // Version 9 adds optional removed-stump states; older resource timers remain unchanged.
   if ((s.version ?? 1) < 10) s = { ...s, campObjects: s.campObjects ?? [] };
   if ((s.version ?? 1) < 11) s = { ...s, worldEnemyReadyAt: s.worldEnemyReadyAt ?? 0 };
+  // Version 12 adds names and contents to newly placed chests; older objects are unchanged.
   return { ...s, version: SAVE_VERSION };
 }
 

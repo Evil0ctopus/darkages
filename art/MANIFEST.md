@@ -1,12 +1,16 @@
 # World overhaul art manifest
 
+Chest playtest: the user rejected the procedural placeholder and found the first
+generated chest angled. A front-facing generated revision replaces it; user
+review is pending. An open-chest state and other A5 art remain to be produced.
+
 M5 combat vertical slice reuses existing Knight, White Healer, Slime and Wolf
 runtime art. It does not add or complete bespoke combat animation sheets.
 Attack, ability, dodge, hurt, heal and defeat polish remains planned A1/A6/A7/A8
 work; approval of the combat feel is pending.
 
 First M4 building slice: placed tents and campfires reuse the existing versioned
-M2 camp-prop assets. No new A5 artwork has been generated; placed campfires are
+M2 camp-prop assets. That slice introduced no new A5 artwork; placed campfires are
 decorative, not functioning production stations. User approval of this placement
 slice is pending.
 
@@ -91,7 +95,7 @@ measurements: prototype readability first.
 | A2 | Forest/camp tiles: seamless ground, paths and edges, water/shore transitions; animated water; tree/rock/foliage props with depth anchors | M2 | Grass/dirt/path edges, trees, camp props and textured pond shorelines integrated; shoreline user-approved, camp props pending |
 | A3 | Oak: intact, damaged, falling and stump; forage: available/picked; wood chips, pickups and regeneration transition | M3 | Existing stump, generated oak/pine damage/fall states, and chopping/wood-chip effects integrated; herb pickup and forage poses integrated; pending user playtest |
 | A4 | Rod, line, bobber and bite/splash/catch effects; original first fish and catch display | M3 | Fishing poses with rod, line/bobber and generated waiting/bite/hook/catch water effects integrated with catch text; pending user playtest |
-| A5 | Tent, chest open/closed, campfire idle/working, workbench idle/working; fence, path, lamp and flower decoration set | M4 | Planned |
+| A5 | Tent, chest open/closed, campfire idle/working, workbench idle/working; fence, path, lamp and flower decoration set | M4 | Closed chest generated and integrated, user review pending; other states planned |
 | A6 | White Healer: four-direction idle/walk, attack, heal/cast, hurt and defeat | M5 | Planned |
 | A7 | Slime and wolf: directional movement, attack wind-up/impact/recovery, hurt and defeat | M5 | Planned |
 | A8 | Knight ability and healer spell effects, attack warnings, block/impact/heal effects and combat UI indicators | M5 | Planned |
@@ -234,6 +238,37 @@ from the repository, so record every new prompt at generation time.
   These are fixed scenery, not placeable or functioning stations.
 - Status: generated and integrated; user approval pending. Shoreline transitions
   remain unfinished.
+
+### A5 closed camp chest v1
+
+- Source: `art/sprites/world-camp-chest-v1.png`; reference:
+  `art/sprites/world-camp-props-v1.png`; generated with the image-generation tool
+  (underlying model undisclosed).
+- Exact prompt: “Create an ORIGINAL pixel-art source image for a Darkages camp storage chest, using the supplied Darkages camp-prop sheet strictly as the visual-style, camera-angle, palette and pixel-density reference. Make one small closed wooden chest suitable for a top-down adventure game's camp, with warm wood planks, dark chunky outlines and restrained iron fittings, matching the existing tent, campfire and sign. Show the top and front in the same three-quarter overhead perspective as the reference. The chest must read clearly at approximately 32–40 pixels wide in a 48 by 48 pixel game tile. Place one complete isolated chest in the center with generous transparent padding on every side, with a transparent background. No text, lettering, grid, extra objects, characters, ground, scenery, cast shadow beyond the chest, or user interface. This is source artwork for a reproducible sprite extraction pipeline, not a mockup.”
+- Source image 1254x1254, one closed chest. `python3 tools/slice_world_art.py`
+  thresholds alpha at 180, crops its bounds, scales to fit 38x38 with nearest
+  neighbor, and bottom-centers it in `public/world/chest.png` (48x48). Runtime
+  alpha bounds are (5,13)-(43,48), exclusive right/bottom. The world uses origin
+  (0.5, 1), depth at the tile bottom and a separate 1x1 tile collision footprint.
+  It is static; no open animation or event frames are claimed.
+- Status: generated and formerly integrated; transparency, source padding and
+  runtime bounds checked and desktop/phone placement inspected. The user liked
+  it better but requested a straight front view, so v2 supersedes it.
+
+### A5 closed camp chest v2
+
+- Source: `art/sprites/world-camp-chest-v2.png`; references:
+  `art/sprites/world-camp-chest-v1.png` and `art/sprites/world-camp-props-v1.png`;
+  edited with the image-generation tool (underlying model undisclosed).
+- Exact prompt: “Edit the FIRST image (the existing original Darkages chest) to make its front face point STRAIGHT toward the player instead of diagonally sideways. Keep the same wooden planks, iron bands, central lock, chunky pixel-art style, outline, colors and overall proportions. Use the SECOND image only as a Darkages camp-art style reference. The chest must be symmetric left-to-right, with horizontal top and bottom edges, vertical left and right edges, a centered lock, and no left or right side face visible. A small evenly visible top surface is fine to match the game's overhead view, but do not rotate, cant, skew or show any corner-forward / three-quarter perspective. Show exactly one complete closed chest, centered with generous transparent padding on all sides, transparent background. No text, grid, other objects, ground, scenery, people, user interface or extended shadows. Create a source image for reproducible slicing into a 48x48 game sprite.”
+- Source image 1254x1254, one closed chest. `python3 tools/slice_world_art.py`
+  thresholds alpha at 180, crops its bounds, scales to fit 38x38 with nearest
+  neighbor, and bottom-centers it in `public/world/chest.png` (48x48). Runtime
+  alpha bounds are (5,15)-(43,48), exclusive right/bottom. The world uses origin
+  (0.5, 1), depth at the tile bottom and a separate 1x1 tile collision footprint.
+  It is static; no open animation or event frames are claimed.
+- Status: generated and integrated; transparency, source padding and runtime
+  bounds checked. User approval remains pending.
 
 ### A1 walking v2
 
