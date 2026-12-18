@@ -1,5 +1,15 @@
 # Darkages – Project Plan
 
+## Gameplay direction checkpoint
+
+See [docs/GAMEPLAY-ROADMAP.md](docs/GAMEPLAY-ROADMAP.md) for the cross-system
+progress list: exploration, a safe camp, gathering, mining, crafting, world
+progression and combat. The user has proposed visible roaming enemies that
+trigger the existing tactical battle instead of the real-time experiment.
+That proposal needs design review before replacing the combat decisions below.
+The real-time combat experiment in PR #73 is merged but not approved for
+deployment.
+
 ## Active roadmap: explorable world and player-built camp
 
 The user approved this direction on 2026-12-17. This section supersedes the
