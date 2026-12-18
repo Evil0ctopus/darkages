@@ -17,6 +17,7 @@ import { canAscend, ascend } from "./prestige.js";
 import { buyPerk } from "./perks.js";
 import { ensureGoals, claimGoal, unclaimedGoals } from "./goals.js";
 import { sell, sellGear, buy, buyTool, goldOf, toolMultiplier } from "./economy.js";
+import { chooseSpecialization } from "./specializations.js";
 import { availableQuests, canClaim, claim, routeOpen } from "./quests.js";
 import { play, isMuted, setMuted, getVolume, setVolume, getChannelVolume, setChannelVolume, setScene, unlock } from "./audio.js";
 import { syncPush, clearPush } from "./push.js";
@@ -295,6 +296,7 @@ const actions = {
   "sell-gear": sub((s, d) => sellGear(s, d.id)),
   buy: sub((s, d) => buy(s, d.id)),
   tool: sub((s, d) => buyTool(s, d.id)),
+  specialization: sub((s, d) => chooseSpecialization(s, d.skill, d.id)),
   claim: sub((s, d) => claim(s, d.id)),
   fight: (d) => {
     state = stopCraft(stopActivity(advance(state)));
@@ -333,7 +335,7 @@ const actions = {
 };
 
 // Interface sounds by action; anything not listed gets a plain click.
-const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", enchant: "craft", reroll: "craft", perk: "levelup", goal: "quest", paragon: "levelup", claim: "quest", recruit: "levelup", ascend: "levelup" };
+const ACTION_SOUNDS = { tab: "tab", sub: "tab", travel: "depart", sell: "coin", "sell-gear": "coin", buy: "coin", tool: "coin", specialization: "levelup", enchant: "craft", reroll: "craft", perk: "levelup", goal: "quest", paragon: "levelup", claim: "quest", recruit: "levelup", ascend: "levelup" };
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]");

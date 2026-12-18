@@ -2,6 +2,17 @@
 
 ## Latest checkpoint
 
+- The user approved building meaningful skill specializations and chose a small
+  gold fee at a market for respecializing. On `copilot/skill-specializations`,
+  all seven gathering/production skills get two distinct choices at skill Lv 3.
+  The first choice is free; changing it costs 100g at Port Haven or Ashen Keep
+  while idle. Paths trade 20% cycle speed against extra yields, improved mining
+  rare chances, or increased production XP. Gather/Craft screens display the
+  adjusted result. Selection is an optional save field; old saves still load,
+  and export/import preserves choices. See `docs/SKILL-SPECIALIZATIONS.md`.
+  This builds the existing playable game, not the paused experiment. Full unit,
+  lint, and browser suites pass. Not yet published or released.
+
 - User-prioritized legacy Woodcutting progression on
   `copilot/woodcutting-progression` (issue #81): added Mature Oak (Lv 5, Whisperwood)
   and Ancient Ironbark (Lv 8, Highwater Falls). They use existing oak and
@@ -9,9 +20,7 @@
   physical-gathering preview and world-overhaul acceptance gates are unchanged.
   Added unlock, cycle reward, data reachability and locked-UI tests; README and
   PLAN record the side task. Validation: all 264 unit tests, lint, production
-  build and 57 browser tests pass. PR #82 is open against `main`; GitGuardian
-  passed and Copilot review found no actionable issues. The test/deploy workflow
-  is `action_required` and has not run; user review remains.
+  build and 57 browser tests pass. PR #82 merged into `main` on 2026-12-18.
 
 - PR #76 conflict integration on `copilot/camp-chest-storage`: reconciled chest
   storage with the now-merged real-time combat and tactical encounter changes.

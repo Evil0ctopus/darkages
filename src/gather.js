@@ -1,5 +1,6 @@
 import data from "../data/skills.json";
 import { toolMultiplier } from "./economy.js";
+import { specializationEffects } from "./specializations.js";
 
 export const skillLevel = (xp) => Math.floor(Math.sqrt(xp / 50)) + 1;
 
@@ -22,17 +23,19 @@ export function progressActivity(state, scaledMs, defs = data.activities, rng = 
   const act = state.activity;
   if (!act || !defs[act.id]) return state;
   const def = defs[act.id];
-  const duration = def.durationMs * toolMultiplier(state, def.skill);
+  const effects = specializationEffects(state, def.skill);
+  const duration = def.durationMs * toolMultiplier(state, def.skill) * (effects.speed ?? 1);
   let elapsed = act.elapsed + scaledMs;
   const done = Math.floor(elapsed / duration);
   elapsed -= done * duration;
   if (!done) return { ...state, activity: { ...act, elapsed } };
 
   const inventory = { ...(state.inventory ?? {}) };
-  for (const [item, qty] of Object.entries(def.yields)) inventory[item] = (inventory[item] ?? 0) + qty * done;
+  for (const [item, qty] of Object.entries(def.yields)) inventory[item] = (inventory[item] ?? 0) + (qty + (effects.yieldBonus ?? 0)) * done;
   if (def.rare) {
     let found = 0;
-    for (let i = 0; i < done; i++) if (rng() < def.rare.chance) found++;
+    const chance = Math.min(1, def.rare.chance * (effects.rareMultiplier ?? 1));
+    for (let i = 0; i < done; i++) if (rng() < chance) found++;
     if (found) inventory[def.rare.item] = (inventory[def.rare.item] ?? 0) + found;
   }
   const skills = { ...(state.skills ?? {}), [def.skill]: (state.skills?.[def.skill] ?? 0) + def.xp * done };

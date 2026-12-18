@@ -321,6 +321,9 @@ td.plus { color: #9fe8a5; }
 .rar-legendary { color: #ff8a3d; text-shadow: 0 0 6px #ff8a3d88; }
 .bag-item small { grid-column: 1 / -1; }
 .skills-grid { display: grid; gap: 6px; }
+.specialization { grid-column: 1 / -1; margin-top: 4px; }
+.specialization > summary { cursor: pointer; color: var(--gold); }
+.specialization .row { align-items: center; }
 .quest { background: #0f1546aa; border: 2px solid #5a6bd0; border-radius: 6px; padding: 4px 12px 10px; margin: 8px 0; }
 .quest h3 { margin-bottom: 2px; }
 .quest .story { font-style: italic; opacity: 0.85; margin: 2px 0 6px; }
