@@ -2,6 +2,14 @@
 
 ## Latest checkpoint
 
+- PR #78 review follow-up on `copilot/playable-game-improvements`: Bag skill
+  disclosures retain their individual open states across gathering and crafting
+  payouts and tab changes without changing saves. Changed `src/main.js`,
+  `src/ui/bag.js` and `e2e/smoke.spec.js`. Checks: 247 unit tests, lint,
+  production build and all 46 browser tests passed. No blockers. Next: review
+  and release this playable-game slice, then expand item sources and recipe
+  guidance.
+
 - The user paused experimental world work and chose to expand the existing
   playable game, preserving saves and core rules. The durable checklist is
   `docs/PLAYABLE-GAME-ROADMAP.md`. Work on

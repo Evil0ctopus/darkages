@@ -53,7 +53,7 @@ export function renderBag() {
     return `<div class="skill"><b>${esc(name)}</b> <small>Lv ${lv}</small>${bar((xp - floor) / (nextXp - floor))}
       <p class="note">${xp} total XP · ${nextXp - xp} XP to Lv ${lv + 1}</p>
       <p class="note">${esc(unlock)}</p>
-      <details><summary>Activities and recipes (${entries.length})</summary><ul>${options}</ul></details></div>`;
+      <details data-skill="${esc(id)}"><summary>Activities and recipes (${entries.length})</summary><ul>${options}</ul></details></div>`;
   }).join("");
   return `<div class="cols"><div><h2>Inventory</h2><p>Gold: ${gold(goldOf(state))}</p>${sections + rolled || `<p class="note">Your bag is empty. Gather something from the Location tab.</p>`}
     ${tools ? `<div class="group"><h3>Tools</h3><div class="chips">${tools}</div></div>` : ""}
