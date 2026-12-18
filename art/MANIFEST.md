@@ -4,6 +4,11 @@ Chest playtest: the user rejected the procedural placeholder and found the first
 generated chest angled. A front-facing generated revision replaces it; user
 review is pending. An open-chest state and other A5 art remain to be produced.
 
+M5 combat vertical slice reuses existing Knight, White Healer, Slime and Wolf
+runtime art. It does not add or complete bespoke combat animation sheets.
+Attack, ability, dodge, hurt, heal and defeat polish remains planned A1/A6/A7/A8
+work; approval of the combat feel is pending.
+
 First M4 building slice: placed tents and campfires reuse the existing versioned
 M2 camp-prop assets. That slice introduced no new A5 artwork; placed campfires are
 decorative, not functioning production stations. User approval of this placement
