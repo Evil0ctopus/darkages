@@ -46,6 +46,7 @@
               <option value="place">Place</option>
               <option value="move">Move</option>
               <option value="remove">Dismantle</option>
+              <option value="open">Open chest</option>
             </select>
           </label>
           <label class="preview-rod-label">Fishing rod <select class="preview-rod" aria-label="Fishing rod"></select></label>
@@ -62,6 +63,18 @@
           <button data-preview-dir="down" aria-label="Walk down">↓</button>
           <button data-preview-dir="right" aria-label="Walk right">→</button>
         </div>
+        <section class="preview-chest" role="dialog" aria-modal="true" aria-labelledby="preview-chest-title" hidden>
+          <h3 id="preview-chest-title">Chest storage</h3>
+          <label>Chest name <input class="chest-name" maxlength="40"></label>
+          <button class="chest-rename">Rename</button>
+          <label>Amount <input class="chest-amount" type="number" min="1" step="1" value="1"></label>
+          <div><label>Backpack <select class="chest-backpack"></select></label>
+            <button class="chest-deposit">Deposit</button></div>
+          <div><label>Chest contents <select class="chest-contents"></select></label>
+            <button class="chest-withdraw">Withdraw</button></div>
+          <p class="chest-status" role="status" aria-live="polite"></p>
+          <button class="chest-close">Close chest</button>
+        </section>
       </div>
     </div>
     <main>

@@ -181,6 +181,23 @@ describe("save migration and import", () => {
     expect(importSave(exportSave({ ...state, campObjects: [{ id: 1, kind: "tent", x: 8, y: 7 }] }))).toBeNull();
   });
 
+  it("preserves chest contents through migration, reload and both export formats", async () => {
+    const old = { ...newState("harbor", 100), version: 11, campObjects: [{ id: 1, kind: "tent", x: 37, y: 19 }] };
+    expect(migrate(old).campObjects).toEqual(old.campObjects);
+    const state = { ...migrate(old), campObjects: [{ id: 1, kind: "chest", x: 37, y: 19, name: "Supplies", items: { herb: 3 } }] };
+    saveState(state);
+    expect(loadState("harbor")).toEqual(state);
+    expect(importSave(exportSave(state))).toEqual(state);
+    const { importCode, shareCode } = await import("../src/save.js");
+    expect(await importCode(await shareCode(state))).toEqual(state);
+    const invalid = { ...state, campObjects: [{ ...state.campObjects[0], items: { herb: -1 } }] };
+    expect(importSave(exportSave(invalid))).toBeNull();
+    const raw = JSON.stringify(invalid);
+    localStorage.setItem("darkages-save-v1", raw);
+    expect(() => loadState("harbor")).toThrow(InvalidCampSaveError);
+    expect(localStorage.getItem("darkages-save-v1")).toBe(raw);
+  });
+
   it("does not replace a save containing invalid camp data", () => {
     for (const campObjects of [[{ id: 1, kind: "tent", x: 8, y: 7 }], null, undefined]) {
       const raw = JSON.stringify({ ...newState("harbor", 100), campObjects });

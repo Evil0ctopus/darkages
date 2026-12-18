@@ -331,6 +331,20 @@ def make_camp_props():
     output.save(OUTPUT / "dummy.png")
 
 
+def make_chest():
+    source = crisp_alpha(Image.open(SOURCES / "world-camp-chest-v2.png"))
+    if source.size != (1254, 1254):
+        raise ValueError(f"Unexpected chest source dimensions: {source.size}")
+    bounds = source.getbbox()
+    if not bounds or bounds[0] == 0 or bounds[1] == 0 or bounds[2] == source.width or bounds[3] == source.height:
+        raise ValueError("Chest source is empty or clipped")
+    chest = source.crop(bounds)
+    chest.thumbnail((38, 38), Image.Resampling.NEAREST)
+    output = Image.new("RGBA", (48, 48))
+    output.alpha_composite(chest, ((48 - chest.width) // 2, 48 - chest.height))
+    output.save(OUTPUT / "chest.png")
+
+
 if __name__ == "__main__":
     make_walk_sheet()
     make_idle_sheet()
@@ -344,5 +358,6 @@ if __name__ == "__main__":
     make_tree_harvest()
     make_shore()
     make_camp_props()
+    make_chest()
     versions = {path.stem: sha256(path.read_bytes()).hexdigest()[:16] for path in sorted(OUTPUT.glob("*.png"))}
     (ROOT / "data" / "world-art.json").write_text(json.dumps(versions, indent=2) + "\n")

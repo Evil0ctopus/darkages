@@ -12,6 +12,14 @@ broader progress list is in [docs/GAMEPLAY-ROADMAP.md](docs/GAMEPLAY-ROADMAP.md)
 Earlier real-time plans below remain experimental where they conflict with this
 checkpoint.
 
+## Camp chest playtest
+
+The next M4 slice adds placeable, named storage chests. The user chose free
+placement for this playtest; gathering materials and crafting the chest are
+future work. A generated closed-chest sprite replaces the rejected procedural
+placeholder; the new artwork awaits user review.
+This branch builds on the unmerged tactical encounter branch and requires it.
+
 ## Active roadmap: explorable world and player-built camp
 
 The user approved this direction on 2026-12-17. This section supersedes the

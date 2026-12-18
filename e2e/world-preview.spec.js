@@ -30,6 +30,123 @@ const position = (page) => page.locator(".preview-stage").evaluate((el) => ({
 }));
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("darkages-save-v1")));
 
+test("a free chest stores items safely across reload and cannot be dismantled while full", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" });
+  await page.getByRole("button", { name: "5 Build" }).click();
+  await page.getByLabel("Camp object").selectOption("chest");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Chest placed");
+  expect((await saved(page)).inventory).toEqual({ herb: 5 });
+  await page.getByLabel("Building action").selectOption("open");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  const chest = page.getByRole("dialog", { name: "Chest storage" });
+  await expect(chest).toBeVisible();
+  await chest.getByLabel("Chest name").fill("Herbs");
+  await chest.getByRole("button", { name: "Rename" }).click();
+  await chest.getByLabel("Amount").fill("3");
+  await chest.getByRole("button", { name: "Deposit" }).click();
+  await expect(chest.locator(".chest-status")).toContainText("Deposited 3");
+  let state = await saved(page);
+  expect(state.inventory.herb).toBe(2);
+  expect(state.campObjects[0]).toMatchObject({ name: "Herbs", items: { herb: 3 } });
+  await chest.getByRole("button", { name: "Close chest" }).click();
+  await page.getByLabel("Building action").selectOption("remove");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Empty the chest");
+  await page.getByRole("button", { name: "Return to game" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
+  await expect(page.locator(".preview-stage")).toHaveAttribute("data-ready", "true");
+  await page.getByRole("button", { name: "5 Build" }).click();
+  await page.getByLabel("Building action").selectOption("open");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(chest.getByLabel("Chest name")).toHaveValue("Herbs");
+  await chest.getByLabel("Amount").fill("3");
+  await chest.getByRole("button", { name: "Withdraw" }).click();
+  await expect(chest.locator(".chest-status")).toContainText("Withdrew 3");
+  state = await saved(page);
+  expect(state.inventory.herb).toBe(5);
+  expect(state.campObjects[0].items).toEqual({});
+});
+
+test("a failed chest transfer leaves both backpack and chest unchanged", async ({ page }) => {
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" });
+  await page.getByRole("button", { name: "5 Build" }).click();
+  await page.getByLabel("Camp object").selectOption("chest");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Chest placed");
+  await page.getByLabel("Building action").selectOption("open");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  const chest = page.getByRole("dialog", { name: "Chest storage" });
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("storage unavailable"); }; });
+  await chest.getByRole("button", { name: "Deposit" }).click();
+  await expect(chest.locator(".chest-status")).toContainText("Could not save");
+  const state = await saved(page);
+  expect(state.inventory.herb).toBe(5);
+  expect(state.campObjects[0].items).toEqual({});
+});
+
+test("event choices remain keyboard accessible while a chest is open", async ({ page }) => {
+  await page.clock.install();
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" }, 60000, { gold: 100 });
+  await page.getByRole("button", { name: "5 Build" }).click();
+  await page.getByLabel("Camp object").selectOption("chest");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Chest placed");
+  await page.getByLabel("Building action").selectOption("open");
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  const chest = page.getByRole("dialog", { name: "Chest storage" });
+  const name = chest.getByLabel("Chest name");
+  const close = chest.getByRole("button", { name: "Close chest" });
+  await expect(name).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(name).toBeFocused();
+
+  await page.clock.fastForward(60000);
+  const event = page.locator("#event-modal");
+  await expect(event).toBeVisible();
+  await page.keyboard.press("Shift+Tab");
+  await expect(close).not.toBeFocused();
+  const choices = event.locator('[data-act="event-choose"]:not(:disabled)');
+  for (let i = 0; i < 30 && !(await choices.last().evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press("Shift+Tab");
+  }
+  await expect(choices.last()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(choices.first()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(choices.last()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  const continueButton = event.getByRole("button", { name: "Continue" });
+  await continueButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(event).toBeHidden();
+  await name.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(close).toBeFocused();
+});
+
+test.describe("touch chest storage", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("places a chest and deposits an item on a phone", async ({ page }) => {
+    await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "up" });
+    await page.getByRole("button", { name: "5 Build" }).tap();
+    await page.getByLabel("Camp object").selectOption("chest");
+    await page.getByRole("button", { name: "Action (E)", exact: true }).tap();
+    await expect(page.locator(".preview-status")).toContainText("Chest placed");
+    await page.getByLabel("Building action").selectOption("open");
+    await page.getByRole("button", { name: "Action (E)", exact: true }).tap();
+    const chest = page.getByRole("dialog", { name: "Chest storage" });
+    await chest.getByRole("button", { name: "Deposit" }).tap();
+    await expect(chest.locator(".chest-status")).toContainText("Deposited 1");
+    expect((await saved(page)).campObjects[0].items).toEqual({ herb: 1 });
+  });
+});
+
 async function approachSlime(page, { touch = false, expectFailure = false } = {}) {
   const stage = page.locator(".preview-stage");
   const session = touch ? await page.context().newCDPSession(page) : null;
@@ -423,8 +540,33 @@ test.describe("camp building on the deployed base path", () => {
       }));
     });
     await page.goto("/darkages/");
+    const chestImage = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === "/darkages/world/chest.png");
     await page.getByRole("button", { name: "Try scrolling world (experimental)" }).click();
     await expect(page.locator(".preview-stage")).toHaveAttribute("data-ready", "true");
+    const artwork = await chestImage;
+    expect(artwork.status()).toBe(200);
+    expect(new URL(artwork.url()).searchParams.get("v")).toMatch(/^[a-f0-9]{16}$/);
+    const bounds = await page.evaluate(async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let left = canvas.width, right = -1, top = canvas.height, bottom = -1;
+      for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+        if (pixels[(y * canvas.width + x) * 4 + 3]) {
+          left = Math.min(left, x); right = Math.max(right, x);
+          top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+      }
+      return { width: canvas.width, height: canvas.height, left, right, top, bottom };
+    }, artwork.url());
+    expect(bounds).toEqual({ width: 48, height: 48, left: 5, right: 42, top: 15, bottom: 47 });
     await page.getByRole("button", { name: "5 Build" }).click();
     await page.getByLabel("Camp object").selectOption("campfire");
     await page.getByRole("button", { name: "Action (E)", exact: true }).click();

@@ -5,7 +5,10 @@ import {
 } from "../worldPreview.js";
 import { advanceFishing, createFishingSession, selectFish } from "../fishing.js";
 import { itemName } from "../items.js";
-import { campObjects, campCandidate, campTarget, campPlacementError, placeCampObject, removeCampObject } from "../camp.js";
+import {
+  campObjects, campCandidate, campTarget, campPlacementError, placeCampObject, removeCampObject,
+  renameChest, transferChestItem,
+} from "../camp.js";
 import { advanceRoamingSlime, createRoamingSlime, slimeContact } from "../worldEncounter.js";
 import { advanceRealTimeCombat, createRealTimeCombat, toggleCombatPause } from "../realTimeCombat.js";
 
@@ -36,6 +39,12 @@ export function createWorldPreview({
   const buildLabels = [...root.querySelectorAll(".preview-build-label")];
   const buildKind = root.querySelector(".preview-build-kind");
   const buildMode = root.querySelector(".preview-build-mode");
+  const chestPanel = root.querySelector(".preview-chest");
+  const chestName = root.querySelector(".chest-name");
+  const chestAmount = root.querySelector(".chest-amount");
+  const chestBackpack = root.querySelector(".chest-backpack");
+  const chestContents = root.querySelector(".chest-contents");
+  const chestStatus = root.querySelector(".chest-status");
   const combatPause = root.querySelector(".preview-combat-pause");
   const combatAbility = root.querySelector(".preview-combat-ability");
   const combatDodge = root.querySelector(".preview-combat-dodge");
@@ -57,6 +66,7 @@ export function createWorldPreview({
   let resources = {};
   let camp = [];
   let movingCampId = null;
+  let openChestId = null;
   let combat = null;
   let combatAbilityRequested = false;
   let combatDodgeRequested = false;
@@ -85,12 +95,65 @@ export function createWorldPreview({
     cancelAction();
     cancelFishing();
   };
-  const blocked = () => root.hidden || document.hidden || !focused || isBlocked();
+  const blocked = () => root.hidden || !chestPanel.hidden || document.hidden || !focused || isBlocked();
   const getFishingRod = () => getFishingRods().includes(rodSelect.value) ? rodSelect.value : null;
   const updateBaitCount = () => { baitCount.textContent = `(${getBaitCount()} owned)`; };
   const showCombatControls = (visible) => {
     for (const button of [combatPause, combatAbility, combatDodge]) button.hidden = !visible;
   };
+
+  function refreshChest() {
+    const chest = camp.find((object) => object.id === openChestId && object.kind === "chest");
+    if (!chest) return;
+    chestName.value = chest.name;
+    for (const [select, items] of [[chestBackpack, getInventory()], [chestContents, chest.items]]) {
+      const selected = select.value;
+      const options = Object.entries(items).filter(([, count]) => Number.isSafeInteger(count) && count > 0)
+        .sort(([a], [b]) => itemName(a).localeCompare(itemName(b)))
+        .map(([id, count]) => new Option(`${itemName(id)} (${count})`, id));
+      select.replaceChildren(...options);
+      if (options.some((option) => option.value === selected)) select.value = selected;
+    }
+  }
+
+  function closeChest() {
+    chestPanel.hidden = true;
+    openChestId = null;
+    actionButton.focus();
+  }
+
+  function openChest(chest) {
+    clearInput();
+    openChestId = chest.id;
+    chestAmount.value = "1";
+    chestStatus.textContent = "";
+    refreshChest();
+    chestPanel.hidden = false;
+    chestName.focus();
+  }
+
+  root.querySelector(".chest-close").addEventListener("click", closeChest);
+  root.querySelector(".chest-rename").addEventListener("click", () => {
+    if (root.hidden || isBlocked()) { chestStatus.textContent = "Finish the current event before using storage."; return; }
+    const result = renameChest(camp, openChestId, chestName.value);
+    if (result.error) { chestStatus.textContent = result.error; return; }
+    if (!onCampUpdate(result.objects, getInventory())) { chestStatus.textContent = "Could not save; nothing was changed."; return; }
+    camp = result.objects;
+    refreshChest();
+    chestStatus.textContent = "Chest renamed.";
+  });
+  for (const direction of ["deposit", "withdraw"]) {
+    root.querySelector(`.chest-${direction}`).addEventListener("click", () => {
+      if (root.hidden || isBlocked()) { chestStatus.textContent = "Finish the current event before using storage."; return; }
+      const item = direction === "deposit" ? chestBackpack.value : chestContents.value;
+      const result = transferChestItem(camp, getInventory(), openChestId, item, Number(chestAmount.value), direction);
+      if (result.error) { chestStatus.textContent = result.error; refreshChest(); return; }
+      if (!onCampUpdate(result.objects, result.inventory)) { chestStatus.textContent = "Could not save; nothing was changed."; return; }
+      camp = result.objects;
+      refreshChest();
+      chestStatus.textContent = `${direction === "deposit" ? "Deposited" : "Withdrew"} ${chestAmount.value} ${itemName(item)}.`;
+    });
+  }
 
   function selectTool(tool) {
     if (blocked()) return;
@@ -168,6 +231,8 @@ export function createWorldPreview({
   function close() {
     session++;
     clearInput();
+    chestPanel.hidden = true;
+    openChestId = null;
     combat = null;
     showCombatControls(false);
     game?.destroy(true);
@@ -237,7 +302,17 @@ export function createWorldPreview({
   });
   window.addEventListener("pagehide", () => { clearInput(); if (!root.hidden) onCheckpoint(); });
   window.addEventListener("keydown", (event) => {
-    if (root.hidden) return;
+    if (root.hidden || isBlocked()) return;
+    if (!chestPanel.hidden) {
+      if (event.key === "Escape") { event.preventDefault(); closeChest(); return; }
+      if (event.key === "Tab") {
+        const controls = [...chestPanel.querySelectorAll("button, select, input")].filter((el) => !el.disabled);
+        const current = controls.indexOf(document.activeElement);
+        if (event.shiftKey && current <= 0) { event.preventDefault(); controls.at(-1).focus(); }
+        if (!event.shiftKey && (current === controls.length - 1 || current === -1)) { event.preventDefault(); controls[0].focus(); }
+      }
+      return;
+    }
     if (blocked()) return;
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     if (event.key === "Tab") {
@@ -309,7 +384,7 @@ export function createWorldPreview({
       rodSelect.value = rods.at(-1) ?? "";
       buildKind.replaceChildren(...Object.entries(campObjects).map(([id, object]) => {
         const cost = Object.entries(object.cost).map(([item, count]) => `${count} ${itemName(item)}`).join(", ");
-        return new Option(`${object.name} (${cost})`, id);
+        return new Option(`${object.name} (${cost || "free for playtest"})`, id);
       }));
       rodLabel.hidden = baitLabel.hidden = selectedTool !== "rod";
       updateBaitCount();
@@ -431,7 +506,7 @@ export function createWorldPreview({
               this.load.image(key, previewAssetUrl(key, base));
             }
           }
-          for (const prop of ["tent", "campfire", "signpost", "flowers", "dummy"]) {
+          for (const prop of ["tent", "campfire", "signpost", "flowers", "dummy", "chest"]) {
             this.load.image(prop, previewAssetUrl(prop, base));
           }
           this.load.image("combat-knight", `${base}sprites/knight_front.png`);
@@ -744,9 +819,12 @@ export function createWorldPreview({
                   else if (onCampUpdate(result.objects, result.inventory)) {
                     camp = result.objects;
                     this.showCamp();
-                    status.textContent = `${campObjects[target.kind].name} dismantled. Materials returned.`;
+                    status.textContent = `${campObjects[target.kind].name} dismantled.${target.kind === "chest" ? "" : " Materials returned."}`;
                   } else status.textContent = "Could not save; nothing was changed.";
                 }
+              } else if (mode === "open") {
+                if (target?.kind === "chest") openChest(target);
+                else status.textContent = "Face a nearby chest to open it.";
               } else {
                 const kind = moving?.kind ?? buildKind.value;
                 const candidate = campCandidate(position, kind);
