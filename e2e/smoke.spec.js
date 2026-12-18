@@ -100,7 +100,7 @@ test("explains recipe ingredients and their sources on a phone", async ({ page }
   await expect(recipe).toContainText("Buy for 5g");
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem("darkages-save-v1"));
-    save.inventory = { ...save.inventory, minnow: 2, herb: 3 };
+    save.inventory = { ...save.inventory, minnow: 4, herb: 3, iron_bar: 2 };
     save.lastTick = Date.now();
     localStorage.setItem("darkages-save-v1", JSON.stringify(save));
   });
@@ -116,4 +116,10 @@ test("explains recipe ingredients and their sources on a phone", async ({ page }
   await herb.getByText("Sources & uses").click();
   await expect(herb).toContainText("Forage herbs");
   await expect(herb).toContainText("Brew healing potion");
+  const minnow = page.locator(".bag-item").filter({ has: page.getByText("Minnow", { exact: true }) });
+  await minnow.getByText("Sources & uses").click();
+  await expect(minnow).toContainText("Deliver 5 Minnow for A Hungry Harbor");
+  const ironBar = page.locator(".bag-item").filter({ hasText: "Iron bar" });
+  await ironBar.getByText("Sources & uses").click();
+  await expect(ironBar).toContainText("Iron axe (40% faster Woodcutting)");
 });

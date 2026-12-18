@@ -2,8 +2,10 @@ import world from "../data/locations.json";
 import skillData from "../data/skills.json";
 import recipeData from "../data/recipes.json";
 import encounterData from "../data/encounters.json";
+import questData from "../data/quests.json";
 import eco from "../data/economy.json";
-import { routeOpen } from "./quests.js";
+import { itemName } from "./items.js";
+import { isDone, routeOpen } from "./quests.js";
 
 function locations(state, field, id) {
   return Object.entries(world.locations)
@@ -33,6 +35,12 @@ export function itemSources(state, item) {
     const places = eco.shopLocations.map((key) => `${world.locations[key].name}${routeOpen(state, key) ? "" : " (region locked)"}`);
     sources.push(`Buy for ${eco.buy[item]}g: ${places.join(", ")}`);
   }
+  for (const [id, quest] of Object.entries(questData.quests)) {
+    if (!(item in (quest.rewards?.items ?? {}))) continue;
+    const completed = isDone(state, id);
+    const locked = !completed && !(quest.requires ?? []).every((required) => isDone(state, required));
+    sources.push(`Quest reward: ${quest.name}${completed ? " (already completed)" : ""}: ${world.locations[quest.at].name}${locked ? " (quest locked)" : ""}`);
+  }
   return sources;
 }
 
@@ -45,4 +53,23 @@ export function recipesUsing(item, state) {
         ? [`${recipe.name} (${skillData.skills[recipe.skill]} Lv ${recipe.levelReq}): ${places.join(", ")}`]
         : [];
     });
+}
+
+export function itemUses(item, state) {
+  const uses = recipesUsing(item, state);
+  for (const [id, tool] of Object.entries(eco.tools)) {
+    const count = tool.materials[item];
+    if (!count) continue;
+    const discount = Math.round((1 - tool.speed) * 100);
+    const owned = (state.tools ?? []).includes(id);
+    uses.push(`${tool.name} (${owned ? "owned" : `${discount}% faster ${skillData.skills[tool.skill]}`}): ${owned ? "already owned" : `${count} ${itemName(item)} + ${tool.gold}g at a market`}`);
+  }
+  for (const [id, quest] of Object.entries(questData.quests)) {
+    const delivery = quest.objectives.find((objective) => objective.type === "deliver" && objective.item === item);
+    if (!delivery) continue;
+    const completed = isDone(state, id);
+    const locked = !completed && !(quest.requires ?? []).every((required) => isDone(state, required));
+    uses.push(`${completed ? "Completed" : `Deliver ${delivery.qty} ${itemName(item)} for ${quest.name}`}: ${world.locations[quest.at].name}${locked ? " (quest locked)" : ""}`);
+  }
+  return uses;
 }

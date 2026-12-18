@@ -101,14 +101,25 @@ describe("view modules", () => {
   });
 
   it("shows sources and recipe uses for bag items without changing inventory", () => {
-    ctx.state = { ...newState("harbor"), inventory: { herb: 2 } };
+    ctx.state = { ...newState("harbor"), inventory: { herb: 2, healing_potion: 1 } };
     const before = structuredClone(ctx.state);
     const html = renderBag();
     expect(html).toContain("Sources &amp; uses");
     expect(html).toContain("Forage herbs (Foraging Lv 1): Whisperwood");
     expect(html).toContain("Brew healing potion (Alchemy Lv 1): Whisperwood");
     expect(html).toContain("Buy for 5g: Port Haven, Ashen Keep (region locked)");
+    expect(html).toContain("Quest reward: A Hungry Harbor: Port Haven");
     expect(ctx.state).toEqual(before);
+  });
+
+  it("explains item-delivery quests and gathering-tool upgrades", () => {
+    ctx.state = { ...newState("harbor"), inventory: { minnow: 3, iron_bar: 2 } };
+    const html = renderBag();
+    expect(html).toContain("Deliver 5 Minnow for A Hungry Harbor: Port Haven");
+    expect(html).toContain("Iron axe (40% faster Woodcutting): 3 Iron bar + 150g at a market");
+    expect(html).toContain("Quest reward: The Road to Ashen Keep: Whisperwood (quest locked)");
+    ctx.state = { ...ctx.state, tools: ["iron_axe"] };
+    expect(renderBag()).toContain("Iron axe (owned): already owned");
   });
 
   it("explains missing ingredients and their gathering, crafting, battle and market sources", () => {
