@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceRealTimeCombat, createRealTimeCombat, toggleCombatPause } from "../src/realTimeCombat.js";
+import { advanceRealTimeCombat, createRealTimeCombat, damageRealTimeCombat, toggleCombatPause } from "../src/realTimeCombat.js";
 
 describe("real-time combat vertical slice", () => {
   it("moves and attacks frame-rate independently", () => {
@@ -24,19 +24,63 @@ describe("real-time combat vertical slice", () => {
     expect(state.player.x).toBeGreaterThan(920);
   });
 
+  it("limits spawns and movement to the map at every corner", () => {
+    const map = { left: 32, right: 1968, top: 64, bottom: 1192 };
+    for (const x of [32, 1968]) for (const y of [64, 1192]) {
+      const state = createRealTimeCombat({ x, y }, 0, map);
+      const units = [state.player, state.companion, ...state.enemies];
+      const checkBounds = () => {
+        expect(state.bounds.left).toBeGreaterThanOrEqual(map.left);
+        expect(state.bounds.right).toBeLessThanOrEqual(map.right);
+        expect(state.bounds.top).toBeGreaterThanOrEqual(map.top);
+        expect(state.bounds.bottom).toBeLessThanOrEqual(map.bottom);
+        for (const unit of units) {
+          expect(unit.x).toBeGreaterThanOrEqual(map.left);
+          expect(unit.x).toBeLessThanOrEqual(map.right);
+          expect(unit.y).toBeGreaterThanOrEqual(map.top);
+          expect(unit.y).toBeLessThanOrEqual(map.bottom);
+        }
+      };
+      checkBounds();
+      for (let i = 0; i < 30; i++) advanceRealTimeCombat(state, { x: x === map.left ? -1 : 1, y: y === map.top ? -1 : 1 }, 100);
+      checkBounds();
+    }
+  });
+
+  it("moves only for time left after recovery regardless of update size", () => {
+    for (const action of ["attack", "ability", "dodge"]) {
+      const slow = createRealTimeCombat({ x: 1000, y: 600 });
+      const fast = createRealTimeCombat({ x: 1000, y: 600 });
+      for (const state of [slow, fast]) advanceRealTimeCombat(state, { [action]: true }, 0);
+      for (let i = 0; i < 7; i++) advanceRealTimeCombat(slow, { x: 1 }, 100);
+      for (let i = 0; i < 70; i++) advanceRealTimeCombat(fast, { x: 1 }, 10);
+      expect(slow.player.x).toBeCloseTo(fast.player.x, 6);
+    }
+  });
+
+  it("avoids damage while dodging but not after recovery", () => {
+    const state = createRealTimeCombat({ x: 1000, y: 600 });
+    const enemy = state.enemies[0];
+    advanceRealTimeCombat(state, { dodge: true }, 0);
+    expect(damageRealTimeCombat(state, enemy, state.player, 10)).toBe(0);
+    expect(state.player.hp).toBe(40);
+    for (let i = 0; i < 4; i++) advanceRealTimeCombat(state, {}, 100);
+    expect(damageRealTimeCombat(state, enemy, state.player, 10)).toBeGreaterThan(0);
+    expect(state.player.hp).toBeLessThan(40);
+  });
+
   it("applies player damage once at impact and ends on victory or defeat", () => {
     const state = createRealTimeCombat({ x: 1000, y: 600 });
     const slime = state.enemies[0];
     slime.x = state.player.x + 40;
     slime.y = state.player.y;
-    advanceRealTimeCombat(state, { attack: true }, 300);
+    advanceRealTimeCombat(state, { attack: true }, 0);
+    for (let i = 0; i < 3; i++) advanceRealTimeCombat(state, {}, 100);
     const hpAtImpact = slime.hp;
-    advanceRealTimeCombat(state, { attack: false }, 300);
+    expect(hpAtImpact).toBeLessThan(slime.maxHp);
+    advanceRealTimeCombat(state, {}, 100);
+    advanceRealTimeCombat(state, {}, 100);
     expect(slime.hp).toBe(hpAtImpact);
-    for (const enemy of state.enemies) enemy.hp = 1;
-    advanceRealTimeCombat(state, { attack: true }, 300);
-    advanceRealTimeCombat(state, {}, 300);
-    advanceRealTimeCombat(state, {}, 300);
     state.enemies.forEach((enemy) => { enemy.hp = 0; });
     advanceRealTimeCombat(state, {}, 100);
     expect(state.phase).toBe("victory");

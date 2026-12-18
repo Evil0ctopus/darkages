@@ -1,15 +1,23 @@
-export function createRealTimeCombat(position, now = 0) {
+export function createRealTimeCombat(position, now = 0, mapBounds = null) {
   const x = position.x, y = position.y;
+  const bounds = {
+    left: Math.max(x - 300, mapBounds?.left ?? -Infinity),
+    right: Math.min(x + 300, mapBounds?.right ?? Infinity),
+    top: Math.max(y - 180, mapBounds?.top ?? -Infinity),
+    bottom: Math.min(y + 180, mapBounds?.bottom ?? Infinity),
+  };
+  const spawn = (id, name, spawnX, spawnY, hp, atk) =>
+    unit(id, name, clamp(spawnX, bounds.left, bounds.right), clamp(spawnY, bounds.top, bounds.bottom), hp, atk);
   return {
     phase: "active",
     paused: false,
     elapsed: now,
-    bounds: { left: x - 300, right: x + 300, top: y - 180, bottom: y + 180 },
-    player: unit("knight", "Knight", x - 80, y, 40, 9),
-    companion: unit("healer", "White Healer", x - 135, y + 45, 34, 7),
+    bounds,
+    player: spawn("knight", "Knight", x - 80, y, 40, 9),
+    companion: spawn("healer", "White Healer", x - 135, y + 45, 34, 7),
     enemies: [
-      unit("slime", "Slime", x + 170, y - 55, 26, 8),
-      unit("wolf", "Wolf", x + 220, y + 55, 24, 11),
+      spawn("slime", "Slime", x + 170, y - 55, 26, 8),
+      spawn("wolf", "Wolf", x + 220, y + 55, 24, 11),
     ],
   };
 }
@@ -39,6 +47,7 @@ function setFacing(source, target) {
 }
 
 export function damageRealTimeCombat(state, attacker, target, amount) {
+  if (target === state.player && target.action === "dodge") return 0;
   const defense = Math.max(0, target.def);
   const damage = Math.max(1, Math.round(amount * 8 / (8 + defense)));
   target.hp = Math.max(0, target.hp - damage);
@@ -54,11 +63,15 @@ export function advanceRealTimeCombat(state, input = {}, deltaMs = 0) {
 
   const player = state.player;
   player.cooldown = Math.max(0, player.cooldown - delta);
+  let movementDelta = delta;
   player.actionElapsed += delta;
   if (player.action !== "idle") {
-    if (player.actionElapsed >= (player.action === "dodge" ? 360 : player.action === "ability" ? 600 : 560)) {
+    const duration = player.action === "dodge" ? 360 : player.action === "ability" ? 600 : 560;
+    movementDelta = Math.max(0, player.actionElapsed - duration);
+    if (player.actionElapsed >= duration) {
       player.action = "idle";
       player.actionElapsed = 0;
+      player.attackApplied = false;
     }
   }
 
@@ -66,8 +79,8 @@ export function advanceRealTimeCombat(state, input = {}, deltaMs = 0) {
     const length = Math.hypot(input.x || 0, input.y || 0);
     if (length > 0) {
       const speed = 150;
-      player.x = clamp(player.x + (input.x / length) * speed * delta / 1000, state.bounds.left, state.bounds.right);
-      player.y = clamp(player.y + (input.y / length) * speed * delta / 1000, state.bounds.top, state.bounds.bottom);
+      player.x = clamp(player.x + (input.x / length) * speed * movementDelta / 1000, state.bounds.left, state.bounds.right);
+      player.y = clamp(player.y + (input.y / length) * speed * movementDelta / 1000, state.bounds.top, state.bounds.bottom);
       if (Math.abs(input.x) > 0) player.facing = input.x >= 0 ? 1 : -1;
     }
     if (input.dodge && player.cooldown === 0) {
