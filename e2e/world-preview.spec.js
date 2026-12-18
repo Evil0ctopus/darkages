@@ -293,6 +293,101 @@ test("invalid saved camp data stops the game without overwriting progress", asyn
   expect(await saved(page)).toEqual(state);
 });
 
+test("real-time combat starts, attacks, pauses and restores", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  await page.getByRole("button", { name: "6 Combat" }).click();
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(page.locator(".preview-status")).toContainText("Combat");
+  await page.waitForTimeout(500);
+  expect(errors).toEqual([]);
+  await expect(stage).toHaveAttribute("data-combat-phase", "active");
+  await expect(stage).toHaveAttribute("data-combat-player-hp", "40/40");
+  await page.keyboard.down("d");
+  await page.waitForTimeout(300);
+  await page.keyboard.up("d");
+  await page.keyboard.press("e");
+  await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-combat-paused", "true");
+  const paused = await stage.getAttribute("data-combat-player-hp");
+  await page.waitForTimeout(500);
+  await expect(stage).toHaveAttribute("data-combat-player-hp", paused);
+  await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-combat-paused", "false");
+  await page.keyboard.press("q");
+  await expect(stage).toHaveAttribute("data-combat-player-hp", "40/40");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#world-preview")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("real-time combat temporarily suspends the roaming forest encounter", async ({ page }) => {
+  await prepare(page, { map: "forest", x: 1000, y: 360, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  await expect(stage).toHaveAttribute("data-slime-visible", "true");
+  await page.getByRole("button", { name: "6 Combat" }).click();
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-combat-visible", "true");
+  await expect(stage).toHaveAttribute("data-slime-visible", "false");
+  const slime = await stage.evaluate((el) => ({ x: el.dataset.slimeX, y: el.dataset.slimeY }));
+  await page.waitForTimeout(500);
+  expect(await stage.evaluate((el) => ({ x: el.dataset.slimeX, y: el.dataset.slimeY }))).toEqual(slime);
+  await expect(page.locator("#battle")).toBeHidden();
+  await page.getByRole("button", { name: "6 Combat" }).click();
+  await expect(stage).toHaveAttribute("data-combat-visible", "false");
+  await expect(stage).toHaveAttribute("data-slime-visible", "true");
+});
+
+test("clearing a finished encounter restores world visuals", async ({ page }) => {
+  test.setTimeout(60000);
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  await page.getByRole("button", { name: "6 Combat" }).click();
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-combat-phase", "defeat", { timeout: 50000 });
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-combat-visible", "false");
+  await expect(page.getByRole("button", { name: "P Pause" })).toBeHidden();
+  await expect(page.locator(".preview-status")).toContainText("Combat cleared");
+});
+
+test.describe("touch combat", () => {
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+test("controls, camera follow and cleanup preserve the world position", async ({ page }) => {
+  test.setTimeout(30000);
+  await prepare(page, { map: "camp", x: 1800, y: 1000, facing: "right" });
+  const stage = page.locator(".preview-stage");
+  const original = await position(page);
+  await page.getByRole("button", { name: "6 Combat" }).click();
+  await page.getByRole("button", { name: "Action (E)", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-combat-visible", "true");
+  const ability = page.getByRole("button", { name: "Q Shield Bash" });
+  const dodge = page.getByRole("button", { name: "X Dodge" });
+  await page.waitForTimeout(750);
+  await ability.tap();
+  await expect(stage).toHaveAttribute("data-combat-player-action", "ability");
+  await page.waitForTimeout(2600);
+  await dodge.tap();
+  await expect(stage).toHaveAttribute("data-combat-player-action", "dodge");
+  await page.waitForTimeout(400);
+  const before = await stage.evaluate((el) => ({ x: Number(el.dataset.combatPlayerX), camera: Number(el.dataset.cameraX) }));
+  await page.keyboard.down("d");
+  await expect.poll(async () => Number(await stage.getAttribute("data-combat-player-x"))).toBeGreaterThan(before.x + 100);
+  await page.keyboard.up("d");
+  await expect.poll(async () => Number(await stage.getAttribute("data-camera-x"))).toBeGreaterThan(before.camera + 50);
+  await page.getByRole("button", { name: "6 Combat" }).click();
+  await expect(stage).toHaveAttribute("data-combat-visible", "false");
+  await expect(ability).toBeHidden();
+  await expect(dodge).toBeHidden();
+  expect((await position(page)).x).toBe(original.x);
+  expect((await position(page)).y).toBe(original.y);
+  expect((await saved(page)).worldPreview).toMatchObject({ x: original.x, y: original.y });
+});
+});
+
 test.describe("touch camp building", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

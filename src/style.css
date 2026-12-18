@@ -452,6 +452,8 @@ body.preview-open { overflow: hidden; }
 .preview-hotbar .preview-action { touch-action: none; user-select: none; -webkit-touch-callout: none; }
 .preview-hotbar img { width: 28px; height: 28px; image-rendering: pixelated; }
 .preview-hotbar [aria-pressed="true"] { outline: 3px solid #fff0a8; outline-offset: -4px; }
+.preview-combat-pause { min-height: 48px; }
+.preview-hotbar button[hidden] { display: none; }
 .preview-assist, .preview-rod-label, .preview-bait-label, .preview-build-label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 8px 4px 0; }
 .preview-rod-label[hidden], .preview-bait-label[hidden], .preview-build-label[hidden] { display: none; }
 .preview-assist input, .preview-bait input { width: 18px; height: 18px; }

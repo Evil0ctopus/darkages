@@ -2,6 +2,16 @@
 
 ## Latest checkpoint
 
+- PR #75 conflict integration on `copilot/forest-tactical-encounter`: reconciled
+  the tactical encounter with the merged real-time experiment and roadmap.
+  The roaming slime pauses while a real-time encounter is active, then returns.
+  Changed `src/ui/worldPreview.js`, `e2e/world-preview.spec.js`, `index.html`,
+  `PLAN.md`, `README.md`, `docs/DESIGN.md`, `docs/GAMEPLAY-ROADMAP.md` and this
+  handoff, alongside the integrated `main` changes. Checks: 260 unit tests,
+  lint, build and 57 browser scenarios passed. The build emitted its large-chunk
+  warning. Next: user playtest slime size and contact; do not merge or deploy
+  without approval. New-head CI remains to be evaluated after publication.
+
 - PR #75 review follow-up on `copilot/forest-tactical-encounter`: world-battle
   saves now require resumable battle data and the forest encounter marker;
   malformed saves are left untouched and legacy encounters remain accepted.
@@ -37,8 +47,8 @@
   52 browser scenarios passed, including touch, `/darkages/`, reload, outcomes,
   rewards and storage failures. Dedicated secret scanning, CodeQL and automated
   review tools were unavailable. Next: user playtest the encounter and feedback;
-  no merge or deployment without approval. PR #73 is an unapproved real-time
-  experiment, and PR #74 holds the broader gameplay checklist.
+  no merge or deployment without approval. PR #73 is a merged but unapproved
+  real-time experiment, and PR #74 added the broader gameplay checklist.
   The first branch CI run failed an existing battle test that polled the brief
   windup after it had already passed. The test now records phase transitions and
   enemy position with a MutationObserver, retaining its sequencing and reload
@@ -61,6 +71,43 @@
   run timed out in the existing service-worker test; three focused repetitions
   and a full rerun passed. Branch CI passed on the roaming update. The user said
   the movement was better; the smaller sprite still needs playtesting.
+- Gameplay direction checkpoint on `copilot/gameplay-roadmap`: the user asked
+  for a durable list covering the whole game, not just battles. Added
+  `docs/GAMEPLAY-ROADMAP.md` and linked it from `PLAN.md`. It distinguishes
+  implemented legacy systems and preview features from future integration,
+  storage, production, mining, exploration, animation and progression.
+  The user's proposed roaming-enemy-to-tactical-battle direction needs design
+  review; PR #73's real-time experiment is now merged but is not approved for
+  deployment on the basis of the earlier camp approval. Next task:
+  use the list to agree the next bounded milestone and its encounter/return and
+  persistence behavior before implementing it. This checkpoint changes only
+  documentation. Branch: `copilot/gameplay-roadmap` (PR #74). Conflict
+  integration with `main` reconciled the roadmap with the merged combat slice.
+  Checks: `git diff --cached --check`; runtime checks not run for the
+  documentation-only changes relative to `main`. No integration blockers.
+
+- PR #73 review fixes on `copilot/real-time-combat`: combat spawns and arena
+  bounds respect map edges; recovery movement uses remaining frame time; dodge
+  avoids damage; attack impact is tested. Touch Shield Bash and dodge, camera
+  follow and encounter visual cleanup are fixed without changing saved position.
+  Changed paths: `src/realTimeCombat.js`, `src/ui/worldPreview.js`,
+  `test/realTimeCombat.test.js`, `e2e/world-preview.spec.js`, `index.html`,
+  `src/style.css`, `README.md` and this handoff. Checks: targeted combat tests,
+  `npm test` (253 tests), `npm run lint`, `npm run build`, and
+  `CI=true npm run e2e` (46 tests) passed. The build reports its large-chunk
+  warning. At that checkpoint, user playtesting was still needed, with remaining
+  M5 art, persistence and balance work separate.
+
+- M5 initial real-time combat slice on `copilot/real-time-combat`: selectable
+  Combat mode starts a bounded Knight/White Healer encounter against a Slime and
+  Wolf. WASD/arrow movement, Action basic attack, Q Shield Bash, X dodge and P
+  pause are implemented. The simulation is frame-rate independent, pauses freeze
+  updates, companion behavior follows/attacks/heals, and damage resolves once.
+  Victory/defeat change the encounter state with no legacy inventory or quest
+  rewards. This is not a complete M5 milestone: bespoke art, defeat penalties,
+  encounter persistence and balance tuning remain. Changed paths include
+  `src/realTimeCombat.js`, `src/ui/worldPreview.js`, `index.html`,
+  `src/style.css`, unit/browser tests and this roadmap.
 
 - M4 initial building slice on `copilot/camp-building-foundation`: place, move
   and dismantle tents and decorative campfires with green/red footprint feedback.
